@@ -211,6 +211,10 @@ npm install -g github:LoveMuZiLi/uiux-mcp
 
 以前用 `npx` 装的，每次启动都要等十几秒，Codex 这类只等 10 秒的工具会连不上。请换成上面的装法。
 
+**安装时提示 `npm error network`**
+
+连 GitHub 的网络断了，再运行一次安装命令。一直失败就给 npm 设置代理：`npm config set proxy 你的代理地址` 和 `npm config set https-proxy 你的代理地址`。
+
 **macOS 或 Linux 安装时提示没有权限**
 
 Node.js 装在系统目录时会这样。用 nvm 等工具把 Node.js 装到自己的用户文件夹，再安装一次。

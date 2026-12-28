@@ -38,9 +38,9 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-toc to build a desktop website about where in the world to go in each of the twelve months. People should want to go as soon as it opens
 
-![A full-screen sunrise photo of Moraine Lake, with the place name at the bottom left and a January to December bar along the bottom](docs/scenery.jpg)
+![A full-screen sunrise photo of Moraine Lake, with the place name at the bottom left and a January to December bar along the bottom](docs/scenery.webp)
 
-![Further down, a wall of twelve photos of different sizes, one place for each month](docs/scenery-year.jpg)
+![Further down, a wall of twelve photos of different sizes, one place for each month](docs/scenery-year.webp)
 
 **UX**: It opens on the current month, so there is nothing to choose first. It also says what time of day to go and what could make the trip a waste.
 
@@ -54,7 +54,7 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-toc to build a Windows app that renames photos from a trip around the world in bulk. They come from cameras, phones and WeChat. Number them by place and time taken, and let people undo mistakes
 
-![Photo renaming app: seven places and photos that need attention on the left, a wall of photos filling the window, each with its new file name](docs/photos.jpg)
+![Photo renaming app: seven places and photos that need attention on the left, a wall of photos filling the window, each with its new file name](docs/photos.webp)
 
 **UX**: Cameras often stay on home time while travelling, which puts photos on the wrong day, so times are converted to local time and the camera's original date is shown. Photos from WeChat have no capture time and are flagged. Ctrl+Z restores all the old names.
 
@@ -66,7 +66,7 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-toc to build a Mac app for collecting sentences I underline in books, with my own thoughts beside them, so I can find them later by what I thought
 
-![Reading notes app: a list of excerpts in the middle, and on the right a classical Chinese passage with underlining and the reader's own thoughts in red below](docs/notes.png)
+![Reading notes app: a list of excerpts in the middle, and on the right a classical Chinese passage with underlining and the reader's own thoughts in red below](docs/notes.webp)
 
 **UX**: Months later, a sentence alone does not tell you why you marked it, so the surrounding text, page number and your thoughts are kept. Search covers both the book's words and yours.
 
@@ -79,9 +79,9 @@ The links open source code. Download the repository and open the files in a brow
 > Use uiux-toc to build a mobile web page where regulars of a corner coffee shop order for pickup. Most are on the way to work with one hand free
 
 <p>
-  <img src="docs/coffee-menu.jpg" width="250" alt="Home page: “The usual?” on yellow with a button to reorder an iced americano, and the menu below">
-  <img src="docs/coffee-pick.jpg" width="250" alt="Choosing size, milk and sugar for an iced latte, with extra costs on the options and the total on the button">
-  <img src="docs/coffee-check.jpg" width="250" alt="Checking each drink, the quantity and the total before paying, with the amount and pickup time on the button">
+  <img src="docs/coffee-menu.webp" width="250" alt="Home page: “The usual?” on yellow with a button to reorder an iced americano, and the menu below">
+  <img src="docs/coffee-pick.webp" width="250" alt="Choosing size, milk and sugar for an iced latte, with extra costs on the options and the total on the button">
+  <img src="docs/coffee-check.webp" width="250" alt="Checking each drink, the quantity and the total before paying, with the amount and pickup time on the button">
 </p>
 
 **UX**: Regulars mostly order the same drink, so the first button is "one more". Extra costs are written on the options. If payment fails, the order is still there to pay again.
@@ -95,8 +95,8 @@ The links open source code. Download the repository and open the files in a brow
 > Use uiux-toc to build a membership page for mobile web. The free version stops after 30 minutes, and members can listen until the morning alarm. People mostly see it lying in bed
 
 <p>
-  <img src="docs/sleep-paywall.jpg" width="250" alt="Paywall: over a photo of northern lights in Iceland it says the sound stops at 23:30, with four places to choose from, two plans and a pay button">
-  <img src="docs/sleep-paid.jpg" width="250" alt="Payment success: a photo of Lake Kawaguchi, playing until 6:40, with the amount paid and renewal date">
+  <img src="docs/sleep-paywall.webp" width="250" alt="Paywall: over a photo of northern lights in Iceland it says the sound stops at 23:30, with four places to choose from, two plans and a pay button">
+  <img src="docs/sleep-paid.webp" width="250" alt="Payment success: a photo of Lake Kawaguchi, playing until 6:40, with the amount paid and renewal date">
 </p>
 
 **UX**: A white page is harsh at bedtime, so it is always dark. The price, renewal date and how to cancel are right above the pay button.
@@ -111,7 +111,7 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-tob to build a refund approval page for desktop web. Managers go through refunds one by one all day and should not need the mouse
 
-![Refund approvals: pending list on the left, the warehouse packing photo beside the customer's opened box in the middle, checks and approval buttons on the right](docs/refunds.png)
+![Refund approvals: pending list on the left, the warehouse packing photo beside the customer's opened box in the middle, checks and approval buttons on the right](docs/refunds.webp)
 
 **UX**: Managers are deciding whether a refund is justified, so each kind shows its own evidence: packing and unboxing photos for an empty box, a temperature log for cold chain, shipping weight for missing items. When unsure, they can ask the customer for more.
 
@@ -123,7 +123,7 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-tob to build a performance page for a coffee chain, desktop web. An area manager runs 12 stores and wants to know each morning which one is off, why, and whether to contact the store manager
 
-![Store performance: 12 stores ranked by difference from usual on the left, hourly sales of one store on the right with the grinder outage marked](docs/stores.png)
+![Store performance: 12 stores ranked by difference from usual on the left, hourly sales of one store on the right with the grinder outage marked](docs/stores.webp)
 
 **UX**: The manager needs to know which stores need attention, so the title says three sold less than usual. "Usual" is the average of the last four Sundays, so a Sunday is never compared with a Saturday. Clues from equipment, delivery and refunds sit together, with a message to the store manager right below.
 
@@ -135,7 +135,7 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-tob to build a delivery scheduling page for desktop web. Dispatchers watch it all day, fit late orders into 8 trucks and deal with delays
 
-![Delivery scheduling: a day's timeline for 8 trucks. With one order selected, green marks where it fits and the extra distance](docs/dispatch.png)
+![Delivery scheduling: a day's timeline for 8 trucks. With one order selected, green marks where it fits and the extra distance](docs/dispatch.webp)
 
 **UX**: Selecting an order marks only the gaps where it fits, with the extra distance. The shortest detour is filled in. Trucks that cannot take it say why, such as no freezer or arriving too late. Mistakes can be undone.
 
