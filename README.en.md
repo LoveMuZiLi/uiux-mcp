@@ -184,7 +184,7 @@ Windsurf, Antigravity, Gemini CLI, Kiro, Cline, Qwen Code and Trae use the same 
 
 Restart the tool and look for `uiux-toc` and `uiux-tob`. Claude Code, Codex and Cursor have been connected on Windows. The others follow their documentation and have not been tried yet.
 
-To update, run the `npm install` command again and restart your tool.
+To update, run the `npm install` command again and restart your tool. If the download keeps failing, clone the repository, then run `npm install` and `npm install -g .` inside it, and keep the folder.
 
 ## More ways to use it
 

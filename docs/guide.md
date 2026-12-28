@@ -211,9 +211,22 @@ npm install -g github:LoveMuZiLi/uiux-mcp
 
 以前用 `npx` 装的，每次启动都要等十几秒，Codex 这类只等 10 秒的工具会连不上。请换成上面的装法。
 
-**安装时提示 `npm error network`**
+**安装时提示 `npm error network` 或 `ECONNRESET`**
 
-连 GitHub 的网络断了，再运行一次安装命令。一直失败就给 npm 设置代理：`npm config set proxy 你的代理地址` 和 `npm config set https-proxy 你的代理地址`。
+连 GitHub 的网络断了，再运行一次安装命令。还不行，就先用 git 下载，再从国内镜像装依赖：
+
+```sh
+git clone --depth 1 https://github.com/LoveMuZiLi/uiux-mcp.git
+cd uiux-mcp
+npm install --registry=https://registry.npmmirror.com
+npm install -g .
+```
+
+这样装的，文件夹要留着，不能删。
+
+**README 里的图片显示不出来**
+
+图片存在 `raw.githubusercontent.com`，网络不稳时会断开。刷新页面，或者换一个网络、代理节点。
 
 **macOS 或 Linux 安装时提示没有权限**
 

@@ -182,7 +182,7 @@ Windsurf、Antigravity、Gemini CLI、Kiro、Cline、Qwen Code、Trae 也用这�
 
 重开工具，看到 `uiux-toc` 和 `uiux-tob` 就装好了。Claude Code、Codex 和 Cursor 在 Windows 上实际连接过，其他工具按官方文档写，还没有实测。
 
-以后更新，再运行一次 `npm install` 那行，然后重开工具。
+以后更新，再运行一次 `npm install` 那行，然后重开工具。安装时网络中断，见[常见问题](docs/guide.md#常见问题)。
 
 ## 更多用法
 
