@@ -1,96 +1,162 @@
 # uiux-mcp
 
-给 AI 编程助手用的 UI & UX 工具，分成两个 MCP 服务：
+**简体中文** | [English](README.en.md)
 
-| 服务 | 面向 | 侧重 |
+让 AI 编程助手在写界面之前先想清楚交互，写完之后真的打开页面检查。
+
+多数设计类 MCP 只管界面好不好看。uiux-mcp 把 **UI（界面）和 UX（交互）** 放在一起，并按产品类型分成两个服务，因为个人用户和企业用户需要的体验并不一样：
+
+| | `uiux-toc` | `uiux-tob` |
 |---|---|---|
-| `uiux-toc` | 个人用户产品 | 快速获得价值、少输入、付费诚实、容易退出 |
-| `uiux-tob` | 企业产品 | 角色与权限、效率、批量、防错、可追溯 |
+| **面向** | 个人用户产品 | 企业产品 |
+| **用户特点** | 自愿来，随时会走 | 为了工作，每天反复用 |
+| **侧重** | 快速获得价值、少输入、付费透明、容易退出 | 角色权限、效率、防错、可追溯 |
+| **内置流程** | 新用户引导、注册登录、搜索、支付、付费墙、权限请求、设置与注销、内容流 | 企业开通、SSO 登录、仪表盘、数据表格、批量操作、复杂表单、审批、角色权限、数据导入、操作日志 |
 
-## 支持的平台
+## 快速开始
 
-| 平台 | 设计规范与走查 | 自动实测 |
-|---|---|---|
-| PC 网站 `pc-site` | 支持 | 支持 |
-| PC 网页应用 `pc-web` | 支持 | 支持 |
-| 手机网页 `mobile-web` | 支持 | 支持（用 Chromium 模拟，不等于真机） |
-| Windows 客户端 `windows` | 支持 | 仅 Electron / WebView2 等网页内核 |
-| macOS 客户端 `macos` | 支持 | 仅 Electron 等 Chromium 内核 |
+需要 [Node.js](https://nodejs.org) 20 以上、Git，以及 Edge 或 Chrome。只装你需要的那个服务也可以。
 
-原生客户端（WinUI、WPF、SwiftUI、AppKit 等）用截图加 `review_checklist` 走查。
+**Claude Code（macOS / Linux）**
 
-## 安装
+```sh
+claude mcp add uiux-toc --scope user -- npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
+claude mcp add uiux-tob --scope user -- npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
+```
 
-需要 Node.js 20 以上，以及 Edge 或 Chrome。
+**Claude Code（Windows）**
+
+```sh
+claude mcp add uiux-toc --scope user -- cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
+claude mcp add uiux-tob --scope user -- cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
+```
+
+<details>
+<summary><b>其他 MCP 客户端（JSON 配置）</b></summary>
+
+```json
+{
+  "mcpServers": {
+    "uiux-toc": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:LoveMuZiLi/uiux-mcp", "uiux-toc"]
+    },
+    "uiux-tob": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:LoveMuZiLi/uiux-mcp", "uiux-tob"]
+    }
+  }
+}
+```
+
+Windows 上把 `command` 改成 `"cmd"`，并在 `args` 最前面加上 `"/c", "npx"`。
+
+</details>
+
+<details>
+<summary><b>下载到本地运行</b></summary>
 
 ```sh
 git clone https://github.com/LoveMuZiLi/uiux-mcp.git
 cd uiux-mcp
 npm install
-npm test
 ```
 
-`npm test` 会用 Edge 模拟客户端，因此测试需要装有 Edge；日常使用不需要。
+然后让客户端运行 `node /你的路径/uiux-mcp/bin/toc.js` 或 `bin/tob.js`。
 
-接入 Claude Code（把路径换成你的实际位置）：
+</details>
 
-```sh
-claude mcp add uiux-toc --scope user -- node /path/to/uiux-mcp/bin/toc.js
-claude mcp add uiux-tob --scope user -- node /path/to/uiux-mcp/bin/tob.js
-```
+第一次启动要下载依赖，会慢一些。重开会话后，直接用自然语言说需求：
 
-其他 MCP 客户端：
+> 用 uiux-toc 设计手机网页的会员付费页
 
-```json
-{
-  "mcpServers": {
-    "uiux-toc": { "command": "node", "args": ["/path/to/uiux-mcp/bin/toc.js"] },
-    "uiux-tob": { "command": "node", "args": ["/path/to/uiux-mcp/bin/tob.js"] }
-  }
-}
+> 用 uiux-tob 检查 http://localhost:3000/orders，按 PC 网页应用走查，并把问题排序
+
+## 检查结果是什么样
+
+下面节选自对[测试页面](test/bad.html)的实际检测，实际使用时还会附上页面截图：
+
+```text
+1. [严重 / UX] 可点击区域小于 24×24px（2 处）
+   - 修改：用内边距扩大点击区域
+   - 例如：button#dot 16×16；a「空链接」 42×19
+2. [严重 / UI] 文字对比度不足（1 处）
+   - 修改：加深文字或调整背景，直到达到标注的比例
+   - 例如：p.pale「这段文字太浅」 1.92:1，需要 4.5:1
+3. [严重 / UI] 页面出现横向滚动（内容宽 2016px，可视区 390px）（1 处）
+   - 修改：去掉固定宽度，或让宽内容在自己的容器内滚动
+   - 例如：div.wide
 ```
 
 ## 工具
 
-| 工具 | 用途 |
-|---|---|
-| `design_brief` | 动手前生成设计要求、状态清单和验收标准 |
-| `platform_rules` | 查询平台的界面与交互规范 |
-| `flow_pattern` | 查询常见流程的步骤、必须项和常见错误 |
-| `review_checklist` | 生成走查清单 |
-| `audit_page` | 在真实浏览器里测量页面，返回问题和截图 |
-| `check_contrast` | 计算颜色对比度 |
-| `prioritize_issues` | 问题排序，并给出能否上线的结论 |
+两个服务的工具相同，内容不同。
 
-**ToC 流程**：新用户引导、注册登录、搜索、支付、付费墙、权限请求、设置与注销、内容流
+| 阶段 | 工具 | 用途 |
+|---|---|---|
+| **设计前** | `design_brief` | 生成设计要求：原则、流程、必须设计的状态、验收标准 |
+| | `platform_rules` | 查询某个平台的界面与交互规范 |
+| | `flow_pattern` | 查询某个流程的步骤、必须项和常见错误 |
+| **检查时** | `audit_page` | 在真实浏览器里测量页面，返回问题和截图 |
+| | `review_checklist` | 生成走查清单，检查工具测不出来的问题 |
+| | `check_contrast` | 计算两个颜色的对比度 |
+| **检查后** | `prioritize_issues` | 按严重程度和影响面排序，给出能否上线的结论 |
 
-**ToB 流程**：企业开通、企业登录与 SSO、仪表盘、数据表格、批量操作、复杂表单、审批、角色权限、数据导入、操作日志
+`audit_page` 会检查对比度、字号、行长、横向滚动、点击区域、输入框标签、按钮名称、图片说明、键盘焦点和手机缩放等；ToB 版另外检查表格的表头和数字对齐。它不会点击页面上的内容，也不会提交表单。
 
-## 使用示例
+## 支持的平台
 
-- “用 uiux-toc 设计手机网页的会员付费页”
-- “用 uiux-tob 检查 http://localhost:3000/orders ，按 PC 网页应用走查并排序问题”
+| 平台 | 参数 | 规范与走查 | 自动检测 |
+|---|---|:---:|---|
+| PC 网站（官网、电商、内容站） | `pc-site` | ✅ | ✅ |
+| PC 网页应用（工具、后台） | `pc-web` | ✅ | ✅ |
+| 手机网页 | `mobile-web` | ✅ | ✅ 浏览器模拟，不等于真机 |
+| Windows 客户端 | `windows` | ✅ | 仅网页内核（Electron、WebView2） |
+| macOS 客户端 | `macos` | ✅ | 仅 Chromium 内核（如 Electron） |
 
-检测 Electron 客户端时，先用调试端口启动它，再把地址交给 `audit_page`：
+WinUI、WPF、SwiftUI、AppKit 等原生客户端，请把截图交给 AI，用 `review_checklist` 走查。
+
+<details>
+<summary><b>怎样检测 Electron 客户端</b></summary>
+
+用调试端口启动客户端：
 
 ```sh
 your-app --remote-debugging-port=9222
 ```
 
-调试端口打开期间，本机其他程序也能控制这个客户端，用完请关闭。
+然后告诉 AI：“用 uiux-tob 检查 Windows 客户端，cdp_url 是 http://127.0.0.1:9222”。
 
-## 限制
+调试端口打开期间，本机的其他程序也能控制这个客户端，用完请关闭。工具只允许连接本机地址。
 
-- 自动实测只能发现可测量的问题，不能判断流程是否合理，也不能代替真实用户测试。
-- 每次只检测当前一个页面状态，使用全新的浏览器环境，没有登录状态。
-- 背景是图片、渐变或半透明时不判断对比度，数量会写在统计里。
-- 规范是对各平台设计指南和 WCAG 的归纳，正式发布前请以官方文档为准。
-- 截图会返回给所连接的 AI，检测含敏感数据的页面前请留意。
+</details>
+
+## 使用前请了解
+
+- **不能代替真实用户测试。** 自动检测只能发现可以测量的问题，流程是否合理要靠走查和用户反馈。
+- **暂不支持登录后的网页。** 每次检测都使用全新的浏览器环境，没有登录状态。
+- **每次只看一个页面的当前状态。** 弹窗、错误提示等状态需要单独检查。
+- **复杂背景不判断对比度。** 文字在图片、渐变或半透明背景上时会跳过，并在统计里写明数量。
+- **截图会发给你所连接的 AI。** 检测含敏感数据的页面前请留意。
+- **目前只在 Windows 上测试过。** macOS 和 Linux 上遇到问题，欢迎提 Issue。
+
+规范内容归纳自各平台的设计惯例和 WCAG，不是官方文档，重要决定请核对原文。
 
 ## 参与贡献
 
-欢迎提交 Issue 和 Pull Request。平台规范在 `src/platforms.js`，业务流程在 `src/toc.js` 和 `src/tob.js`，自动检测在 `src/audit.js`。提交前请运行 `npm test`。
+欢迎提交 [Issue](https://github.com/LoveMuZiLi/uiux-mcp/issues) 和 Pull Request，误报、漏报和不准确的规范都很值得反馈。
+
+| 想改什么 | 文件 |
+|---|---|
+| 平台规范和界面状态 | `src/platforms.js` |
+| ToC / ToB 的原则和流程 | `src/toc.js`、`src/tob.js` |
+| 自动检测规则 | `src/audit.js` |
+| 工具的参数和输出 | `src/server.js` |
+
+提交前请运行 `npm test`（需要 Edge）。新增检测规则时，请在 `test/bad.html` 里加一个会触发它的例子，并确认 `test/good.html` 没有误报。
 
 ## 许可证
 
-[MIT](LICENSE)
+[AGPL-3.0](LICENSE) © 2026 LoveMuZiLi
+
+可以自由使用、修改和商用。如果你分发修改后的版本，或者通过网络向他人提供修改后的版本，需要以相同许可证公开对应的源代码。用它来设计和检查你自己的产品，不会让你的产品也必须开源。以上只是简要说明，以许可证原文为准。
