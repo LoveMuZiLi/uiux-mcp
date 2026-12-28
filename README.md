@@ -2,7 +2,9 @@
 
 **简体中文** | [English](README.en.md)
 
-让 AI 编程助手在写界面之前先想清楚交互，写完之后真的打开页面、真的点一遍，不达标就继续改。
+给 AI 编程助手用的 UI 和 UX 工具（MCP 服务）。它让 AI 先写清功能怎么运作，再动手设计，然后在真实浏览器里测量、点击、看截图，不达标就继续改。
+
+[快速开始](#快速开始) · [怎么用](#怎么用) · [全部工具](#全部工具) · [UE 功能规格](#ue-功能规格) · [常见问题](#常见问题)
 
 <p>
   <img src="docs/tob-light.png" width="66%" alt="ToB 示例：退款审批台">
@@ -10,9 +12,20 @@
   <img src="docs/toc-dark.png" width="16%" alt="ToC 示例：助眠应用付费页，深色">
 </p>
 
-上面两个示例由 AI 制作，使用了本项目的视觉方向、页面实测和操作测试，可以下载后直接打开操作：[退款审批台](examples/tob-refunds.html)、[助眠应用付费页](examples/toc-paywall.html)。示例中的公司、人物和数据均为虚构。
+<sub>示例：[退款审批台](examples/tob-refunds.html)（附 [UE 功能规格](examples/tob-refunds.ue.md)）和[助眠应用付费页](examples/toc-paywall.html)。由 AI 使用本项目的视觉方向和检测工具制作，下载后可以直接打开操作。公司、人物和数据均为虚构。</sub>
 
-多数设计类 MCP 只管界面好不好看。uiux-mcp 把 **UI（界面）和 UX（交互）** 放在一起，并按产品类型分成两个服务，因为个人用户和企业用户需要的体验并不一样：
+## 它解决什么问题
+
+| 直接让 AI 写界面，常见的问题 | uiux-mcp 的做法 |
+|---|---|
+| 一看就是 AI 做的：紫蓝渐变、等分图标卡片、“一站式赋能” | 先要求提供产品独有的事实，再检查界面和文案里的模板痕迹 |
+| 只有正常状态，空、加载、出错都没想过 | 写界面前先写 UE 功能规格，漏写的状态和异常会被指出来 |
+| 截图好看，点起来有问题 | 按步骤真实点击和输入，测反馈时间、跳动、焦点和报错 |
+| AI 说“已完成”，其实没检查 | 质量关卡要求逐项写出依据，验收标准没通过就不算完成 |
+
+## 两个服务
+
+个人用户和企业用户需要的体验不一样，所以分成两个服务。工具相同，内容不同，可以只装一个。
 
 | | `uiux-toc` | `uiux-tob` |
 |---|---|---|
@@ -23,21 +36,31 @@
 
 ## 快速开始
 
-需要 [Node.js](https://nodejs.org) 20 以上、Git，以及 Edge 或 Chrome。只装你需要的那个服务也可以。
+**1. 准备**：[Node.js](https://nodejs.org) 20 以上、Git，以及 Edge 或 Chrome。
 
-**Claude Code（macOS / Linux）**
+**2. 接入 Claude Code**
+
+macOS / Linux：
 
 ```sh
 claude mcp add uiux-toc --scope user -- npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
 claude mcp add uiux-tob --scope user -- npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
 ```
 
-**Claude Code（Windows）**
+Windows（`"--"` 的引号不能省，否则 PowerShell 会报 `unknown option '-y'`）：
 
-```sh
-claude mcp add uiux-toc --scope user -- cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
-claude mcp add uiux-tob --scope user -- cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
+```powershell
+claude mcp add uiux-toc --scope user "--" cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
+claude mcp add uiux-tob --scope user "--" cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
 ```
+
+**3. 确认连接**：运行 `claude mcp list`，两个服务都显示 Connected 就可以了。第一次要下载依赖，会慢一些。
+
+**4. 试一下**：重开 Claude Code 会话，发送：
+
+> 用 uiux-toc 检查 #777777 的文字放在 #FFFFFF 背景上，对比度够不够
+
+应该得到 4.47:1，正文不达标，大字达标。
 
 <details>
 <summary><b>其他 MCP 客户端（JSON 配置）</b></summary>
@@ -74,21 +97,43 @@ npm install
 
 </details>
 
-第一次启动要下载依赖，会慢一些。重开会话后，直接用自然语言说需求：
+## 怎么用
 
-> 用 uiux-toc 设计手机网页的会员付费页
+直接用自然语言说。最好说出服务名，否则 AI 不一定会主动调用。
 
-> 用 uiux-tob 检查 http://localhost:3000/orders，按 PC 网页应用走查，并把问题排序
+| 想做什么 | 可以这样说 |
+|---|---|
+| **写功能规格** | 用 uiux-tob 给“库存盘点”写 UE 功能规格，PC 网页，不清楚的业务规则先问我 |
+| **设计一个页面** | 用 uiux-toc 设计手机网页的会员付费页，走完整流程 |
+| **检查现有页面** | 用 uiux-tob 检查 http://localhost:3000/orders，按 PC 网页应用走查，并把问题排序 |
+| **去掉 AI 味** | 用 uiux-toc 检查 http://localhost:3000 的 AI 味，改完再查一遍 |
+| **检查原生客户端** | （附上截图）用 uiux-tob 的 Windows 客户端清单走查这张图 |
 
 ### 设计一整套界面
 
-在 Claude Code 里输入 `/mcp__uiux-toc__design_product`（企业产品用 `/mcp__uiux-tob__design_product`），或者直接说：
+在 Claude Code 里输入 `/mcp__uiux-toc__design_product`，企业产品用 `/mcp__uiux-tob__design_product`。也可以直接说：
 
 > 用 uiux-toc 给我的产品设计一整套 UI 和 UX。产品是＿＿，平台是＿＿，品牌色是＿＿。只有我们才有的三件事：＿＿、＿＿、＿＿
 
-AI 会先选定一个方向并写进 `DESIGN.md`，做好最核心的一页给你确认，再按同一套规则完成其余页面。
+AI 会写好规格，选定一个视觉方向并记进 `DESIGN.md`，先做最核心的一页给你确认，再按同一套规则完成其余页面。
 
-本项目**没有统一的招牌风格**。你提供的产品事实和品牌色越具体，结果越不像模板。
+本项目**没有统一的招牌风格**。你给的产品事实和品牌色越具体，结果越不像模板。例如“司机凌晨四点出车，要戴着手套点屏幕”，就比“操作简单高效”有用得多。
+
+## 工作流程
+
+```mermaid
+flowchart LR
+  A[写 UE 规格] --> B[选视觉方向] --> C[写界面] --> D[实测并看截图] --> E[去 AI 味] --> F[真实操作] --> G{质量关卡}
+  G -->|不达标| C
+  G -->|通过| H[交付]
+```
+
+质量关卡从 8 个方面评分：目标与层级、流程与效率、反馈与状态、防错与恢复、视觉完成度、辨识度、文案、可用与适配。每一项都要写出看到的依据，同时满足下面几条才算通过：
+
+- 每项至少 4 分（满分 5 分）
+- 没有阻断或严重问题，没有说不出理由的 AI 味
+- 规格里的验收标准逐条通过
+- 最后一次修改之后重新实测和操作过
 
 ## 检查结果是什么样
 
@@ -106,19 +151,7 @@ AI 会先选定一个方向并写进 `DESIGN.md`，做好最核心的一页给�
    - 例如：div.wide
 ```
 
-## 工作流程
-
-```text
-明确任务 → 写 UE 规格 → 选视觉方向 → 查交互规格 → 写界面 → 实测并看截图 → 去 AI 味 → 真实操作 → 质量关卡
-                                                       ↑                                             │
-                                                       └─────────────── 不达标就继续改 ───────────────┘
-```
-
-质量关卡从 8 个方面评分：目标与层级、流程与效率、反馈与状态、防错与恢复、视觉完成度、辨识度、文案、可用与适配。每一项都要写出看到的依据，**全部达到 4 分（满分 5 分）、没有严重问题和未处理的 AI 味、规格里的验收标准逐条通过，并且重新实测和操作过**才算通过。
-
-## 工具
-
-两个服务的工具相同，内容不同。
+## 全部工具
 
 | 阶段 | 工具 | 用途 |
 |---|---|---|
@@ -150,9 +183,7 @@ AI 会先选定一个方向并写进 `DESIGN.md`，做好最核心的一页给�
 - **ToC** 增加用户与场景、退出与找回
 - **ToB** 增加角色与权限、协作与追溯
 
-> 用 uiux-tob 给“库存盘点”写一份 UE 功能规格，PC 网页，不清楚的业务规则先问我
-
-完整范例：[退款审批的 UE 规格](examples/tob-refunds.ue.md)，对应的[界面](examples/tob-refunds.html)按其中的验收标准测试过。工具只能检查写得全不全、清不清楚，业务规则对不对仍需要负责人确认。
+完整范例：[退款审批的 UE 规格](examples/tob-refunds.ue.md)，对应的[界面](examples/tob-refunds.html)已按其中的验收标准做过自动操作测试；断网、登录过期等需要后端的情况只写在规格里。工具只能检查写得全不全、清不清楚，业务规则对不对仍需要负责人确认。
 
 ## 支持的平台
 
@@ -181,12 +212,63 @@ your-app --remote-debugging-port=9222
 
 </details>
 
+## 常见问题
+
+<details>
+<summary><b>怎么更新？</b></summary>
+
+用 `npx` 接入的，推送新版本后重开会话就会用上最新代码。下载到本地的，在项目目录运行 `git pull` 和 `npm install`，再重开会话。
+
+想固定版本，把地址写成 `github:LoveMuZiLi/uiux-mcp#提交编号`。
+
+</details>
+
+<details>
+<summary><b>怎么卸载？</b></summary>
+
+```sh
+claude mcp remove uiux-toc --scope user
+claude mcp remove uiux-tob --scope user
+```
+
+</details>
+
+<details>
+<summary><b>连接失败或启动超时</b></summary>
+
+1. 运行 `node -v`，确认是 20 以上；运行 `git --version`，确认装了 Git。
+2. 第一次下载依赖可能超过等待时间，再连一次通常就好。
+3. 仍然超时，改用“下载到本地运行”，启动更快，也不受网络影响。
+4. 显示 `Not checked (folder not trusted)`，说明当前目录还没有被信任，在这个目录运行一次 `claude` 并确认信任即可。
+
+</details>
+
+<details>
+<summary><b>提示没有找到可用的浏览器</b></summary>
+
+页面检测会依次尝试本机的 Edge 和 Chrome，装好其中一个就行。不检测页面的工具不需要浏览器。
+
+</details>
+
+<details>
+<summary><b>需要登录的页面怎么检查？</b></summary>
+
+暂时不能自动检测。可以在本地开发环境里用测试数据绕过登录，或者把截图交给 AI，用 `review_checklist` 走查。
+
+</details>
+
+<details>
+<summary><b>可以在 Cursor 等其他工具里用吗？</b></summary>
+
+它使用标准的 MCP 协议（stdio 方式），支持这种方式的客户端按上面的 JSON 配置接入即可。目前只在 Claude Code 里确认过能连接。
+
+</details>
+
 ## 使用前请了解
 
 - **不能代替真实用户测试。** 自动检测只能发现可以测量的问题，流程是否合理要靠走查和用户反馈。
 - **质量关卡是 AI 自评。** 它能逼着 AI 多看、多改，但评分不等于用户的评价，最终请以你的判断为准。
 - **AI 味检查给的是线索。** 它只认得常见的写法，没有发现线索不代表设计就有个性。
-- **暂不支持登录后的网页。** 每次检测都使用全新的浏览器环境，没有登录状态。
 - **每次只看一个页面的当前状态。** 弹窗、错误提示等状态需要单独检查。
 - **复杂背景不判断对比度。** 文字在图片、渐变或半透明背景上时会跳过，并在统计里写明数量。
 - **截图会发给你所连接的 AI。** 检测含敏感数据的页面前请留意。
@@ -209,7 +291,7 @@ your-app --remote-debugging-port=9222
 | 真实操作测试 | `src/flow.js` |
 | 工具的参数和输出 | `src/server.js` |
 
-提交前请运行 `npm test`（需要 Edge）。新增检测规则时，请在 `test/bad.html` 里加一个会触发它的例子，并确认 `test/good.html` 没有误报。
+提交前请运行 `npm test`（需要 Edge）。新增检测规则时，请在 `test/bad.html` 里加一个会触发它的例子，并确认 `test/good.html` 没有误报；AI 味的例子放在 `test/ai.html`。
 
 ## 许可证
 
