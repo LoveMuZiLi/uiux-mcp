@@ -1,0 +1,160 @@
+# 使用手册
+
+[返回首页](../README.md)
+
+- [工具](#工具)
+- [平台](#平台)
+- [内置流程](#内置流程)
+- [视觉方向](#视觉方向)
+- [质量关卡](#质量关卡)
+- [检测 Electron 客户端](#检测-electron-客户端)
+- [其他安装方式](#其他安装方式)
+- [更新和卸载](#更新和卸载)
+- [常见问题](#常见问题)
+
+## 工具
+
+两个服务都有下面 14 个工具。平时不用记名字，AI 会按顺序调用。
+
+设计前：
+
+| 工具 | 用途 |
+|---|---|
+| `design_brief` | 列出原则、流程和必须设计的状态 |
+| `ue_spec` | 生成 UE 功能规格的框架，共 15 节 |
+| `check_ue_spec` | 找出规格里漏写和含糊的地方，列出验收项 |
+| `design_direction` | 选视觉方向，返回配色、字体、间距等变量。至少要给 3 条产品事实，可以传品牌色 |
+| `interaction_spec` | 查 12 类组件的状态、时长、键盘操作和异常处理 |
+| `platform_rules` | 查某个平台的规范 |
+| `flow_pattern` | 查某个流程的步骤和常见错误 |
+
+检查时：
+
+| 工具 | 用途 |
+|---|---|
+| `audit_page` | 打开网页测量，返回问题和截图。不点击、不提交 |
+| `check_ai_look` | 找界面和文案里的模板痕迹 |
+| `test_flow` | 按步骤点击和输入，测反馈时间、跳动、焦点和报错 |
+| `review_checklist` | 生成人工走查清单 |
+| `check_contrast` | 算两个颜色的对比度 |
+
+交付前：
+
+| 工具 | 用途 |
+|---|---|
+| `prioritize_issues` | 给问题排先后 |
+| `quality_gate` | 按证据评分，决定通过还是再改 |
+
+`test_flow` 会真的触发页面功能，默认只能操作本机地址。请用开发或测试环境。
+
+## 平台
+
+| 平台 | 参数 | 自动检测 |
+|---|---|---|
+| PC 网站：官网、电商、内容站 | `pc-site` | 支持 |
+| PC 网页应用：工具、后台 | `pc-web` | 支持 |
+| 手机网页 | `mobile-web` | 支持，浏览器模拟，不等于真机 |
+| Windows 客户端 | `windows` | 只支持 Electron、WebView2 等网页内核 |
+| macOS 客户端 | `macos` | 只支持 Electron 等 Chromium 内核 |
+
+五个平台都有规范和走查清单。WinUI、WPF、SwiftUI、AppKit 这类原生客户端，把截图发给 AI，用 `review_checklist` 走查。
+
+## 内置流程
+
+- `uiux-toc`：新用户引导、注册登录、搜索、支付、付费墙、权限请求、设置与注销、内容流
+- `uiux-tob`：企业开通、SSO 登录、仪表盘、数据表格、批量操作、复杂表单、审批、角色权限、数据导入、操作日志
+
+## 视觉方向
+
+- `uiux-toc`：编辑版面、明快色块、安静专注、强烈动感、精密工具
+- `uiux-tob`：高密度操作台、清爽协作、稳重可信、专业创作
+
+每个方向都有浅色和深色配色，并通过了对比度测试。传入的品牌色如果太浅或太深，会调整到文字能看清。
+
+## 质量关卡
+
+评分分 8 项：目标与层级、流程与效率、反馈与状态、防错与恢复、视觉完成度、辨识度、文案、可用与适配。
+
+通过需要同时满足：
+
+- 每项至少 4 分，满分 5 分
+- 没有阻断或严重问题
+- 没有说不出保留理由的模板痕迹
+- UE 规格里的验收标准逐条通过
+- 最后一次修改后，重新检测和操作过
+
+分数是 AI 自己打的，只用来决定要不要继续改。
+
+## 检测 Electron 客户端
+
+用调试端口启动客户端：
+
+```sh
+your-app --remote-debugging-port=9222
+```
+
+然后对 AI 说：
+
+> 用 uiux-tob 检查 Windows 客户端，cdp_url 是 `http://127.0.0.1:9222`
+
+端口打开期间，本机其他程序也能控制这个客户端，用完请关闭。
+
+## 其他安装方式
+
+其他 MCP 客户端可以用这份配置：
+
+```json
+{
+  "mcpServers": {
+    "uiux-toc": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:LoveMuZiLi/uiux-mcp", "uiux-toc"]
+    },
+    "uiux-tob": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:LoveMuZiLi/uiux-mcp", "uiux-tob"]
+    }
+  }
+}
+```
+
+Windows 上把 `command` 改成 `"cmd"`，并在 `args` 最前面加上 `"/c", "npx"`。目前只在 Claude Code 里确认过能连接。
+
+也可以下载到本地，启动更快：
+
+```sh
+git clone https://github.com/LoveMuZiLi/uiux-mcp.git
+cd uiux-mcp
+npm install
+claude mcp add uiux-toc --scope user -- node /你的路径/uiux-mcp/bin/toc.js
+claude mcp add uiux-tob --scope user -- node /你的路径/uiux-mcp/bin/tob.js
+```
+
+## 更新和卸载
+
+用 `npx` 安装的，重开会话就会用上最新版本。下载到本地的，先运行 `git pull` 和 `npm install`。
+
+卸载：
+
+```sh
+claude mcp remove uiux-toc --scope user
+claude mcp remove uiux-tob --scope user
+```
+
+## 常见问题
+
+**连接失败或超时**
+
+先确认 `node -v` 是 20 以上，并且装了 Git。第一次要下载依赖，可能超过等待时间，再连一次通常就好。还不行就改用本地安装。
+
+**显示 `Not checked (folder not trusted)`**
+
+当前目录还没被 Claude Code 信任。在这个目录运行一次 `claude`，确认信任即可。
+
+**找不到浏览器**
+
+页面检测需要本机装有 Edge 或 Chrome，其他工具不需要。
+
+**对比度没有结果**
+
+文字在图片、渐变或半透明背景上时算不准，会跳过，数量写在结果的统计里。
