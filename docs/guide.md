@@ -9,7 +9,7 @@
 - [两位专家](#两位专家)
 - [质量关卡](#质量关卡)
 - [检测 Electron 客户端](#检测-electron-客户端)
-- [其他安装方式](#其他安装方式)
+- [各个工具怎么装](#各个工具怎么装)
 - [更新和卸载](#更新和卸载)
 - [常见问题](#常见问题)
 
@@ -117,53 +117,107 @@ your-app --remote-debugging-port=9222
 
 端口打开期间，本机其他程序也能控制这个客户端，用完请关闭。
 
-## 其他安装方式
+## 各个工具怎么装
 
-其他 MCP 客户端可以用这份配置：
+先装到电脑上，所有工具共用这一份：
+
+```sh
+npm install -g github:LoveMuZiLi/uiux-mcp
+```
+
+再把下面这段写进对应的文件。文件里已经有别的服务时，只加中间两行。
 
 ```json
 {
   "mcpServers": {
-    "uiux-toc": {
-      "command": "npx",
-      "args": ["-y", "-p", "github:LoveMuZiLi/uiux-mcp", "uiux-toc"]
-    },
-    "uiux-tob": {
-      "command": "npx",
-      "args": ["-y", "-p", "github:LoveMuZiLi/uiux-mcp", "uiux-tob"]
+    "uiux-toc": { "command": "uiux-toc" },
+    "uiux-tob": { "command": "uiux-tob" }
+  }
+}
+```
+
+`~` 是你的用户文件夹，Windows 上是 `C:\Users\你的用户名`。
+
+| 工具 | 写到哪里 | 实测 |
+|---|---|---|
+| Claude Code | 不用改文件，运行 `claude mcp add --scope user uiux-toc uiux-toc` | 已连接 |
+| Codex | 不用改文件，运行 `codex mcp add uiux-toc uiux-toc` | 已连接 |
+| Cursor | `~/.cursor/mcp.json`；只给一个项目用时写 `.cursor/mcp.json` | 已连接 |
+| Antigravity | `~/.gemini/config/mcp_config.json` | 未实测 |
+| Windsurf | 在设置的 Cascade 里打开 MCP 的原始配置文件 | 未实测 |
+| Gemini CLI | `~/.gemini/settings.json` | 未实测 |
+| Kiro | `~/.kiro/settings/mcp.json` | 未实测 |
+| Cline | 点面板上的 MCP Servers，在 Configure 里点 Configure MCP Servers | 未实测 |
+| Qwen Code | `~/.qwen/settings.json` | 未实测 |
+| Trae | 在设置的 MCP 里选手动添加，粘贴上面的配置 | 未实测，没能打开官方文档核对 |
+
+“已连接”是指在 Windows 上连上服务，并读到了全部 17 个工具。Codex 和 Claude Code 的命令里，把 `uiux-toc` 换成 `uiux-tob` 再运行一次，就能加上另一个服务。
+
+下面两个工具的写法不同，都没有实测。
+
+VS Code Copilot，写到 `~/.copilot/mcp-config.json`：
+
+```json
+{
+  "mcpServers": {
+    "uiux-toc": { "type": "stdio", "command": "uiux-toc", "tools": ["*"] },
+    "uiux-tob": { "type": "stdio", "command": "uiux-tob", "tools": ["*"] }
+  }
+}
+```
+
+OpenCode，写到 `~/.config/opencode/opencode.json`：
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "uiux-toc": { "type": "local", "command": ["uiux-toc"] },
+      "uiux-tob": { "type": "local", "command": ["uiux-tob"] }
     }
   }
 }
 ```
 
-Windows 上把 `command` 改成 `"cmd"`，并在 `args` 最前面加上 `"/c", "npx"`。目前只在 Claude Code 里确认过能连接。
+没列出来的工具，只要支持本地（stdio）MCP，命令填 `uiux-toc` 或 `uiux-tob`，不用参数。
 
-也可以下载到本地，启动更快：
+写好后重开工具。Cursor 等工具会先问你是否允许这个服务，允许后才能用。
+
+想改源码，可以下载到本地，把命令换成 `node`，参数写 `/你的路径/uiux-mcp/bin/toc.js`：
 
 ```sh
 git clone https://github.com/LoveMuZiLi/uiux-mcp.git
 cd uiux-mcp
 npm install
-claude mcp add uiux-toc --scope user -- node /你的路径/uiux-mcp/bin/toc.js
-claude mcp add uiux-tob --scope user -- node /你的路径/uiux-mcp/bin/tob.js
 ```
 
 ## 更新和卸载
 
-用 `npx` 安装的，重开会话就会用上最新版本。下载到本地的，先运行 `git pull` 和 `npm install`。
-
-卸载：
+更新：再运行一次安装命令，然后重开工具。
 
 ```sh
-claude mcp remove uiux-toc --scope user
-claude mcp remove uiux-tob --scope user
+npm install -g github:LoveMuZiLi/uiux-mcp
 ```
+
+卸载：先从工具里删掉这两个服务，再运行 `npm uninstall -g uiux-mcp`。Claude Code 用 `claude mcp remove uiux-toc --scope user`，Codex 用 `codex mcp remove uiux-toc`，其他工具删掉配置里的那两行。
 
 ## 常见问题
 
 **连接失败或超时**
 
-先确认 `node -v` 是 20 以上，并且装了 Git。第一次要下载依赖，可能超过等待时间，再连一次通常就好。还不行就改用本地安装。
+先在终端运行 `uiux-toc`。没有报错、光标停住，说明已经装好，按 Ctrl+C 退出，再检查配置。
+
+提示找不到命令时，确认 `node -v` 是 20 以上，并重新运行安装命令。终端里能用、工具里找不到，多半是工具读不到同样的路径：运行 `where.exe uiux-toc`（Windows）或 `which uiux-toc`，把查到的完整路径填进 `command`。
+
+以前用 `npx` 装的，每次启动都要等十几秒，Codex 这类只等 10 秒的工具会连不上。请换成上面的装法。
+
+**macOS 或 Linux 安装时提示没有权限**
+
+Node.js 装在系统目录时会这样。用 nvm 等工具把 Node.js 装到自己的用户文件夹，再安装一次。
+
+**AI 没有用这些工具**
+
+在要求里写明“用 uiux-toc”或“用 uiux-tob”。还不行，就看工具的 MCP 设置里这个服务有没有打开。
 
 **显示 `Not checked (folder not trusted)`**
 

@@ -2,7 +2,7 @@
 
 **简体中文** | [English](README.en.md)
 
-一套给 AI 编程助手用的 MCP，帮它设计和检查 PC 网页、PC 客户端和手机网页的界面与交互。
+一套给 AI 编程工具用的 MCP，帮它设计和检查 PC 网页、PC 客户端和手机网页的界面与交互。Claude Code、Cursor、Codex 和其他支持 MCP 的工具都能用。
 
 分成两个服务：个人用户产品用 `uiux-toc`，企业产品用 `uiux-tob`。
 
@@ -145,25 +145,44 @@
 
 需要 [Node.js](https://nodejs.org) 20 以上、Git，以及 Edge 或 Chrome。
 
-两个服务可以只装一个。
-
-Windows：
-
-```powershell
-claude mcp add uiux-toc --scope user "--" cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
-claude mcp add uiux-tob --scope user "--" cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
-```
-
-macOS / Linux：
+**第一步，装到电脑上**，大约一分钟：
 
 ```sh
-claude mcp add uiux-toc --scope user -- npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
-claude mcp add uiux-tob --scope user -- npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
+npm install -g github:LoveMuZiLi/uiux-mcp
 ```
 
-运行 `claude mcp list`，看到 Connected 就装好了。重开会话后生效。
+**第二步，加到你用的工具里**，Windows、macOS 和 Linux 写法一样。两个服务可以只加一个。
 
-[其他客户端、本地安装和常见问题](docs/guide.md#其他安装方式)
+Claude Code：
+
+```sh
+claude mcp add --scope user uiux-toc uiux-toc
+claude mcp add --scope user uiux-tob uiux-tob
+```
+
+Codex：
+
+```sh
+codex mcp add uiux-toc uiux-toc
+codex mcp add uiux-tob uiux-tob
+```
+
+Cursor：打开 `~/.cursor/mcp.json`，没有就新建，写入下面的内容。文件里已经有别的服务时，只把中间两行加进去。
+
+```json
+{
+  "mcpServers": {
+    "uiux-toc": { "command": "uiux-toc" },
+    "uiux-tob": { "command": "uiux-tob" }
+  }
+}
+```
+
+Windsurf、Antigravity、Gemini CLI、Kiro、Cline、Qwen Code、Trae 也用这段配置，只是文件位置不同。VS Code Copilot 和 OpenCode 的写法略有区别。见[各个工具怎么装](docs/guide.md#各个工具怎么装)。
+
+重开工具，看到 `uiux-toc` 和 `uiux-tob` 就装好了。Claude Code、Codex 和 Cursor 在 Windows 上实际连接过，其他工具按官方文档写，还没有实测。
+
+以后更新，再运行一次 `npm install` 那行，然后重开工具。
 
 ## 更多用法
 
@@ -181,12 +200,11 @@ WPF、WinUI、SwiftUI 这类原生客户端，把截图发给 AI：
 
 > 用 uiux-tob 的 Windows 客户端清单走查这张截图
 
-设计一整套界面，在 Claude Code 里输入：
+设计一整套界面：
 
-```text
-/mcp__uiux-toc__design_product
-/mcp__uiux-tob__design_product
-```
+> 用 uiux-toc 为我的产品设计一整套界面，手机网页和 PC 网页都要
+
+在 Claude Code 里也可以输入 `/mcp__uiux-toc__design_product`。
 
 它会问你三件只有你的产品才有的事。请写具体，比如“司机凌晨四点出车，要戴着手套点屏幕”。写“简单高效”，做出来就会和别家一样。
 

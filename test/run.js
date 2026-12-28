@@ -93,6 +93,9 @@ for (const pack of [toc, tob]) {
       assert((await raw("expert_review", { role, answers: [{ ...all[0], key: "乱写" }] })).isError);
     }
     assert((await call("design_brief", { product: "测试", user_goal: "登录", platforms: ["pc-web"] })).content[0].text.includes("列依据表"));
+    // 不读 instructions 的客户端，也要能从第一个工具拿到完整顺序
+    const brief = (await call("design_brief", { product: "测试", user_goal: "登录", platforms: ["pc-web"] })).content[0].text;
+    for (const n of ["expert_method", "ue_spec", "design_direction", "audit_page", "check_ai_look", "check_design_presence", "test_flow", "expert_review", "quality_gate"]) assert(brief.includes(n), `design_brief 缺 ${n}`);
     ok("体验师和 UI 设计师的方法与评审");
 
     const lint = async (markdown) => (await call("check_ue_spec", { markdown })).content[0].text;

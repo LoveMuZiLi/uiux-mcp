@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | **English**
 
-MCP servers that help AI coding assistants design and check the interface and interaction of desktop web pages, desktop apps and mobile web pages.
+MCP servers that help AI coding assistants design and check the interface and interaction of desktop web pages, desktop apps and mobile web pages. They work with Claude Code, Cursor, Codex and other tools that support MCP.
 
 There are two: `uiux-toc` for consumer products and `uiux-tob` for business products.
 
@@ -147,27 +147,44 @@ The links open source code. Download the repository and open the files in a brow
 
 You need [Node.js](https://nodejs.org) 20 or later, Git, and Edge or Chrome.
 
-You can install just one of the two.
-
-macOS / Linux:
+**1. Install it on your computer.** This takes about a minute:
 
 ```sh
-claude mcp add uiux-toc --scope user -- npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
-claude mcp add uiux-tob --scope user -- npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
+npm install -g github:LoveMuZiLi/uiux-mcp
 ```
 
-Windows:
+**2. Add it to your tool.** The commands are the same on Windows, macOS and Linux. You can add just one of the two.
 
-```powershell
-claude mcp add uiux-toc --scope user "--" cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc
-claude mcp add uiux-tob --scope user "--" cmd /c npx -y -p github:LoveMuZiLi/uiux-mcp uiux-tob
+Claude Code:
+
+```sh
+claude mcp add --scope user uiux-toc uiux-toc
+claude mcp add --scope user uiux-tob uiux-tob
 ```
 
-Run `claude mcp list` and look for Connected, then restart your session.
+Codex:
 
-If the first connection times out while downloading, connect again. To update, restart your session.
+```sh
+codex mcp add uiux-toc uiux-toc
+codex mcp add uiux-tob uiux-tob
+```
 
-For other MCP clients, run `npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc` (or `uiux-tob`) as a stdio server. So far it has only been tried in Claude Code.
+Cursor: open or create `~/.cursor/mcp.json` and add this. If the file already lists other servers, add only the two middle lines.
+
+```json
+{
+  "mcpServers": {
+    "uiux-toc": { "command": "uiux-toc" },
+    "uiux-tob": { "command": "uiux-tob" }
+  }
+}
+```
+
+Windsurf, Antigravity, Gemini CLI, Kiro, Cline, Qwen Code and Trae use the same block in a different file. VS Code Copilot and OpenCode differ slightly. See [setup for each tool](docs/guide.md#各个工具怎么装) (in Chinese, but the paths and snippets are easy to follow).
+
+Restart the tool and look for `uiux-toc` and `uiux-tob`. Claude Code, Codex and Cursor have been connected on Windows. The others follow their documentation and have not been tried yet.
+
+To update, run the `npm install` command again and restart your tool.
 
 ## More ways to use it
 
@@ -185,12 +202,11 @@ For native apps such as WPF, WinUI or SwiftUI, send the AI a screenshot:
 
 > Review this screenshot with the uiux-tob Windows checklist
 
-To design a whole product, run one of these in Claude Code:
+To design a whole product:
 
-```text
-/mcp__uiux-toc__design_product
-/mcp__uiux-tob__design_product
-```
+> Use uiux-toc to design all the screens for my product, for mobile web and desktop web
+
+In Claude Code you can also type `/mcp__uiux-toc__design_product`.
 
 It asks for three things that are true only of your product. Be specific, such as "drivers leave at 4 a.m. and tap the screen with gloves on". If you write "simple and efficient", the result will look like everyone else's.
 
