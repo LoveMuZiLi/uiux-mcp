@@ -123,12 +123,9 @@ There is **no house style**. The more specific your facts and brand color, the l
 
 ## Workflow
 
-```mermaid
-flowchart LR
-  A[Write the spec] --> B[Pick a direction] --> C[Build] --> D[Audit and look] --> E[Remove AI look] --> F[Use it] --> G{Quality gate}
-  G -->|Not yet| C
-  G -->|Pass| H[Deliver]
-```
+Write the spec → pick a direction → build → audit and look → remove the AI look → use it → **quality gate**
+
+If it does not pass, go back to building. Expect two or three rounds.
 
 The quality gate scores eight areas with evidence: hierarchy, flow, feedback, recovery, visual finish, identity, content and inclusiveness. A screen passes only when:
 
