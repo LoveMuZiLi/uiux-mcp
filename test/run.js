@@ -31,8 +31,12 @@ for (const pack of [toc, tob]) {
     return r;
   };
   try {
-    assert.equal((await client.listTools()).tools.length, 11);
-    ok("11 个工具");
+    assert.equal((await client.listTools()).tools.length, 12);
+    ok("12 个工具");
+    const pr = async (a) => (await client.getPrompt({ name: "design_product", arguments: { product: "记账", platforms: "手机网页", ...a } })).messages[0].content.text;
+    assert((await pr({})).includes("请先问我") && !(await pr({})).includes("undefined"));
+    assert((await pr({ facts: "按箱签收", brand_color: "#0B6B41" })).includes("#0B6B41"));
+    ok("整套设计命令");
 
     for (const platform of PLATFORM_IDS) {
       await call("platform_rules", { platform });
@@ -43,7 +47,7 @@ for (const pack of [toc, tob]) {
     await call("design_brief", { product: "测试", user_goal: "登录", platforms: ["windows"] });
     ok("全部平台 × 全部流程");
 
-    const low = [];
+    const low = [], facts = ["每单都有温度记录", "司机凌晨四点出车", "客户按箱签收"];
     for (const [id, d] of Object.entries(DIRECTIONS[pack.id])) {
       for (const brand of BRANDS) for (const mode of ["light", "dark"]) {
         const t = themeOf(d, mode, brand);
@@ -57,8 +61,9 @@ for (const pack of [toc, tob]) {
         need("text", "tint", 4.5);
         need("accent", "tint", 4.5);
       }
-      await call("design_direction", { direction: id, brand_color: "#FFD400" });
-      await call("design_direction", { direction: id });
+      await call("design_direction", { direction: id, facts, brand_color: "#FFD400" });
+      await call("design_direction", { direction: id, facts });
+      assert((await raw("design_direction", { direction: id })).isError);
     }
     assert.deepEqual(low, []);
     await call("design_direction", {});
@@ -66,9 +71,9 @@ for (const pack of [toc, tob]) {
     ok("视觉方向：全部配色达到对比度要求，任意品牌色可用");
 
     const rate = (n) => Object.fromEntries(Object.keys(RUBRIC).map((k) => [k, { score: n, evidence: "首屏截图中主按钮清晰可见", improve: "缩短标题" }]));
-    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, scores: rate(4), ...a })).content[0].text;
+    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, ai_look_issues: 0, scores: rate(4), ...a })).content[0].text;
     assert(/轮：通过/.test(await gate({})));
-    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }]) assert((await gate(a)).includes("未通过"));
+    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }, { ai_look_issues: 1 }]) assert((await gate(a)).includes("未通过"));
     assert((await gate({ scores: rate(5) })).includes("最弱的三处"));
     ok("质量关卡");
 
@@ -101,6 +106,18 @@ for (const pack of [toc, tob]) {
 
     const dark = (await call("audit_page", { platform: "pc-web", url: page("good.html"), dark: true })).content[0].text;
     assert(dark.includes("没有发现问题"));
+
+    const look = async (a) => (await call("check_ai_look", a)).content[0].text;
+    const ai = await look({ url: page("ai.html"), platform: "pc-site" });
+    for (const s of ["紫蓝", "到处是彩色渐变", "毛玻璃", "等分的图标卡片", "带底色方块", "彩色竖条", "小标签", "全大写", "两个并排按钮", "一排大数字", "大圆角加阴影", "都居中", "文案空话", "万能句式", "抒情", "套话按钮", "像编的数据"]) assert(ai.includes(s), `AI 味漏报：${s}\n${ai}`);
+    for (const [f, p] of [["good.html", "pc-web"], ["../examples/tob-refunds.html", "pc-web"], ["../examples/toc-paywall.html", "mobile-web"]]) {
+      const t = await look({ url: page(f), platform: p });
+      assert(t.includes("没有发现常见线索"), `${f}\n${t}`);
+    }
+    assert((await look({ text: "一站式平台，让管理更简单" })).includes("发现 2 类"));
+    assert((await look({ text: "订单已发货，预计周三送到。电量 80%，共 12 件。" })).includes("没有发现"));
+    assert((await raw("check_ai_look", {})).isError);
+    ok("AI 味检查：典型页面全部检出，正常页面没有误报");
 
     const flow = (steps, extra) => raw("test_flow", { platform: "pc-web", url: page("flow.html"), steps, ...extra });
     const f1 = await flow([

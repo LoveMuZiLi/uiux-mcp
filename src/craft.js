@@ -2,7 +2,6 @@
 import { contrast, parseHex } from "./color.js";
 
 const SANS = '"PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif';
-const SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif';
 const LATIN_UI = '"Segoe UI Variable", "SF Pro Text", ' + SANS;
 
 // 颜色角色：bg 页面底，surface 面板，text 正文，muted 次要文字，line 装饰分隔线，
@@ -12,31 +11,31 @@ export const DIRECTIONS = {
     editorial: {
       name: "编辑版面", fit: "内容、阅读、文化、精品电商", avoid: "高频工具、儿童产品",
       feel: "像一本排得很好的杂志：靠字号反差、留白和图片说话，几乎不用卡片",
-      heading: SERIF, body: SANS, scale: [13, 16, 20, 28, 44, 64], radius: [0, 2, 2], space: [4, 8, 16, 24, 48, 96],
+      heading: SANS, body: SANS, scale: [13, 16, 20, 28, 44, 64], radius: [0, 2, 2], space: [4, 8, 16, 24, 48, 96],
       light: { bg: "#FFFFFF", surface: "#F3F5F6", text: "#14181B", muted: "#566068", line: "#DCE1E4", control: "#7C878E", accent: "#A3162E", onAccent: "#FFFFFF", tint: "#FBECEE" },
       dark: { bg: "#121517", surface: "#1C2023", text: "#EEF1F2", muted: "#A3ADB3", line: "#30373B", control: "#7A858C", accent: "#FF8794", onAccent: "#2B0008", tint: "#3A1A20" },
       layout: "不对称栅格：正文偏一侧，另一侧放图注或辅助信息；区块用留白和细线分隔",
-      signature: "一个超大的标题或数字作为全页视觉锚点，其余全部克制",
+      signature: "这一篇或这一件商品自己的图片，放到足够大",
       motion: "只做内容淡入和图片轻微位移，不弹跳",
     },
     playful: {
       name: "明快色块", fit: "生活服务、美食、学习、亲子、社区", avoid: "金融、医疗、严肃内容",
       feel: "大面积纯色、圆润字形、真实物件的照片或插画，亲切但不幼稚",
       heading: SANS, body: SANS, scale: [13, 16, 18, 24, 34, 48], radius: [10, 16, 28], space: [4, 8, 12, 20, 32, 56],
-      light: { bg: "#F4F8F1", surface: "#FFFFFF", text: "#15241B", muted: "#4F6156", line: "#D5E0D3", control: "#728578", accent: "#0B6B41", onAccent: "#FFFFFF", tint: "#DDF0DF" },
+      light: { bg: "#FFFFFF", surface: "#F2F4F2", text: "#15241B", muted: "#4F6156", line: "#D5E0D3", control: "#728578", accent: "#0B6B41", onAccent: "#FFFFFF", tint: "#DDF0DF" },
       dark: { bg: "#101A14", surface: "#19261E", text: "#ECF5EE", muted: "#A4B8AB", line: "#2C3D32", control: "#74897B", accent: "#6FD79B", onAccent: "#04210F", tint: "#1D3B29" },
       layout: "用整块颜色划分区域，不靠边框和阴影；重要对象放大并允许突破容器边界",
-      signature: "一个会随用户操作变化的主角物件，例如随进度生长的插画",
+      signature: "用户自己的内容（拍的照片、学到的词、点过的菜）放在最显眼的位置",
       motion: "成功时可以有一次轻弹，200–300 毫秒，其余保持安静",
     },
     calm: {
       name: "安静专注", fit: "健康、睡眠、冥想、记录、阅读工具", avoid: "促销、娱乐内容流",
       feel: "低饱和、层次少、呼吸感强；每屏只说一件事",
       heading: SANS, body: SANS, scale: [13, 16, 18, 22, 30, 40], radius: [8, 14, 22], space: [4, 8, 16, 24, 40, 72],
-      light: { bg: "#EEF3F5", surface: "#FBFDFD", text: "#1B2A31", muted: "#50626B", line: "#D3DEE2", control: "#708590", accent: "#23576B", onAccent: "#FFFFFF", tint: "#DAE9EF" },
+      light: { bg: "#FFFFFF", surface: "#F3F4F5", text: "#1B2A31", muted: "#50626B", line: "#D3DEE2", control: "#708590", accent: "#23576B", onAccent: "#FFFFFF", tint: "#DAE9EF" },
       dark: { bg: "#0F181D", surface: "#172329", text: "#E3ECEF", muted: "#9DB0B8", line: "#27363E", control: "#708590", accent: "#8CC7DC", onAccent: "#06222D", tint: "#1B3743" },
       layout: "单列居中，内容最大宽度 560px 左右；主操作固定在同一位置",
-      signature: "一个缓慢变化的背景或图形，对应当前的状态或时间",
+      signature: "用户自己的记录，按真实时间排列",
       motion: "进入 300–400 毫秒，缓出；不使用弹性和闪烁",
     },
     energetic: {
@@ -46,7 +45,7 @@ export const DIRECTIONS = {
       light: { bg: "#FFFFFF", surface: "#EFF1F6", text: "#0C1021", muted: "#4E556B", line: "#D7DBE6", control: "#737B93", accent: "#C7300A", onAccent: "#FFFFFF", tint: "#FFEAE3" },
       dark: { bg: "#0B0F1F", surface: "#151B31", text: "#F2F4FB", muted: "#A6AEC6", line: "#283052", control: "#737DA0", accent: "#FF8259", onAccent: "#2C0B00", tint: "#3A1D18" },
       layout: "标题可以跨栏、贴边；用大小悬殊的模块制造节奏，不做等分网格",
-      signature: "一个巨大的数据或倒计到真实事件的时间，占据首屏三分之一",
+      signature: "真实的赛事、演出或成绩信息直接占据首屏",
       motion: "切换要快，120–200 毫秒；一次只让一个元素动",
     },
     precise: {
@@ -75,7 +74,7 @@ export const DIRECTIONS = {
       name: "清爽协作", fit: "协作、CRM、人事、项目管理", avoid: "单屏需要几十列数据的场景",
       feel: "轻、清楚、有人的痕迹：头像、时间、评论与数据放在一起",
       heading: LATIN_UI, body: LATIN_UI, scale: [12, 14, 16, 18, 24, 32], radius: [6, 8, 12], space: [4, 8, 12, 20, 32, 48],
-      light: { bg: "#FAFBFB", surface: "#FFFFFF", text: "#1A2424", muted: "#556262", line: "#DFE5E4", control: "#7A8886", accent: "#0B6A62", onAccent: "#FFFFFF", tint: "#DFF1EE" },
+      light: { bg: "#FFFFFF", surface: "#F4F5F5", text: "#1A2424", muted: "#556262", line: "#DFE5E4", control: "#7A8886", accent: "#0B6A62", onAccent: "#FFFFFF", tint: "#DFF1EE" },
       dark: { bg: "#111716", surface: "#19211F", text: "#E9F0EE", muted: "#A1B0AD", line: "#2B3634", control: "#758581", accent: "#70D0C3", onAccent: "#03231F", tint: "#173934" },
       layout: "左侧导航，中间主内容，右侧按需展开详情；页面标题与主操作同一行",
       signature: "每个对象都有一条能看懂来龙去脉的时间线",
@@ -271,7 +270,7 @@ export const RUBRIC = {
   feedback: ["反馈与状态", "每个操作立即有回应；空、加载、错误、部分成功都认真设计过"],
   recovery: ["防错与恢复", "错误难以发生，发生后容易撤销；内容不会丢"],
   visual: ["视觉完成度", "字体、间距、颜色、对齐统一而精确，放大看细节仍然成立"],
-  identity: ["辨识度", "遮住标志也认得出是这个产品；有一个来自产品本身的记忆点，没有模板感"],
+  identity: ["辨识度", "内容和版式来自这个产品自己；换成别家的名字就不成立；没有模板感和多余装饰"],
   content: ["文案与内容", "具体、简短、真实；换到别的产品就不成立"],
   inclusive: ["可用与适配", "键盘、读屏、放大、深色、窄屏和减弱动画下同样好用"],
 };

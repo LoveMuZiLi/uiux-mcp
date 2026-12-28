@@ -84,7 +84,7 @@ td:nth-child(3) { width: 100%; max-width: 0; overflow: hidden; text-overflow: el
 tbody tr { cursor: pointer; }
 tbody tr:focus-visible { outline-offset: -2px; }
 tbody tr:hover { background: var(--surface); }
-tbody tr[aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
+tbody tr[aria-selected=true] { background: var(--tint); }
 .late { color: var(--danger); font-weight: 600; }
 .empty { padding: var(--space-6) var(--space-5); color: var(--muted); }
 .empty button { display: block; margin-top: var(--space-3); }
@@ -92,7 +92,7 @@ tbody tr[aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 
 .body { overflow: auto; padding: var(--space-5); }
 .amount { font-size: 32px; line-height: 1.2; font-weight: 600; }
 .why { margin-top: var(--space-1); color: var(--muted); }
-.flag { margin-top: var(--space-4); padding: 12px var(--space-4); border-left: 3px solid var(--warning); background: var(--surface); }
+.flag { margin-top: var(--space-3); max-width: 56ch; }
 .flag b { color: var(--warning); }
 h2 { font-size: var(--text-lead); font-weight: 600; margin: var(--space-5) 0 var(--space-2); }
 .facts { max-width: 400px; }
@@ -185,12 +185,12 @@ function render() {
   const d = data.find((x) => x.id === current);
   $("body").replaceChildren(
     E("p", { className: "amount num" }, money(d.sum)), E("p", { className: "why" }, `退给 ${d.who} · ${d.id} · ${d.why}`),
-    ...(d.flag ? [E("p", { className: "flag" }, E("b", {}, "请留意  "), d.flag)] : []),
-    E("h2", {}, "金额怎么来的"),
+    ...(d.flag ? [E("p", { className: "flag" }, E("b", {}, "请留意："), d.flag)] : []),
+    E("h2", {}, "金额明细"),
     facts("facts sum num", [["客户实付", money(d.paid)], ...(d.cut ? [["扣除运费或协商金额", "−" + money(d.cut)]] : []), ["应退", money(d.sum)]]),
-    E("h2", {}, "这位客户，近 90 天"),
+    E("h2", {}, "客户近 90 天"),
     facts("facts num", [["下单", `${d.orders} 笔`], ["退款（不含这笔）", `${d.refunds} 笔`]]),
-    E("h2", {}, "经过"),
+    E("h2", {}, "处理记录"),
     E("ol", { className: "log" }, ...[...(d.state !== "todo" ? [["刚刚", d.state === "ok" ? "你通过了退款" : `你驳回了退款：${d.reason}`]] : []), [`${d.wait} 小时前`, "客服沈嘉核对凭证，提交审批"], [`${d.wait + 2} 小时前`, `${d.who} 申请退款`]].map(([t, s]) => E("li", {}, E("time", {}, t), s))));
   $("act").hidden = d.state !== "todo";
   $("ok").replaceChildren(`通过，退 ${money(d.sum)}`, E("kbd", {}, "A"));

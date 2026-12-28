@@ -82,15 +82,25 @@ The first start is slower because it downloads dependencies. Restart your sessio
 
 > Use uiux-tob to check http://localhost:3000/orders as a desktop web app, and rank the issues
 
+### Design a whole product
+
+In Claude Code, run `/mcp__uiux-toc__design_product` (or `/mcp__uiux-tob__design_product` for business products), or just ask:
+
+> Use uiux-toc to design the full UI and UX for my product. It is ___, for ___, brand color ___. Three things only we have: ___, ___, ___
+
+The AI picks one direction, records it in `DESIGN.md`, builds the most important page for you to confirm, then builds the rest from the same rules.
+
+There is **no house style**. The more specific your product facts and brand color, the less the result looks like a template.
+
 ## Workflow
 
 ```text
-Define the task → pick a visual direction → look up interaction specs → build → audit and look → use it → quality gate
-                                                                          ↑                              │
-                                                                          └──── not good enough yet ─────┘
+Define the task → pick a visual direction → look up interaction specs → build → audit and look → remove AI look → use it → quality gate
+                                                                          ↑                                               │
+                                                                          └───────────── not good enough yet ─────────────┘
 ```
 
-The quality gate scores eight areas: hierarchy, flow, feedback, recovery, visual finish, identity, content and inclusiveness. Each score needs evidence. A screen passes only when **every area scores at least 4 out of 5, no severe issues remain, and it was audited and used again after the last change**.
+The quality gate scores eight areas: hierarchy, flow, feedback, recovery, visual finish, identity, content and inclusiveness. Each score needs evidence. A screen passes only when **every area scores at least 4 out of 5, no severe issues or unexplained AI-look signs remain, and it was audited and used again after the last change**.
 
 ## Tools
 
@@ -99,11 +109,12 @@ Both servers have the same tools with different content.
 | Stage | Tool | What it does |
 |---|---|---|
 | **Before** | `design_brief` | Principles, flow, required states and quality bar |
-| | `design_direction` | A visual direction with light and dark colors, type, spacing, radius and motion tokens; accepts a brand color |
+| | `design_direction` | A visual direction with light and dark colors, type, spacing, radius and motion tokens; needs at least three facts unique to the product and accepts a brand color |
 | | `interaction_spec` | States, timing, keyboard and edge cases for 12 component types |
 | | `platform_rules` | UI and interaction rules for one platform |
 | | `flow_pattern` | Steps, must-haves and common mistakes for one flow |
 | **Checking** | `audit_page` | Measures the page in a real browser and returns issues with a screenshot |
+| | `check_ai_look` | Finds template-like visuals and empty copy, such as purple gradients, equal icon cards and buzzwords, with fixes |
 | | `test_flow` | Clicks and types through real steps, measuring response time, layout shift, focus and errors |
 | | `review_checklist` | A walkthrough checklist for what cannot be measured |
 | | `check_contrast` | Contrast ratio of two colors |
@@ -147,6 +158,7 @@ While the port is open, other programs on your computer can control the app, so 
 
 - **It does not replace testing with real users.** The audit only finds what can be measured.
 - **The quality gate is the AI grading itself.** It pushes for more checking and revision, but it is not user feedback. Your judgment comes first.
+- **The AI-look check gives hints.** It only knows common patterns, so a clean result does not mean the design has character.
 - **Pages behind a login are not supported yet.** Each audit uses a fresh browser with no session.
 - **One page state at a time.** Check dialogs and error states separately.
 - **Contrast is skipped on complex backgrounds** such as images, gradients and transparency. The report says how many were skipped.
@@ -165,6 +177,7 @@ The rules summarize platform conventions and WCAG. They are not official documen
 | ToC / ToB principles and flows | `src/toc.js`, `src/tob.js` |
 | Visual directions, component specs and scoring | `src/craft.js` |
 | Audit checks | `src/audit.js` |
+| AI-look signs and copy word list | `src/ailook.js` |
 | Flow testing | `src/flow.js` |
 | Tool inputs and output | `src/server.js` |
 

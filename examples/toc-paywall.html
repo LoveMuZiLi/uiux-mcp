@@ -7,8 +7,8 @@
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #EEF3F5;
-  --surface: #FBFDFD;
+  --bg: #FFFFFF;
+  --surface: #F3F4F5;
   --text: #1B2A31;
   --muted: #50626B;
   --line: #D3DEE2;
@@ -118,8 +118,8 @@ legend { padding: 0; font-weight: 600; margin-bottom: var(--space-2); }
       <button class="close" id="close" aria-label="关闭，继续播放 30 分钟"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
     </header>
     <main>
-      <h1>让雨声陪你到天亮</h1>
-      <p class="lead">免费版 30 分钟后停止，会员能响到闹钟前。</p>
+      <h1>整夜播放需要会员</h1>
+      <p class="lead">“海边的雨”会在 23:30 停止。</p>
       <div class="night" role="img" aria-label="今晚 23:00 到 6:40：免费版响 30 分钟，会员响 7 小时 40 分钟">
         <div class="keys" aria-hidden="true"><span><b>30 分钟</b>免费版</span><span><b>7 小时 40 分</b>会员</span></div>
         <div class="bars" id="bars" aria-hidden="true"></div>
@@ -128,7 +128,7 @@ legend { padding: 0; font-weight: 600; margin-bottom: var(--space-2); }
       <fieldset>
         <legend>选择方案</legend>
         <label class="plan"><input type="radio" name="plan" value="year" checked><strong>一年</strong><span class="price">¥88</span><small>比按月买 12 个月少付 ¥92</small></label>
-        <label class="plan"><input type="radio" name="plan" value="month"><strong>一个月</strong><span class="price">¥15</span><small>先试一个月也可以</small></label>
+        <label class="plan"><input type="radio" name="plan" value="month"><strong>一个月</strong><span class="price">¥15</span><small>每月同一天续费</small></label>
       </fieldset>
     </main>
     <div class="pay">
@@ -180,10 +180,10 @@ $("buy").onclick = () => {
   setTimeout(() => {
     busy = false; $("buy").removeAttribute("aria-disabled");
     if (failNext) { failNext = false; update(); $("error").textContent = "支付没有完成，没有扣款。可以再试一次。"; $("error").hidden = false; return; }
-    finish("今晚会响到 6:40", "已经接着刚才的雨声继续播放，可以锁屏了。", [["方案", p.name], ["已支付", `¥${p.price}`], ["下次续费", renewal(p)]]);
+    finish("今晚会响到 6:40", "“海边的雨”继续播放，可以锁屏。", [["方案", p.name], ["已支付", `¥${p.price}`], ["下次续费", renewal(p)]]);
   }, 900);
 };
-const free = () => finish("好，播放 30 分钟", "海边的雨会在 23:30 慢慢变轻，然后停止。", []);
+const free = () => finish("好，播放 30 分钟", "海边的雨会在 23:30 停止。", []);
 $("close").onclick = free; $("skip").onclick = free;
 $("restore").onclick = () => { $("error").textContent = "这个账号没有可恢复的购买记录。"; $("error").hidden = false; };
 $("back").onclick = () => { $("done").hidden = true; $("offer").hidden = false; update(); };
