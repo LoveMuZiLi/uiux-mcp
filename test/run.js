@@ -1,0 +1,93 @@
+// 通过真实的 stdio 连接启动两个服务，把每个工具都调用一遍
+import assert from "node:assert/strict";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { chromium } from "playwright-core";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { PLATFORM_IDS } from "../src/platforms.js";
+import toc from "../src/toc.js";
+import tob from "../src/tob.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const page = (n) => pathToFileURL(path.join(here, n)).href;
+let passed = 0;
+const ok = (name) => { passed++; console.log("  通过 " + name); };
+
+for (const pack of [toc, tob]) {
+  console.log(`uiux-${pack.id}`);
+  const client = new Client({ name: "test", version: "1" });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(here, "..", "bin", `${pack.id}.js`)] }));
+  const raw = (name, args) => client.callTool({ name, arguments: args }, undefined, { timeout: 90000 });
+  const call = async (name, args) => {
+    const r = await raw(name, args);
+    assert(!r.isError, `${name}: ${r.content[0].text}`);
+    assert(!/undefined|\[object/.test(r.content[0].text), `${name} 输出里有 undefined`);
+    return r;
+  };
+  try {
+    assert.equal((await client.listTools()).tools.length, 7);
+    ok("7 个工具");
+
+    for (const platform of PLATFORM_IDS) {
+      await call("platform_rules", { platform });
+      for (const flow of Object.keys(pack.flows)) await call("review_checklist", { platform, flow });
+    }
+    for (const flow of Object.keys(pack.flows)) await call("flow_pattern", { flow });
+    await call("design_brief", { product: "测试", user_goal: "登录", platforms: PLATFORM_IDS, flow: "login" });
+    await call("design_brief", { product: "测试", user_goal: "登录", platforms: ["windows"] });
+    ok("全部平台 × 全部流程");
+
+    const c = (await call("check_contrast", { foreground: "#777777", background: "#fff" })).content[0].text;
+    assert.match(c, /4\.47:1[\s\S]*正文（4\.5:1）：不达标[\s\S]*3:1）：达标/);
+    assert((await raw("check_contrast", { foreground: "red", background: "#fff" })).isError);
+    ok("对比度");
+
+    const issue = { location: "a", evidence: "b", fix: "c", area: "UX" };
+    const p = (await call("prioritize_issues", { issues: [{ ...issue, title: "小问题", severity: 1, reach: 3 }, { ...issue, title: "大问题", severity: 4, reach: 2 }] })).content[0].text;
+    assert(p.indexOf("大问题") < p.indexOf("小问题") && p.includes("不建议上线"));
+    ok("问题排序");
+
+    const bad = await call("audit_page", { platform: "pc-web", url: page("bad.html") });
+    const t = bad.content[0].text;
+    for (const s of ["文字对比度不足", "小于 12px", "横向滚动", "小于 24×24", "没有名称", "没有标签", "假按钮", "没有真实地址", "没有 alt", "没有可见的 h1", "没有声明页面语言", "看不出焦点位置"]) assert(t.includes(s), `PC 漏报：${s}\n${t}`);
+    assert.equal(t.includes("数字列没有右对齐"), pack.id === "tob");
+    assert.equal(bad.content[1].type, "image");
+    ok("PC 问题页全部检出");
+
+    const m = (await call("audit_page", { platform: "mobile-web", url: page("bad.html") })).content[0].text;
+    for (const s of ["禁止了用户缩放", "小于 16px", "44×44"]) assert(m.includes(s), `手机漏报：${s}\n${m}`);
+    ok("手机问题页全部检出");
+
+    for (const platform of ["pc-site", "pc-web", "mobile-web"]) {
+      const g = (await call("audit_page", { platform, url: page("good.html") })).content[0].text;
+      assert(g.includes("没有发现问题"), `误报：\n${g}`);
+    }
+    ok("正常页没有误报");
+
+    assert((await raw("audit_page", { platform: "windows" })).isError);
+    assert((await raw("audit_page", { platform: "windows", cdp_url: "http://example.com:9222" })).isError);
+    assert((await raw("audit_page", { platform: "pc-web", url: "javascript:1" })).isError);
+    ok("错误输入会被拒绝");
+
+    // 用带调试端口的浏览器模拟网页内核客户端
+    const dir = await mkdtemp(path.join(tmpdir(), "uiux-"));
+    const port = pack.id === "toc" ? 19333 : 19334;
+    const app = await chromium.launchPersistentContext(dir, { channel: "msedge", headless: true, args: [`--remote-debugging-port=${port}`] });
+    try {
+      await app.pages()[0].goto(page("bad.html"));
+      const w = (await call("audit_page", { platform: "windows", cdp_url: `http://127.0.0.1:${port}`, url: "bad.html" })).content[0].text;
+      assert(w.includes("文字对比度不足"));
+      assert.equal(await app.pages()[0].title(), "有问题的页面");
+      ok("客户端调试端口检测，检测后窗口仍在");
+    } finally {
+      await app.close();
+      await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    }
+  } finally {
+    await client.close();
+  }
+}
+console.log(`\n全部通过：${passed} 组`);
