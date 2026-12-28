@@ -130,7 +130,7 @@ for (const pack of [toc, tob]) {
     const look = async (a) => (await call("check_ai_look", a)).content[0].text;
     const ai = await look({ url: page("ai.html"), platform: "pc-site" });
     for (const s of ["紫蓝", "到处是彩色渐变", "毛玻璃", "等分的图标卡片", "带底色方块", "彩色竖条", "小标签", "全大写", "两个并排按钮", "一排大数字", "大圆角加阴影", "都居中", "文案空话", "万能句式", "抒情", "套话按钮", "像编的数据"]) assert(ai.includes(s), `AI 味漏报：${s}\n${ai}`);
-    for (const [f, p] of [["good.html", "pc-web"], ["../examples/tob-refunds.html", "pc-web"], ["../examples/toc-paywall.html", "mobile-web"]]) {
+    for (const [f, p] of [["good.html", "pc-web"], ["../examples/tob-refunds.html", "pc-web"], ["../examples/toc-paywall.html", "mobile-web"], ["../examples/windows-rename.html", "pc-web"]]) {
       const t = await look({ url: page(f), platform: p });
       assert(t.includes("没有发现常见线索"), `${f}\n${t}`);
     }
@@ -181,6 +181,30 @@ for (const pack of [toc, tob]) {
     } finally {
       await app.close();
       await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    }
+
+    // 深色客户端要按深色检测，不能被改成浅色
+    const dir2 = await mkdtemp(path.join(tmpdir(), "uiux-"));
+    const app2 = await chromium.launchPersistentContext(dir2, { channel: "msedge", headless: true, colorScheme: null, args: [`--remote-debugging-port=${port + 10}`, "--force-dark-mode"] });
+    try {
+      const p2 = app2.pages()[0];
+      await p2.goto(page("dark-only.html"));
+      assert(await p2.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches), "测试环境没有进入深色");
+      const d = (await call("audit_page", { platform: "windows", cdp_url: `http://127.0.0.1:${port + 10}`, url: "dark-only" })).content[0].text;
+      assert(d.includes("只有深色模式才看不清"), d);
+      await p2.goto(page("../examples/windows-rename.html"));
+      const w2 = (await call("audit_page", { platform: "windows", cdp_url: `http://127.0.0.1:${port + 10}`, url: "windows-rename" })).content[0].text;
+      assert(w2.includes("没有发现问题"), w2);
+      ok("深色客户端按深色检测，Windows 示例没有问题");
+    } finally {
+      await app2.close();
+      await rm(dir2, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    }
+    if (pack.id === "toc") {
+      const win = async (steps) => { const t = (await raw("test_flow", { platform: "pc-web", url: page("../examples/windows-rename.html"), steps })).content[0].text; assert(t.includes("走通了") && !t.includes("需要注意"), t); };
+      await win([{ action: "click", target: "#go", expect: "text=已改名 10 个文件，跳过 1 个" }, { action: "press", value: "Control+z", expect: "text=已恢复原来的文件名" }]);
+      await win([{ action: "fill", target: "#name", value: "青海湖?", expect: "text=不能有" }, { action: "fill", target: "#name", value: "青海湖" }, { action: "click", target: "#clear", expect: "text=把照片拖到这里" }]);
+      ok("Windows 示例操作");
     }
   } finally {
     await client.close();

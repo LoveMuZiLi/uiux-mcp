@@ -2,21 +2,76 @@
 
 [简体中文](README.md) | **English**
 
-MCP servers that help AI coding assistants get the interface and the interaction right.
+MCP servers that help AI coding assistants design and check the interface and interaction of desktop web pages, desktop apps and mobile web pages.
 
-The AI first writes down how a feature works, then builds the screen, then opens it in a browser to measure it, click through it and look at screenshots. If something is wrong, it keeps fixing.
+There are two: `uiux-toc` for consumer products and `uiux-tob` for business products.
+
+With them installed, the AI works in this order:
+
+1. Write a functional spec: flow, fields, states, errors, permissions and acceptance criteria (`ue_spec`, `check_ue_spec`)
+2. Choose colors, type and component behavior that fit your product (`design_direction`, `interaction_spec`)
+3. Build the screen
+4. Open it and measure what is hard to read, hard to tap or off the screen, then look for signs of AI templates (`audit_page`, `check_ai_look`)
+5. Click and type like a user, and check that every step responds (`test_flow`)
+6. Score it against the acceptance criteria, and go back if it fails (`quality_gate`)
+
+The guidance and reports are written in Chinese. You can prompt in English and ask your assistant to translate.
+
+## Examples
+
+An AI made these screens and revised them over several rounds. They are in Chinese, and all companies, people and data are fictional. The quoted text shows how you might ask. Results will differ each time.
+
+### Desktop web: refund approvals
+
+> Use uiux-tob to build a refund approval page for desktop web. Managers go through refunds one by one all day and should not need the mouse
 
 ![Refund approval console: pending list on the left, amount details and approval buttons on the right](docs/tob-light.png)
 
-An AI made this refund approval console with it. It can be used entirely from the keyboard. The [page source](examples/tob-refunds.html) and [functional spec](examples/tob-refunds.ue.md) (in Chinese) are in this repo. The data is fictional.
+- Press A to approve or R to reject, and the next refund opens by itself
+- The right side shows how the amount was calculated and how often this customer asked for refunds
+- Mistakes can be undone for 8 seconds, and rejecting without a reason shows an error
 
-The guidance and reports are written in Chinese. You can prompt in English and ask your assistant to translate.
+[Page](examples/tob-refunds.html) · [Functional spec](examples/tob-refunds.ue.md)
+
+### Desktop app: batch photo renaming
+
+> Use uiux-toc to build a Windows app that renames photos in bulk. They come from cameras, phones and WeChat. Number them by the time they were taken, and let people undo mistakes
+
+![Photo renaming app: naming options on the left, old and new file names side by side on the right](docs/windows-light.png)
+
+- Every new name is shown before anything changes, and name clashes are marked and skipped
+- Characters Windows does not allow, such as `?`, are pointed out right away
+- Ctrl+Z restores all the old names
+
+[Screen file](examples/windows-rename.html). This is a screen for Electron-style apps. It is not packaged as an installer and does not touch real files.
+
+To check your own Electron app, start it with `--remote-debugging-port=9222`, then ask:
+
+> Use uiux-toc to check the Windows app, cdp_url is `http://127.0.0.1:9222`
+
+For native apps such as WPF, WinUI or SwiftUI, send the AI a screenshot:
+
+> Review this screenshot with the uiux-tob Windows checklist
+
+### Mobile web: sleep app paywall
+
+> Use uiux-toc to build a membership page for mobile web. The free version stops after 30 minutes, and members can listen until the morning alarm
+
+<p>
+  <img src="docs/toc-light.png" width="260" alt="Sleep app paywall, light">
+  <img src="docs/toc-dark.png" width="260" alt="Sleep app paywall, dark">
+</p>
+
+- The bars are drawn to real time: gray is the free 30 minutes, and the rest is what members can hear
+- The price, renewal date and how to cancel are right above the pay button
+
+[Page](examples/toc-paywall.html)
 
 ## Install
 
 You need [Node.js](https://nodejs.org) 20 or later, Git, and Edge or Chrome.
 
-Use `uiux-toc` for consumer products, `uiux-tob` for business products, or both.
+You can install just one of the two.
 
 macOS / Linux:
 
@@ -38,19 +93,11 @@ If the first connection times out while downloading, connect again. To update, r
 
 For other MCP clients, run `npx -y -p github:LoveMuZiLi/uiux-mcp uiux-toc` (or `uiux-tob`) as a stdio server. So far it has only been tried in Claude Code.
 
-## Use
+## More ways to use it
 
 Name the server and say what you want.
 
-Write a functional spec:
-
 > Use uiux-tob to write a UX functional spec for stocktaking on desktop web, and ask me about any unclear business rules
-
-Design a page:
-
-> Use uiux-toc to design a membership paywall for mobile web, following the full workflow
-
-Check a page:
 
 > Use uiux-tob to check `http://localhost:3000/orders` as a desktop web app, and rank the issues
 
@@ -70,18 +117,14 @@ It asks for three things that are true only of your product. Be specific, such a
 - Signs of AI-made design, such as purple gradients, rows of equal icon cards and buzzwords
 - Missing states, missing error handling and vague wording in functional specs
 
-<p>
-  <img src="docs/toc-light.png" width="260" alt="Sleep app paywall, light">
-  <img src="docs/toc-dark.png" width="260" alt="Sleep app paywall, dark">
-</p>
-
-Another example: a [sleep app paywall](examples/toc-paywall.html). The bars are drawn to real time. Gray is the free 30 minutes, and the rest is what members can hear.
-
 ## Platforms
 
-Desktop websites, desktop web apps, mobile web, Windows apps and macOS apps.
-
-Web pages can be checked automatically. Among apps, only web-based ones such as Electron can. For native apps, give the AI screenshots to review.
+| Platform | Rules and review | Automatic checks |
+|---|---|---|
+| Desktop websites and web apps | Yes | Yes |
+| Mobile web | Yes | Yes, using a browser that emulates a phone |
+| Windows apps | Yes | Web-based apps such as Electron and WebView2 |
+| macOS apps | Yes | Chromium-based apps such as Electron |
 
 ## Limits
 

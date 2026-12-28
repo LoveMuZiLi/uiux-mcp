@@ -23,6 +23,6 @@ npm test
 新增检测规则时：
 
 1. 在 `test/bad.html` 里加一个会触发它的例子，模板痕迹加在 `test/ai.html`
-2. 确认 `test/good.html` 和两个示例页面没有误报
+2. 确认 `test/good.html` 和 `examples` 里的示例没有误报
 
 规范归纳自各平台的设计惯例和 WCAG。修改时请附上依据。

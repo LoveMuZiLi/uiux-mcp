@@ -250,6 +250,9 @@ export async function auditPage({ url, platform, audience, cdpUrl, waitMs = 800,
       const pages = browser.contexts().flatMap((c) => c.pages()).filter((p) => !p.url().startsWith("devtools:"));
       page = url ? pages.find((p) => p.url().includes(url)) : pages[0];
       if (!page) throw new Error("没有找到匹配的窗口。当前窗口：\n" + pages.map((p) => p.url()).join("\n"));
+      // 连接后 Playwright 会默认模拟浅色，这里还原成客户端自己的外观
+      await page.emulateMedia({ colorScheme: null, reducedMotion: null, forcedColors: null, contrast: null });
+      await page.waitForTimeout(300);
     } else {
       page = await openPage(browser, { url, platform, waitMs, dark });
     }

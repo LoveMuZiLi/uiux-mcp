@@ -40,7 +40,7 @@ export function createServer(pack) {
   const readOnly = { readOnlyHint: true, openWorldHint: false };
 
   const server = new McpServer(
-    { name: `uiux-${pack.id}`, version: "0.4.0" },
+    { name: `uiux-${pack.id}`, version: "0.4.1" },
     {
       instructions: `${pack.title}产品的 UI 与 UX 设计和检查。${pack.summary}
 目标是像有经验的设计师为这个产品专门做的，而不是一眼看出是 AI 生成的。宁可朴素，不要堆装饰。新做界面按这个顺序：
