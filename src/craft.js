@@ -5,7 +5,8 @@ const SANS = '"PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sa
 const LATIN_UI = '"Segoe UI Variable", "SF Pro Text", ' + SANS;
 
 // 颜色角色：bg 页面底，surface 面板，text 正文，muted 次要文字，line 装饰分隔线，
-// control 控件边框（需 3:1），accent 主操作，onAccent 主操作上的文字，tint 选中底色
+// control 输入框边框（需 3:1），accent 主操作，onAccent 主操作上的文字，tint 选中底色。
+// 企业方向多两种：frame 是最底下的底框，soft 是次要按钮和分段的浅填充；状态色也各配一个浅底
 export const DIRECTIONS = {
   toc: {
     editorial: {
@@ -62,41 +63,41 @@ export const DIRECTIONS = {
   tob: {
     dense: {
       name: "高密度操作台", fit: "ERP、仓储、客服、交易、运维", avoid: "低频使用、面向新手的产品",
-      feel: "一屏看完、少滚动、少弹窗；靠对齐、分组和明度层次组织信息，正在处理的那一条最突出",
-      heading: LATIN_UI, body: LATIN_UI, scale: [12, 13, 14, 16, 20, 24], radius: [3, 4, 6], space: [4, 8, 12, 16, 24, 32],
-      light: { bg: "#FFFFFF", surface: "#F4F6F8", text: "#17202B", muted: "#55616F", line: "#DDE2E8", control: "#7A8695", accent: "#0F5FAE", onAccent: "#FFFFFF", tint: "#E4EFFA" },
-      dark: { bg: "#12171D", surface: "#1A2129", text: "#E8EDF2", muted: "#A0ACB9", line: "#2D3741", control: "#778493", accent: "#7DBAF5", onAccent: "#04203B", tint: "#18324B" },
-      layout: "列表与详情左右并排，处理完自动到下一条；队列比主体暗一档，正在处理的对象占最大面积；列多的表格行高 32px，筛选常驻",
-      signature: "键盘可以完成整条处理流程，快捷键就近标出",
+      feel: "明亮、轻、有条理：列表放在浅色底框上，依据和决定各占一块白色工作面，正在处理的那一条最突出",
+      heading: LATIN_UI, body: LATIN_UI, scale: [12, 13, 14, 16, 18, 22], radius: [5, 8, 10], space: [4, 8, 12, 16, 24, 32],
+      light: { frame: "#ECEFF8", bg: "#FFFFFF", surface: "#F5F7FC", soft: "#EDF0F8", text: "#1C2442", muted: "#59627F", line: "#E4E8F2", control: "#868FA9", accent: "#3153CB", onAccent: "#FFFFFF", tint: "#E3E9FC" },
+      dark: { frame: "#0F121C", bg: "#181C2A", surface: "#1F2435", soft: "#272D41", text: "#E8ECF8", muted: "#A2ABC5", line: "#292F43", control: "#737D99", accent: "#9DB2FF", onAccent: "#0E1845", tint: "#2A3560" },
+      layout: "窄的图标导航、队列、依据、决定四列铺满窗口，处理完自动到下一条；依据占最大面积并随窗口长高，决定固定在右下；列多的表格行高 32px，筛选常驻",
+      signature: "系统先核对并写出建议，最醒目的按钮跟着建议变；键盘可以完成整条处理流程",
       motion: "浏览和切换不加动画；处理完一条，下一条滑上来接替，200 毫秒左右",
     },
     clear: {
       name: "清爽协作", fit: "协作、CRM、人事、项目管理", avoid: "单屏需要几十列数据的场景",
-      feel: "轻、清楚、有人的痕迹：头像、时间、评论与数据放在一起",
+      feel: "轻、清楚、有人的痕迹：头像、时间、评论与数据放在一起；底色带一点松绿，不是死灰",
       heading: LATIN_UI, body: LATIN_UI, scale: [12, 14, 16, 18, 22, 28], radius: [6, 8, 12], space: [4, 8, 12, 20, 32, 48],
-      light: { bg: "#FFFFFF", surface: "#F4F5F5", text: "#1A2424", muted: "#556262", line: "#DFE5E4", control: "#7A8886", accent: "#0B6A62", onAccent: "#FFFFFF", tint: "#DFF1EE" },
-      dark: { bg: "#111716", surface: "#19211F", text: "#E9F0EE", muted: "#A1B0AD", line: "#2B3634", control: "#758581", accent: "#70D0C3", onAccent: "#03231F", tint: "#173934" },
+      light: { frame: "#E8F0ED", bg: "#FFFFFF", surface: "#F3F7F5", soft: "#EBF2EF", text: "#16302B", muted: "#4E6862", line: "#E1EAE7", control: "#7A9088", accent: "#0C6B55", onAccent: "#FFFFFF", tint: "#DDF0E9" },
+      dark: { frame: "#0D1614", bg: "#16211E", surface: "#1D2A27", soft: "#243430", text: "#E6F1ED", muted: "#9DB4AD", line: "#263531", control: "#70877F", accent: "#6BD3B1", onAccent: "#06261C", tint: "#1F3F36" },
       layout: "左侧导航，中间主内容，右侧按需展开详情；页面标题与主操作同一行",
       signature: "每个对象都有一条能看懂来龙去脉的时间线",
       motion: "面板滑入 180–220 毫秒，保持来源方向一致",
     },
     trust: {
       name: "稳重可信", fit: "金融、医疗、政务、法务、合规", avoid: "追求轻松氛围的产品",
-      feel: "庄重、克制、证据充分；重要数字和结论旁边总有来源",
-      heading: SANS, body: SANS, scale: [12, 14, 16, 18, 22, 28], radius: [2, 4, 4], space: [4, 8, 16, 24, 32, 48],
-      light: { bg: "#F5F6F8", surface: "#FFFFFF", text: "#141C2E", muted: "#515B70", line: "#D9DDE5", control: "#768095", accent: "#1F3F7A", onAccent: "#FFFFFF", tint: "#E5EBF6" },
-      dark: { bg: "#0F1420", surface: "#182032", text: "#E9EDF6", muted: "#A3AEC4", line: "#2B3650", control: "#76829C", accent: "#9DBBF2", onAccent: "#07193A", tint: "#1D3158" },
-      layout: "先结论、再依据、后明细；关键操作前有核对页",
+      feel: "庄重、克制、证据充分：深海军蓝只用在结论和主操作上；重要数字旁边总有来源",
+      heading: SANS, body: SANS, scale: [12, 14, 16, 18, 22, 28], radius: [4, 6, 8], space: [4, 8, 16, 24, 32, 48],
+      light: { frame: "#EAEEF4", bg: "#FFFFFF", surface: "#F4F7FA", soft: "#EBEFF5", text: "#15233A", muted: "#51607A", line: "#E1E7EF", control: "#7F8CA3", accent: "#1D4777", onAccent: "#FFFFFF", tint: "#E0EAF6" },
+      dark: { frame: "#0C121B", bg: "#151D29", surface: "#1C2635", soft: "#243041", text: "#E7EDF6", muted: "#A0AEC3", line: "#27333F", control: "#6F7F98", accent: "#9CC3F0", onAccent: "#08203C", tint: "#1F3856" },
+      layout: "先结论、再依据、后明细；对象多时用矩阵看全局，右侧看一个；关键操作前有核对页",
       signature: "可追溯的数字：点任何金额都能看到计算过程与来源",
       motion: "只用淡入淡出，150 毫秒",
     },
     studio: {
       name: "专业创作", fit: "编辑器、数据分析、设计与开发工具、监控", avoid: "表单为主的业务系统",
-      feel: "界面退到后面，用户的内容最亮；工具安静但伸手就到",
-      heading: LATIN_UI, body: LATIN_UI, scale: [12, 13, 14, 16, 20, 24], radius: [4, 6, 8], space: [4, 8, 12, 16, 24, 40],
-      light: { bg: "#ECEDEF", surface: "#FAFAFB", text: "#1B1C20", muted: "#55575F", line: "#D2D4D9", control: "#777A84", accent: "#8A3A0A", onAccent: "#FFFFFF", tint: "#F6E6DC" },
-      dark: { bg: "#17181B", surface: "#212226", text: "#ECEDEF", muted: "#A9ABB3", line: "#34363C", control: "#7E818B", accent: "#FFAA73", onAccent: "#2F1200", tint: "#43291A" },
-      layout: "画布居中占满，工具栏和属性面板可收起，位置可记住",
+      feel: "像一张摊开的日历或画布：内容用浅色块，界面退到后面，只有出问题的那一块用实心艳色",
+      heading: LATIN_UI, body: LATIN_UI, scale: [12, 13, 14, 16, 20, 24], radius: [5, 8, 10], space: [4, 8, 12, 16, 24, 40],
+      light: { frame: "#E8F0F3", bg: "#FFFFFF", surface: "#F4F8FA", soft: "#E9F0F3", text: "#152D36", muted: "#526974", line: "#E1EAEE", control: "#7D929C", accent: "#0A6676", onAccent: "#FFFFFF", tint: "#DAEEF2" },
+      dark: { frame: "#0C1417", bg: "#151F23", surface: "#1B282D", soft: "#233238", text: "#E5EFF2", muted: "#9CB1B9", line: "#24333A", control: "#6C828B", accent: "#76CFE0", onAccent: "#04252C", tint: "#1C3D46" },
+      layout: "画布或时间轴占满，工具栏和属性面板可收起，位置可记住；做完的收起来，空间留给还没做的",
       signature: "命令面板：Ctrl/Cmd+K 能找到所有功能",
       motion: "直接操作零延迟，面板开合 120–160 毫秒",
     },
@@ -108,6 +109,11 @@ const SEMANTIC = {
   dark: { success: "#74D498", warning: "#F2BC66", danger: "#FF938A" },
 };
 
+const SOFT = {
+  light: { successBg: "#DFF4E8", warningBg: "#FFEFCF", dangerBg: "#FDE5E8" },
+  dark: { successBg: "#1B3B2C", warningBg: "#41321A", dangerBg: "#48232B" },
+};
+
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const hex = (rgb) => "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
 
@@ -117,7 +123,7 @@ export function fitAccent(brand, theme, dark) {
   for (let t = 0; t <= 1; t += 0.02) {
     const c = mix(from, to, t);
     const tint = mix(parseHex(theme.surface), c, 0.12);
-    if ([theme.bg, theme.surface].every((b) => contrast(c, parseHex(b)) >= 4.5) && contrast(c, tint) >= 4.5 && contrast(parseHex(theme.text), tint) >= 4.5) {
+    if ([theme.bg, theme.surface, theme.frame ?? theme.bg].every((b) => contrast(c, parseHex(b)) >= 4.5) && contrast(c, tint) >= 4.5 && contrast(parseHex(theme.text), tint) >= 4.5) {
       const on = ["#FFFFFF", "#101010"].sort((a, b) => contrast(parseHex(b), c) - contrast(parseHex(a), c))[0];
       return { accent: hex(c), onAccent: on, tint: hex(tint), changed: t > 0 };
     }
@@ -126,8 +132,13 @@ export function fitAccent(brand, theme, dark) {
 }
 
 export function themeOf(d, mode, brand) {
-  const base = { ...d[mode], ...SEMANTIC[mode] };
+  const base = { ...d[mode], ...SEMANTIC[mode], ...(d[mode].frame && SOFT[mode]) };
   if (!brand) return base;
+  // 底框和浅填充跟着品牌色带一点色相，整套颜色才像一家人
+  if (base.frame) for (const [k, n] of mode === "dark" ? [["frame", 0.03], ["soft", 0.12]] : [["frame", 0.09], ["soft", 0.08]]) {
+    const { accent } = fitAccent(brand, d[mode], mode === "dark");
+    base[k] = hex(mix(parseHex(mode === "dark" && k === "frame" ? "#0E1116" : base.bg), parseHex(accent), n));
+  }
   const { changed, ...rest } = fitAccent(brand, base, mode === "dark");
   return { ...base, ...rest };
 }
@@ -241,9 +252,34 @@ export const COMPONENTS = {
     "没有结果时说明是哪个条件太严，并提供一键放宽",
   ] },
   drag: { name: "拖放与直接操作", rules: [
-    "拿起、可放置、不可放置三种状态清楚，显示准确的落点",
-    "靠近边缘自动滚动，Esc 取消并回到原位",
-    "一定要有不用拖动的替代方式：菜单里的“移动到”或键盘操作",
+    "按下后移动超过约 5 像素才算拿起，否则仍是点击；鼠标指针变成抓取样式",
+    "拿起、可放置、不可放置三种状态清楚，显示准确的落点，并自动对齐到最近的有效位置",
+    "拖动时实时说出结果：放在这里会怎样、要多花多少；不能放就写出原因，不要等松手才报错",
+    "松手后从手的位置滑到落点，150–260 毫秒；放好的东西还能再拿起来",
+    "靠近边缘自动滚动，Esc 取消并回到原位；可以连续撤销",
+    "一定要有不用拖动的替代方式：点选后再点位置、菜单里的“移动到”、键盘操作",
+  ] },
+  scrub: { name: "滑动调节与预览", rules: [
+    "内容跟着手连续变化，不是松手才变；停在两档之间时画面也要成立，不出现重影",
+    "松手后落到最近的一档，约 200 毫秒；手机上快速一划也能换一档",
+    "提前加载相邻的内容，滑动时不能出现空白",
+    "只在横向滑动时接管，不影响页面上下滚动",
+    "同时支持点击和左右方向键，结果一致",
+  ] },
+  transition: { name: "转场与连续动作", rules: [
+    "同一个东西出现在两个界面里时，让它从原位置变到新位置，返回时原路回去；网页可用 View Transitions，不支持时直接切换",
+    "列表增删、排序时，留下的条目滑到新位置，看得出谁走了、谁来了；用 transform，不用改高度",
+    "标题和操作浮在移动的图片上面，不被盖住",
+    "转场期间仍然可以点击和按键，新的操作立即打断旧的动画",
+    "高频的浏览和切换不加转场；每天要做几百次的操作，动画不超过 200 毫秒",
+    "开启“减弱动态效果”时直接切换；脚本里的动画不受 CSS 控制，要单独判断 prefers-reduced-motion",
+  ] },
+  memory: { name: "记住与预填", rules: [
+    "输入中的内容自动保存到本机，刷新、误关、断网后还在；写明“已保存”，没存上也要说",
+    "记住每类对象上次的选择，再次打开时已经选好，并写明“已按上次选好”",
+    "粘贴时认出里面的结构并填进对应的格子，认不出的部分留在原处，不丢字",
+    "记住的内容可以一键清除；密码、证件、健康等敏感信息不存在本机",
+    "公用设备和多人账号要按用户分开保存",
   ] },
   navigation: { name: "导航与返回", rules: [
     "当前位置有明确标识，不只靠颜色",
@@ -265,12 +301,28 @@ export const COMPONENTS = {
   ] },
 };
 
+// 惊艳的操作：按用户在做的事来选，不按效果来选。每个产品只选一个做到极致
+export const MOMENTS = {
+  browse: { name: "浏览和挑选", pain: "看完一个要退回来，忘了刚才在哪里", idea: "点开的图片从原位长大到整屏，返回时缩回原处；看大图时左右键接着看下一张", keep: "返回后的位置和焦点；点击、方向键、Esc 都能用" },
+  arrange: { name: "安排和分配", pain: "要在心里算每个位置合不合适", idea: "拿着对象划过每个位置，代价实时显示，放不了的说出原因，松手就位；常规情况给一个“全部排好”", keep: "点选、数字键和连续撤销" },
+  time: { name: "沿时间或顺序看", pain: "一格一格点，看不出变化", idea: "按住时间条滑动，画面跟着手连续变化，松手停在最近的一格", keep: "点击和方向键；相邻内容提前加载" },
+  judge: { name: "核对和审批", pain: "结论在一边，依据在另一边，要来回找", idea: "指到一条结论，对应的依据留亮、其余退后；处理完一条，下一条滑上来接替", keep: "键盘聚焦时同样点亮；不改变原有布局" },
+  numbers: { name: "看数据找原因", pain: "看得出有问题，说不出差多少", idea: "在图上划一段，立刻算出这段差多少、占整体多少；点一条线索，图上标出那段时间", keep: "线索可以用键盘点；提供数字表格" },
+  collect: { name: "收集和录入", pain: "从别处抄过来，一格一格填", idea: "整段粘贴，自动拆成字段并填好，认出了什么写清楚，光标停在唯一需要人写的那一格", keep: "认错了能改，能撤销；认不出时不丢字" },
+  add: { name: "选购和加入清单", pain: "不确定加没加上，还要再点开看", idea: "选中的东西从列表移到详情，确认后落进底部清单，数量和总价同时变；再次打开时已按上次选好", keep: "清单刷新后还在；一键照上次再来一份" },
+  tune: { name: "调节参数", pain: "改一下看一下，来回试", idea: "拖动时结果实时变化，按住可以对比原来的样子，松手才记一次撤销", keep: "可以直接输入数字；一键回到默认" },
+  wait: { name: "等待结果", pain: "不知道好了没有，不敢离开", idea: "按下的按钮原地变成进度，再原地变成结果；先出来的部分先能用", keep: "能取消，能离开，完成后通知" },
+  find: { name: "查找", pain: "记不清准确的词", idea: "边输边缩小，留下的条目滑到一起，命中的字标出来；没有结果时直接给出最接近的", keep: "清空后回到原来的位置；回车打开第一条" },
+};
+
 // 质量关卡：1–5 分，3 是合格，4 是优秀，5 是顶级
 export const RUBRIC = {
   clarity: ["目标与层级", "第一眼就看到最重要的内容和唯一的主操作；去掉任何一个元素都会有损失"],
   flow: ["流程与效率", "完成任务没有多余的步骤、选择和输入；中断后能接着做"],
   feedback: ["反馈与状态", "每个操作立即有回应；空、加载、错误、部分成功都认真设计过"],
   recovery: ["防错与恢复", "错误难以发生，发生后容易撤销；内容不会丢"],
+  humane: ["人性化与方便", "上次的选择、草稿和位置都还在；知道的不再问；最常见的任务步数已经减到最少，点、拖、按键都能完成"],
+  delight: ["惊艳", "有一个只属于这个产品的操作，把最费力的一步变成手上的一下，第一次用会惊喜，用一百次也不嫌慢"],
   visual: ["视觉完成度", "主体一眼看到，轻重和层次分明，像真实在用的产品；字体、间距、颜色、对齐精确，放大看细节仍然成立"],
   identity: ["辨识度", "内容和版式来自这个产品自己；换成别家的名字就不成立；没有模板感和多余装饰"],
   content: ["文案与内容", "具体、简短、真实；换到别的产品就不成立"],

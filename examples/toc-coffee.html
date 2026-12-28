@@ -38,9 +38,10 @@ h2 { font-size: 22px; line-height: 1.3; font-weight: 800; padding: 8px 0 12px; }
 .item i { width: 44px; height: 44px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; }
 .item svg { width: 20px; height: 20px; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 .item[disabled] { cursor: default; } .item[disabled] img { filter: grayscale(1); opacity: .55; border-radius: 16px; } .item[disabled] i { visibility: hidden; }
-.cart { position: fixed; z-index: 3; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); width: min(448px, calc(100% - 32px)); height: 64px; padding: 0 8px 0 24px; border-radius: 32px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; transform: translate(-50%, 110px); visibility: hidden; transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s; }
+.cart { position: fixed; z-index: 3; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); width: min(448px, calc(100% - 32px)); height: 64px; padding: 0 8px; border-radius: 32px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; transform: translate(-50%, 110px); visibility: hidden; transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s; }
 .cart.on { transform: translate(-50%, 0); visibility: visible; transition-delay: 0s; }
 .cart span { text-align: left; line-height: 1.3; } .cart small { display: block; font-size: 13px; }
+.cart img { width: 48px; height: 48px; border-radius: 50%; margin-right: 12px; } .cart > span { margin-right: auto; }
 .cart b { background: var(--sun); color: var(--ink); height: 48px; padding: 0 22px; border-radius: 24px; display: grid; place-items: center; }
 dialog { border: 0; padding: 0; width: 100%; max-width: 480px; max-height: 92vh; margin: auto auto 0; background: var(--paper); color: var(--ink); border-radius: 24px 24px 0 0; overflow: auto; }
 dialog[open] { animation: up .26s cubic-bezier(.2, .8, .2, 1); }
@@ -66,20 +67,23 @@ fieldset { border: 0; padding: 0; margin-top: 16px; } legend { font-weight: 700;
 .err { color: var(--bad); font-weight: 600; margin-top: 12px; }
 .code { background: var(--sun); padding: 56px 20px 28px; } .code p { font-size: 18px; }
 .code h2 { outline: none; font-size: 92px; line-height: 1.1; letter-spacing: -.03em; padding: 0; }
+/* 选中的那张照片从菜单移到做法页，加入后再落进购物条 */
+::view-transition { pointer-events: none; } ::view-transition-group(cup) { animation-duration: .36s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); } ::view-transition-old(cup), ::view-transition-new(cup) { width: 100%; height: 100%; object-fit: cover; }
+.grab { touch-action: none; cursor: grab; } .grab::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #1d171066; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="shop"><b>转角咖啡，滨江店</b><span id="ready"></span></div>
-  <div class="usual"><img src="img/cafe-coldbrew.jpg" alt="一杯加冰的黑咖啡"><h1>还是<br>老样子？</h1><p>冰美式，大杯<br>不加糖</p><button class="btn" id="again">再来一杯，¥18</button></div>
+  <div class="usual"><img id="u-img" alt=""><h1>还是<br>老样子？</h1><p id="u-how"></p><button class="btn" id="again"></button></div>
 </header>
 <nav id="nav" aria-label="分类"></nav>
 <main id="menu"></main>
-<button class="cart" id="cart"><span><span id="count"></span><small id="sum"></small></span><b>核对</b></button>
-<dialog id="pick" aria-labelledby="p-name"><button class="x" data-close aria-label="关闭"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="hero"><img id="p-img" alt=""></div>
+<button class="cart" id="cart"><img id="last" alt=""><span><span id="count"></span><small id="sum"></small></span><b>核对</b></button>
+<dialog id="pick" aria-labelledby="p-name"><button class="x" data-close aria-label="关闭"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="hero grab"><img id="p-img" alt="" draggable="false"></div>
   <form class="in" method="dialog" id="form"><h2 id="p-name"></h2><p id="p-note"></p><div id="p-opts"></div><div class="end"><div class="num"><button type="button" id="less" aria-label="减少">−</button><output id="n">1</output><button type="button" id="more" aria-label="增加">+</button></div><button class="btn" id="add"></button></div></form></dialog>
-<dialog id="check" aria-labelledby="c-title"><button class="x" data-close aria-label="关闭"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="in"><h2 id="c-title">核对一下</h2><p class="note" style="margin-top:4px">付款后马上开始做，冷热和糖就改不了了</p><div id="lines"></div><div class="sum"><span>合计</span><span id="total"></span></div><p class="err" id="err" role="alert" hidden></p><button class="btn" id="pay" style="width:100%;margin-top:16px"></button></div></dialog>
+<dialog id="check" aria-labelledby="c-title"><button class="x" data-close aria-label="关闭"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="in"><div class="grab" style="margin:-20px -20px 0;padding:20px 20px 0"><h2 id="c-title">核对一下</h2><p class="note" style="margin-top:4px">付款后马上开始做，冷热和糖就改不了了</p></div><div id="lines"></div><div class="sum"><span>合计</span><span id="total"></span></div><p class="err" id="err" role="alert" hidden></p><button class="btn" id="pay" style="width:100%;margin-top:16px"></button></div></dialog>
 <dialog id="done" aria-labelledby="code"><div class="code"><p>取餐码</p><h2 id="code" tabindex="-1">A137</h2><p id="when"></p></div><div class="in"><div id="made"></div><p class="note">叫号屏显示 A137 就可以取。30 分钟内没取，会放到柜台左边的架子上。</p><button class="btn plain" id="back" style="width:100%;margin-top:18px">回到菜单</button></div></dialog>
 <script>
 const $ = (id) => document.getElementById(id), E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
@@ -99,32 +103,46 @@ const MENU = {
   ],
 };
 const all = Object.values(MENU).flat(), extra = (o) => +(o.match(/¥(\d+)/)?.[1] ?? 0), plain = (o) => o.replace(/ \+.*/, "");
-let cart = [], now, qty = 1, busy = false, fail = new URLSearchParams(location.search).has("fail");
+// 记住三样：没付完的单、上次点的、每款上次的做法。读不到就用示例
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem("coffee-" + k)) ?? d; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem("coffee-" + k, JSON.stringify(v)); } catch {} };
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, item = (id) => all.find((p) => p.id === id);
+let cart = load("cart", []), usual = load("usual", [{ id: "coldbrew", opts: ["大杯 +¥3", "不加糖"], n: 1 }]), how = load("how", {}), from = null, now, qty = 1, busy = false, fail = new URLSearchParams(location.search).has("fail");
 const time = (m) => { const d = new Date(Date.now() + m * 6e4); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const wait = () => 6 + (cart.some((c) => c.id === "blueberry") ? 5 : 0);
 $("ready").textContent = `现在点，${time(6)} 取`;
 $("menu").append(...Object.entries(MENU).map(([k, list]) => E("section", { id: k }, E("h2", {}, k), ...list.map((p) => {
   const i = E("i"); i.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
-  return E("button", { className: "item", disabled: !!p.out, onclick: () => open(p) }, E("img", { src: `img/cafe-${p.id}.jpg`, alt: "" }), E("span", {}, E("strong", {}, p.name), E("small", {}, p.note), E("b", {}, `¥${p.price}`)), i);
+  return E("button", { className: "item", disabled: !!p.out, onclick: (e) => { from = e.currentTarget.firstChild; morph(from, $("p-img"), () => open(p)); } }, E("img", { src: `img/cafe-${p.id}.jpg`, alt: "" }), E("span", {}, E("strong", {}, p.name), E("small", {}, p.note), E("b", {}, `¥${p.price}`)), i);
 }))));
 $("nav").append(...Object.keys(MENU).map((k) => E("button", { onclick: () => $(k).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) }, k)));
 const spy = () => { const s = [...document.querySelectorAll("section")], end = scrollY > 0 && innerHeight + scrollY >= document.body.scrollHeight - 4, i = end ? s.length - 1 : Math.max(0, s.findLastIndex((x) => x.getBoundingClientRect().top < 120)); [...$("nav").children].forEach((b, k) => k === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")); };
 addEventListener("scroll", spy, { passive: true }); spy();
 
+// 同一张照片从 a 移到 b。浏览器不支持或用户关了动画时直接切换
+function morph(a, b, change) {
+  if (!document.startViewTransition || calm()) { change(); return; }
+  a.style.viewTransitionName = "cup"; const v = document.startViewTransition(() => { a.style.viewTransitionName = ""; change(); b.style.viewTransitionName = "cup"; });
+  v.ready.catch(() => {}); v.finished.finally(() => { b.style.viewTransitionName = ""; });
+}
+const price1 = (id, opts) => item(id).price + opts.reduce((s, o) => s + extra(o), 0), words = (opts) => opts.map(plain).join("，");
+function greet() {
+  const [u] = usual, n = usual.reduce((s, x) => s + x.n, 0); $("u-img").src = `img/cafe-${u.id}.jpg`; $("u-img").alt = `上次点的${item(u.id).name}`;
+  $("u-how").replaceChildren(item(u.id).name, E("br"), words(u.opts) || "现做", ...(n > 1 ? [E("br"), `一共 ${n} 件`] : [])); $("again").textContent = `${n > 1 ? "照上次再来一单" : "再来一份"}，¥${usual.reduce((s, x) => s + price1(x.id, x.opts) * x.n, 0)}`;
+}
 function open(p) {
   now = p; qty = 1; $("p-img").src = `img/cafe-${p.id}.jpg`; $("p-name").textContent = p.name; $("p-note").textContent = p.note;
-  $("p-opts").replaceChildren(...Object.entries(p.can).map(([k, list]) => E("fieldset", {}, E("legend", {}, k), E("div", { className: "opts" }, ...list.map((o, i) => E("label", {}, E("input", { type: "radio", name: k, value: o, checked: !i, onchange: price }), o))))), ...(p.tip ? [E("p", { className: "note" }, p.tip)] : []));
+  $("p-opts").replaceChildren(...Object.entries(p.can).map(([k, list]) => E("fieldset", {}, E("legend", {}, k), E("div", { className: "opts" }, ...list.map((o, i) => E("label", {}, E("input", { type: "radio", name: k, value: o, checked: how[p.id]?.some((x) => list.includes(x)) ? how[p.id].includes(o) : !i, onchange: price }), o))))), ...(p.tip || how[p.id]?.length ? [E("p", { className: "note" }, [how[p.id]?.length && "已经按你上次的做法选好", p.tip].filter(Boolean).join("。"))] : []));
   price(); $("pick").showModal();
 }
 const chosen = () => [...$("form").querySelectorAll(":checked")].map((i) => i.value);
 function price() { $("n").textContent = qty; $("less").disabled = qty < 2; $("add").textContent = `加入，¥${(now.price + chosen().reduce((s, o) => s + extra(o), 0)) * qty}`; }
 $("more").onclick = () => { qty++; price(); }; $("less").onclick = () => { if (qty > 1) qty--; price(); };
-function add(p, opts, n) { const how = opts.map(plain).join("，"), each = p.price + opts.reduce((s, o) => s + extra(o), 0), same = cart.find((c) => c.id === p.id && c.how === how); same ? same.n += n : cart.push({ id: p.id, name: p.name, how, each, n }); draw(); }
-$("form").onsubmit = () => add(now, chosen(), qty);
-$("again").onclick = () => { const how = "大杯，不加糖"; if (!cart.some((c) => c.id === "coldbrew" && c.how === how)) add(all[0], ["大杯 +¥3", "不加糖"], 1); review(); };
+function add(p, opts, n) { const way = words(opts), same = cart.find((c) => c.id === p.id && c.how === way); same ? same.n += n : cart.push({ id: p.id, name: p.name, how: way, opts, each: price1(p.id, opts), n }); $("last").src = `img/cafe-${p.id}.jpg`; draw(); }
+$("form").onsubmit = (e) => { e.preventDefault(); const opts = chosen(); if (opts.length) { how[now.id] = opts; save("how", how); } morph($("p-img"), $("last"), () => { add(now, opts, qty); $("pick").close(); $("cart").focus({ preventScroll: true }); }); };
+$("again").onclick = () => { for (const u of usual) if (!item(u.id).out && !cart.some((c) => c.id === u.id && c.how === words(u.opts))) add(item(u.id), u.opts, u.n); review(); };
 const total = () => cart.reduce((s, c) => s + c.each * c.n, 0);
 function draw() {
-  const n = cart.reduce((s, c) => s + c.n, 0); $("cart").classList.toggle("on", !!n); $("count").textContent = `${n} 件，¥${total()}`; $("sum").textContent = `${time(wait())} 可以取`;
+  const n = cart.reduce((s, c) => s + c.n, 0); save("cart", cart); if (n && !$("last").src) $("last").src = `img/cafe-${cart.at(-1).id}.jpg`; $("cart").classList.toggle("on", !!n); $("count").textContent = `${n} 件，¥${total()}`; $("sum").textContent = `${time(wait())} 可以取`;
   $("lines").replaceChildren(...cart.map((c) => E("div", { className: "line" }, E("div", {}, E("strong", {}, c.name), E("p", {}, c.how || "现做"), E("b", {}, `¥${c.each * c.n}`)),
     E("div", { className: "num" }, E("button", { ariaLabel: `${c.name}减少一份`, onclick: () => { if (busy) return; if (!--c.n) cart = cart.filter((x) => x !== c); draw(); if (!cart.length) $("check").close(); } }, "−"), E("output", {}, c.n), E("button", { ariaLabel: `${c.name}增加一份`, onclick: () => { if (!busy) { c.n++; draw(); } } }, "+")))));
   $("total").textContent = `¥${total()}`; $("pay").textContent = `付 ¥${total()}，${time(wait())} 取`;
@@ -137,12 +155,22 @@ $("pay").onclick = () => {
     busy = false;
     if (fail) { fail = false; $("err").textContent = "没有付成功，也没有扣款。再点一次试试。"; $("err").hidden = false; draw(); return; }
     $("when").textContent = `${time(wait())} 到滨江店取`; $("made").replaceChildren(...cart.map((c) => E("p", {}, `${c.n} 份${c.name}${c.how ? `，${c.how}` : ""}`)));
+    usual = cart.map(({ id, opts, n }) => ({ id, opts, n })); save("usual", usual); for (const u of usual) if (u.opts.length) how[u.id] = u.opts; save("how", how); greet();
     cart = []; draw(); $("check").close(); $("done").showModal(); $("code").focus();
   }, 700);
 };
 $("back").onclick = () => { $("done").close(); scrollTo(0, 0); };
-document.querySelectorAll("[data-close]").forEach((b) => { b.onclick = () => { if (!busy) b.closest("dialog").close(); }; });
-document.querySelectorAll("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d && d !== $("done") && !busy) d.close(); }));
+document.querySelectorAll("[data-close]").forEach((b) => { b.onclick = () => { if (!busy) leave(b.closest("dialog")); }; });
+// 关掉做法页时，照片回到菜单里原来的位置
+function leave(d) { if (d === $("pick") && from) morph($("p-img"), from, () => { d.close(); from.closest("button").focus({ preventScroll: true }); }); else d.close(); }
+// 按住面板上沿往下拉就能关，单手也够得到
+document.querySelectorAll(".grab").forEach((g) => { const d = g.closest("dialog"); let y = null, at = 0;
+  g.onpointerdown = (e) => { if (busy) return; y = e.clientY; at = e.timeStamp; g.setPointerCapture(e.pointerId); };
+  g.onpointermove = (e) => { if (y !== null) d.style.transform = `translateY(${Math.max(0, e.clientY - y)}px)`; };
+  g.onpointerup = g.onpointercancel = (e) => { if (y === null) return; const dy = Math.max(0, e.clientY - y), fast = dy / (e.timeStamp - at) > .5, shut = e.type === "pointerup" && (dy > 120 || (dy > 24 && fast)); y = null;
+    const end = () => { d.style.transform = ""; if (shut) d.close(); }; if (!dy || calm()) { end(); return; } d.animate([{ transform: `translateY(${dy}px)` }, { transform: shut ? "translateY(100%)" : "none" }], { duration: 200, easing: "cubic-bezier(.2, .8, .2, 1)" }).finished.then(end); }; });
+greet(); if (cart.length) draw();
+document.querySelectorAll("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d && d !== $("done") && !busy) leave(d); }));
 $("check").addEventListener("cancel", (e) => { if (busy) e.preventDefault(); });
 </script>
 </body>

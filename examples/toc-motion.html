@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动效样片</title>
+<style>
+/* 照片和动作是主角，周围只有白底黑字。每个动效配一件真的会用到它的事 */
+:root { color-scheme: light dark; --bg: #FFFFFF; --text: #15201C; --muted: #55625D; --line: #DCE3E0; --control: #75837D; --soft: #EEF2F0; --accent: #0D5C4A; --on-accent: #FFFFFF; --water: #2B7FA8; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101614; --text: #EAF0ED; --muted: #A2B0AA; --line: #2A3531; --control: #73827C; --soft: #1C2522; --accent: #7FD3BB; --on-accent: #06231B; --water: #4FA6CE; } }
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 16px/26px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--bg); min-height: 100vh; display: grid; grid-template: minmax(0, 1fr) auto / 292px minmax(0, 1fr); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; } img { display: block; }
+[hidden] { display: none !important; } :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.list { grid-row: 1 / 3; padding: 32px 20px 24px; } h1 { font-size: 32px; line-height: 40px; font-weight: 700; padding: 0 12px 20px; }
+.list h2 { font-size: 14px; line-height: 20px; font-weight: 600; padding: 14px 12px 6px; } .list h2 span { font-weight: 400; color: var(--muted); }
+.list button { display: flex; justify-content: space-between; width: 100%; padding: 7px 12px; border-radius: 8px; transition: background-color .15s; } .list button:hover { background: var(--soft); } .list button[aria-current] { background: var(--text); color: var(--bg); font-weight: 600; } .list button span { font-size: 14px; font-weight: 400; color: var(--muted); } .list button[aria-current] span { color: inherit; }
+#stage { position: relative; min-height: 440px; overflow: hidden; background: var(--soft); } #stage > *, #stage > * > .fill, #stage > * > .words, #stage > * > .wall, #stage > * > .center, .pick, .faq, .hit { position: absolute; inset: 0; }
+.fill, .fill img { width: 100%; height: 100%; object-fit: cover; } .fill { overflow: hidden; }
+.words { padding: 40px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; pointer-events: none; } .words b, .words span { width: fit-content; background: #10201ACC; padding: 4px 12px; } .words b { font-size: 32px; line-height: 44px; }
+.wall { display: grid; grid-template: 1.25fr 1fr / 1.5fr 1fr 1.1fr; gap: 10px; padding: 10px; } .wall button { overflow: hidden; border-radius: 6px; cursor: zoom-in; } .wall button:first-child { grid-row: 1 / 3; } .wall img { width: 100%; height: 100%; object-fit: cover; }
+.center { display: grid; place-items: center; align-content: center; gap: 24px; } .big { cursor: zoom-out; }
+.ticket { width: min(620px, 78%); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 24px 50px #0004; } .ticket img { width: 100%; height: 100%; object-fit: cover; } .ticket p { position: absolute; left: 0; bottom: 0; background: #fff; color: #15201C; padding: 14px 22px; } .ticket p b { display: block; font-size: 20px; }
+.deck { position: relative; width: min(400px, 60%); height: min(400px, 58vh); } .deck > div { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; background: #fff; color: #15201C; box-shadow: 0 10px 28px #0003; cursor: grab; touch-action: pan-y; user-select: none; } .deck > div:active { cursor: grabbing; } .deck img { width: 100%; height: calc(100% - 58px); object-fit: cover; pointer-events: none; } .deck p { padding: 16px 20px; font-weight: 600; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; } .btn { min-height: 44px; padding: 0 22px; border: 1px solid var(--control); border-radius: 8px; background: var(--bg); transition: background-color .15s; } .btn:hover { background: var(--soft); } .btn.main { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; } .btn.main:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+.trip { justify-items: center; } .trip p { font-size: 20px; line-height: 32px; } .num { font-size: 88px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lung { width: min(340px, 48vh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; } .lung img { width: 100%; height: 100%; object-fit: cover; } .say { font-size: 32px; line-height: 40px; min-height: 40px; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 48px; align-content: center; } .pick h3, .faq h3 { font-size: 20px; line-height: 28px; margin-bottom: 14px; } .pick ul { list-style: none; padding: 0; } .pick li { display: flex; align-items: center; gap: 16px; background: var(--bg); border-radius: 8px; margin-bottom: 8px; padding: 8px 16px 8px 8px; } .pick li button { margin-left: auto; min-height: 36px; padding: 0 14px; } .pick img { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; }
+.done svg { width: 180px; height: 180px; fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; } .done p { font-size: 20px; }
+.glass { position: relative; width: 230px; height: 330px; border: 6px solid var(--text); border-top: 0; border-radius: 0 0 34px 34px; overflow: hidden; } .water { position: absolute; inset: 0; transform: translateY(100%); } .water svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 18px; fill: var(--water); transform-origin: bottom; transform: scaleY(0); } .water::after { content: ""; position: absolute; inset: 0; background: var(--water); }
+.faq { padding: 48px; max-width: 760px; align-content: center; display: grid; } .faq .q { width: 100%; padding: 16px 0; font-weight: 600; font-size: 18px; display: flex; justify-content: space-between; border-top: 1px solid var(--line); } .faq .q span { font-weight: 400; font-size: 16px; color: var(--muted); } .faq div p { padding: 0 0 20px; color: var(--muted); max-width: 60ch; }
+.about { padding: 20px 32px 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 32px; align-items: center; } .about p { max-width: 64ch; } .about b { font-weight: 600; margin-right: 12px; } .tools { grid-row: 1 / 4; grid-column: 2; display: flex; gap: 20px; } .tools label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 32px; } .tools input { width: 18px; height: 18px; accent-color: var(--accent); }
+@media (max-width: 860px) { body { display: block; } .list { padding: 20px 8px 8px; } h1 { font-size: 28px; padding-bottom: 6px; } .list div { display: flex; overflow-x: auto; gap: 4px; } .list button { width: auto; flex: none; min-height: 44px; align-items: center; } .list button span { display: none; } #stage { height: 62vh; min-height: 420px; } .words { padding: 20px; } .words b { font-size: 24px; line-height: 34px; } .pick, .faq { padding: 20px 16px; gap: 20px; } .pick { grid-template-columns: 1fr; } .pick li button { min-height: 44px; } .num { font-size: 64px; } .about { display: block; padding: 16px 20px 28px; } .tools { padding-top: 12px; } .tools label { min-height: 44px; } .deck { width: 78%; } .ticket { width: 88%; } }
+</style>
+</head>
+<body>
+<nav class="list" aria-label="动效"><h1>动效样片</h1><h2>炫酷 <span>一页最多一处</span></h2><div id="cool"></div><h2>温和 <span>可以常用</span></h2><div id="soft"></div></nav>
+<main id="stage" aria-label="演示"></main>
+<section class="about" aria-live="polite"><p><b>适合</b><span id="use"></span></p><p><b>别用在</b><span id="avoid"></span></p><p><b>关掉动画时</b><span id="still-text"></span></p>
+  <div class="tools"><label><input type="checkbox" id="slow">慢放</label><label><input type="checkbox" id="still">关掉动画</label></div></section>
+<script src="motion.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const PLACES = [["moraine-sunrise", "加拿大，梦莲湖", "日出前半小时到，湖面最静"], ["fuji-lake", "日本，河口湖", "冬天的早晨最容易看到山顶"], ["iceland-aurora", "冰岛，极光", "九月到三月，避开满月"], ["senanque", "法国，塞南克修道院", "七月上旬薰衣草开得最满"], ["cappadocia-sunrise", "土耳其，卡帕多奇亚", "风大会停飞，留两个早上"], ["guilin-mist", "中国，桂林", "雨后第二天清早有雾"]];
+const src = (i) => `img/${PLACES[i % 6][0]}.jpg`, pic = (i, cls = "fill") => E("div", { className: cls }, E("img", { src: src(i), alt: PLACES[i % 6][1], draggable: false })), words = (i) => E("div", { className: "words" }, E("b", {}, PLACES[i % 6][1]), E("span", {}, PLACES[i % 6][2]));
+const btn = (t, fn, main) => E("button", { className: main ? "btn main" : "btn", onclick: fn }, t);
+
+// 慢放和“关掉动画”是给看样片的人用的，motion.js 本身不用改
+const animate = Element.prototype.animate, media = window.matchMedia.bind(window);
+Element.prototype.animate = function (...a) { const r = animate.apply(this, a); if ($("slow").checked) r.playbackRate = .2; return r; };
+window.matchMedia = (q) => $("still").checked && q.includes("reduce") ? { matches: true } : media(q);
+
+let stop = null, n = 0;
+// 每一段返回舞台上的内容；stop 是离开时要停掉的东西
+const SCENES = {
+  grow(s) { let from; const big = pic(0, "fill big"); big.hidden = true; big.tabIndex = 0; big.setAttribute("role", "button"); big.setAttribute("aria-label", "缩回去");
+    const back = () => { grow(from, big, true); from.focus({ preventScroll: true }); }; big.onclick = back; big.onkeydown = (e) => { if (["Enter", "Escape", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); back(); } };
+    s.append(E("div", { className: "wall" }, ...[0, 1, 2, 3, 4].map((i) => E("button", { onclick: async (e) => { from = e.currentTarget; const m = big.querySelector("img"); m.src = src(i); m.alt = PLACES[i][1]; await m.decode().catch(() => {}); grow(from, big); big.focus({ preventScroll: true }); } }, E("img", { src: src(i), alt: `看大图：${PLACES[i][1]}` })))), big); },
+  ripple(s) { let i = 2, busy = false; s.append(pic(i), words(i)); hit(s, async (x, y) => { if (busy) return; busy = true; i++; const next = pic(i); next.hidden = true; await next.firstChild.decode().catch(() => {}); if (!s.isConnected) return; s.insertBefore(next, s.querySelector(".hit")); await ripple(next, x, y); [...s.querySelectorAll(".fill")].slice(0, -1).forEach((e) => e.remove()); s.querySelector(".words")?.remove(); s.insertBefore(words(i), s.querySelector(".hit")); busy = false; }, "换一个地方"); },
+  tilt(s) { const card = E("div", { className: "ticket" }, E("img", { src: src(4), alt: "卡帕多奇亚日出时的热气球" }), E("p", {}, E("b", {}, "热气球，两位"), "5 月 12 日 5:20，格雷梅")); s.append(E("div", { className: "center" }, card)); stop = tilt(card); },
+  fling(s) { let i = 0, go; const deck = E("div", { className: "deck" }), said = E("p", { role: "status" }, "往右甩是想去，往左是下次再说"); const add = (k) => { const c = pic(k, ""); c.append(E("p", {}, PLACES[k % 6][1])); deck.prepend(c); return c; };
+    // 最上面一张飞走的同时，下一张已经能拖
+    const arm = (card) => { go = fling(card, (d) => { said.textContent = `${PLACES[i % 6][1]}，${d > 0 ? "想去" : "下次再说"}`; i++; deck.querySelectorAll("[hidden]").forEach((c) => c.remove()); add(i + 1); const next = card.previousElementSibling; play(next, [{ transform: "scale(.94) translateY(16px)" }, { transform: "none" }], 300); arm(next); }); };
+    arm(add(0)); add(1); s.append(E("div", { className: "center" }, deck, said, E("div", { className: "row" }, btn("下次再说", () => go(-1)), btn("想去", () => go(1), true)))); s.onkeydown = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(d); } }; },
+  tiles(s) { let i = 3, busy = false; const box = pic(i); s.append(box); hit(s, async (x, y) => { if (busy) return; busy = true; i++; const next = E("img", { src: src(i) }); await next.decode().catch(() => {}); await tiles(box, next, x, y); box.firstChild.alt = PLACES[i % 6][1]; busy = false; }, "翻到下一个地方"); },
+  roll(s) { let km = 1284; const num = E("span", { className: "num" }), show = () => roll(num, km); s.append(E("div", { className: "center trip" }, E("p", {}, "今年骑了"), E("div", {}, num, " 公里"), E("div", { className: "row" }, btn("记上今天的 27 公里", () => { km += 27; show(); }, true), btn("环湖一圈，76 公里", () => { km += 76; show(); })))); show(); },
+  breathe(s) { const lung = pic(2, "lung"), say = E("p", { className: "say", role: "status" }, "准备好了再开始"); let end = null; lung.style.transform = "scale(.62)"; const b = btn("开始", () => { if (end) { end(); end = stop = null; b.textContent = "开始"; say.textContent = "停下了，随时可以再来"; } else { end = stop = breathe(lung, (t) => { say.textContent = t; }); b.textContent = "停下"; } }, true); s.append(E("div", { className: "center" }, lung, say, b)); },
+  dissolve(s) { let i = 5, busy = false; s.append(pic(i), words(i)); hit(s, async () => { if (busy) return; busy = true; i++; const next = pic(i), w = words(i); next.hidden = true; await next.firstChild.decode().catch(() => {}); if (!s.isConnected) return; s.querySelector(".words").remove(); s.insertBefore(next, s.querySelector(".hit")); s.insertBefore(w, s.querySelector(".hit")); await dissolve(next, [...w.children]); [...s.querySelectorAll(".fill")].slice(0, -1).forEach((e) => e.remove()); busy = false; }, "慢慢换到下一张"); },
+  settle(s) { const plan = E("ul"), from = E("ul"), row = (i, b) => E("li", {}, E("img", { src: src(i), alt: "" }), PLACES[i][1], b); const add = (i, li) => { settle(plan, row(i, btn("放回去", (e) => { const me = e.currentTarget.closest("li"); settle(from, row(i, btn("加入", (x) => add(i, x.currentTarget.closest("li")))), me); me.remove(); tell(); })), li); li.remove(); tell(); }, tell = () => { h.textContent = plan.children.length ? `今年要去的，${plan.children.length} 个` : "今年要去的，还没有选"; }, h = E("h3", { role: "status" });
+    from.append(...[0, 1, 2, 3, 4].map((i) => row(i, btn("加入", (e) => add(i, e.currentTarget.closest("li")))))); tell(); s.append(E("div", { className: "pick" }, E("div", {}, E("h3", {}, "可以选的地方"), from), E("div", {}, h, plan))); },
+  draw(s) { const box = E("div"); const p = E("p", { role: "status" }), go = () => { box.innerHTML = '<svg viewBox="0 0 120 120" role="img" aria-label="完成"><circle cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/><path d="M36 62l17 17 32-37"/></svg>'; draw(box.firstChild); p.textContent = "今天的晨跑记下了，连续第 9 天"; }; s.append(E("div", { className: "center done" }, box, p, btn("再画一次", go, true))); go(); },
+  pour(s) { let ml = 400; const w = E("div", { className: "water" }), p = E("p", { role: "status" }), show = () => { p.textContent = ml >= 2000 ? "2000 毫升，今天喝够了" : `今天喝了 ${ml} 毫升，还差 ${2000 - ml} 毫升`; pour(w, ml / 2000 * .9); }; w.innerHTML = '<svg viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9q25-18 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V18H0z"/></svg>';
+    s.append(E("div", { className: "center" }, E("div", { className: "glass" }, w), p, E("div", { className: "row" }, btn("喝一杯，200 毫升", () => { ml = Math.min(2000, ml + 200); show(); }, true), btn("重新开始", () => { ml = 0; show(); })))); requestAnimationFrame(show); },
+  unfold(s) { const qa = [["下雨会取消吗？", "小雨照常出发。风速超过 6 米每秒时停飞，前一天晚上 8 点前会发短信通知，可以改期或全额退款。"], ["几点去接？", "日出前约两小时，司机到酒店门口等。冬天 5:20，夏天 3:50，具体时间写在票上。"], ["小朋友能坐吗？", "满 6 岁、身高 120 厘米以上可以，需要一位大人陪同。"]]; const box = E("div", { className: "faq" }, E("h3", {}, "出发前常问的"));
+    for (const [q, a] of qa) { const panel = E("div", { hidden: true }, E("p", {}, a)), tip = E("span", {}, "展开"), b = E("button", { className: "q", onclick: () => { const open = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", open); tip.textContent = open ? "收起" : "展开"; unfold(panel, open); } }, q, tip); b.setAttribute("aria-expanded", false); box.append(b, panel); } s.append(box); box.querySelector(".q").click(); },
+};
+// 整个舞台都能点；用键盘时从正中间开始
+function hit(s, fn, label) { const b = E("button", { className: "hit", onclick: (e) => { const r = s.getBoundingClientRect(); e.detail ? fn(e.clientX - r.left, e.clientY - r.top) : fn(r.width / 2, r.height / 2); } }); b.setAttribute("aria-label", label); b.title = label; b.style.cursor = "pointer"; s.append(b); }
+
+const time = (e) => e.ms ? e.ms >= 1000 ? `${e.ms / 1000} 秒` : `${e.ms} 毫秒` : "跟手";
+function show(i, focus) {
+  n = (i + EFFECTS.length) % EFFECTS.length; const e = EFFECTS[n]; stop?.(); stop = null; const s = E("div"); $("stage").replaceChildren(s); SCENES[e.id](s);
+  document.querySelectorAll(".list button").forEach((b, k) => { k === n ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); if (k === n && focus) b.focus(); if (k === n && innerWidth <= 860) b.scrollIntoView({ block: "nearest", inline: "center" }); });
+  $("use").textContent = e.use; $("avoid").textContent = e.avoid; $("still-text").textContent = e.calm; history.replaceState(null, "", "#" + e.id);
+}
+for (const [k, e] of EFFECTS.entries()) $(e.tone === "炫酷" ? "cool" : "soft").append(E("button", { onclick: () => show(k) }, e.name, E("span", {}, time(e))));
+document.querySelector(".list").onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); show([...document.querySelectorAll(".list button")].indexOf(e.target) + d, true); } };
+$("slow").onchange = $("still").onchange = () => show(n);
+show(Math.max(0, EFFECTS.findIndex((e) => "#" + e.id === location.hash)));
+</script>
+</body>
+</html>

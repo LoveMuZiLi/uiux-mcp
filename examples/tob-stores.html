@@ -5,45 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>昨天的门店</title>
 <style>
-/* 湖蓝只画昨天的数据和操作，橙色只表示少卖，平时水平一律用灰 */
-:root { color-scheme: light dark; --bg: #FFFFFF; --side: #0F3A43; --side-text: #D7E7EA; --surface: #F1F5F5; --text: #142325; --muted: #536265; --line: #DCE4E5; --control: #76878A; --accent: #0F6F80; --on-accent: #FFFFFF; --tint: #DCECEE; --low: #C4531A; --low-text: #A3410F; --usual: #8C9A9D; --band: #E6ECEC; }
-@media (prefers-color-scheme: dark) { :root { --bg: #121A1B; --side: #0C3038; --surface: #1A2425; --text: #E8EFF0; --muted: #A3B1B4; --line: #2D3A3C; --control: #76878A; --accent: #35A9BE; --on-accent: #06181C; --tint: #114650; --low: #E07A3F; --low-text: #F2A277; --usual: #7F8E91; --band: #1F2B2D; } }
+/* 底框带一点松绿，上面放两块白色工作面。珊瑚是少卖，天蓝是多卖，越深差得越多；
+   松绿只用在选中和现在该按的按钮上，不和数据抢 */
+:root { color-scheme: light dark; --frame: #E8F0ED; --bg: #FFFFFF; --surface: #F3F7F5; --text: #16302B; --muted: #4E6862; --line: #E1EAE7; --control: #7A9088; --accent: #0C6B55; --on-accent: #FFFFFF; --sel: #DDF0E9; --soft: #EBF2EF; --usual: #93A8A2; --same: #EFF4F2;
+  --less1: #FFE3DA; --less2: #FFAD95; --less3: #CF3F25; --more1: #DCEDFB; --more2: #8CC2EF; --more3: #1F6FB5; --on3: #FFFFFF; --on2: #16302B; --low-text: #B2361E; --line-day: #16302B; --lift: 0 1px 2px #16302b1f; }
+@media (prefers-color-scheme: dark) { :root { --frame: #0D1614; --bg: #16211E; --surface: #1D2A27; --text: #E6F1ED; --muted: #9DB4AD; --line: #263531; --control: #70877F; --accent: #6BD3B1; --on-accent: #06261C; --sel: #1F3F36; --soft: #243430; --usual: #7C938C; --same: #1E2B28;
+  --less1: #4B2A22; --less2: #A44E39; --less3: #FF8D70; --more1: #1B3850; --more2: #2F6EA3; --more3: #7CC0F5; --on3: #14100E; --on2: #FFFFFF; --low-text: #FFA58D; --line-day: #E6F1ED; --lift: none; } }
 * { box-sizing: border-box; margin: 0; }
-body { font: 400 14px/20px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--bg); min-width: 1120px; height: 100vh; display: grid; grid-template-columns: 148px minmax(460px, 5fr) minmax(480px, 6fr); overflow: hidden; font-variant-numeric: tabular-nums; }
-button, select, textarea { font: inherit; color: inherit; }
+body { font: 400 14px/20px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--frame); min-width: 1180px; height: 100vh; padding: 8px 8px 8px 0; display: grid; grid-template-columns: 76px minmax(640px, 1fr) minmax(430px, 34%); column-gap: 8px; overflow: hidden; font-variant-numeric: tabular-nums; }
+button, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
-.nav { background: var(--side); color: var(--side-text); padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; }
-.nav b { padding: 0 10px 16px; color: #fff; font-size: 16px; } .nav a { padding: 7px 10px; border-radius: 6px; color: inherit; text-decoration: none; } .nav a:hover { background: #ffffff14; } .nav [aria-current] { background: #ffffff24; color: #fff; font-weight: 600; } .nav p { margin-top: auto; padding: 0 10px; } .nav small { display: block; font-size: 12px; }
-.stores { overflow: auto; padding: 18px 0 16px; display: flex; flex-direction: column; }
-.head { padding: 0 20px 14px; } h1 { font-size: 22px; line-height: 30px; font-weight: 600; } .head p { color: var(--muted); }
-table { border-collapse: collapse; width: 100%; } td { padding-inline: 8px; } th { font-weight: 400; font-size: 12px; color: var(--muted); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: -18px; background: var(--bg); z-index: 1; } .num { text-align: right; }
-th:first-child, td:first-child { padding-left: 20px; } th:last-child, td:last-child { padding-right: 20px; }
-.stores td { padding-block: 0; height: 52px; } .stores tbody tr { cursor: pointer; } .stores tbody tr:hover { background: var(--surface); } .stores tbody tr[aria-selected=true] { background: var(--tint); }
-.stores td button { text-align: left; display: block; width: 100%; } .stores td strong { font-weight: 600; display: block; } .stores td small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); } .stores td small.why { color: var(--low-text); } tr[aria-selected=true] td small:not(.why) { color: var(--text); }
-.gap { display: grid; grid-template-columns: 1fr 1fr 52px; align-items: center; min-width: 168px; } .gap i { height: 14px; } .gap .l { justify-self: end; background: var(--low); border-radius: 3px 0 0 3px; } .gap .r { background: var(--accent); border-radius: 0 3px 3px 0; } .gap > span { border-right: 1px solid var(--control); display: grid; height: 26px; align-items: center; } .gap > span + span { border: 0; } .gap b { font-weight: 600; text-align: right; }
-.one { background: var(--surface); overflow: auto; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 18px; }
-.title { display: flex; align-items: baseline; gap: 12px; } h2 { font-size: 20px; line-height: 30px; font-weight: 600; } .title p { color: var(--muted); } .title button { margin-left: auto; color: var(--accent); min-height: 28px; font-weight: 600; } .title button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.say { font-size: 16px; line-height: 25px; max-width: 40em; }
-.chart { position: relative; background: var(--bg); padding: 12px 12px 6px; border-radius: 6px; } .chart svg { display: block; width: 100%; height: auto; overflow: visible; } .chart text { font-size: 12px; fill: var(--muted); } .chart .name { fill: var(--text); font-weight: 600; }
-.tip { position: absolute; pointer-events: none; top: 14px; background: var(--text); color: var(--bg); padding: 6px 10px; border-radius: 4px; font-size: 12px; line-height: 18px; white-space: nowrap; }
-.data { background: var(--bg); border-radius: 6px; max-height: 288px; overflow: auto; } .data th { top: 0; } .data td { padding: 5px 8px; border-bottom: 1px solid var(--line); } .data td:first-child { padding-left: 20px; } .data td:last-child { padding-right: 20px; }
-h3 { font-size: 14px; line-height: 20px; font-weight: 600; margin-bottom: 6px; }
-.facts { display: grid; grid-template-columns: 92px 1fr; } .facts dt, .facts dd { padding: 7px 0; border-top: 1px solid var(--line); } .facts dt { color: var(--muted); }
-.act { margin-top: auto; border-top: 1px solid var(--line); padding-top: 14px; } .act label { font-weight: 600; } textarea { display: block; width: 100%; height: 62px; margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--control); border-radius: 6px; background: var(--bg); resize: none; }
-.btns { display: flex; gap: 8px; align-items: center; } .btn { height: 36px; padding: 0 16px; border: 1px solid var(--control); border-radius: 6px; background: var(--bg); } .btn:hover { border-color: var(--text); } .btn.main { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; transition: background-color .12s; } .btn.main:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); } .btns p { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nav { color: var(--muted); padding: 8px 0 8px 8px; display: flex; flex-direction: column; gap: 4px; text-align: center; font-size: 12px; line-height: 16px; }
+.nav a { padding: 9px 0 8px; border-radius: 8px; color: inherit; text-decoration: none; transition: background-color .12s; } .nav a:hover { background: color-mix(in srgb, var(--text) 6%, transparent); } .nav [aria-current], .nav [aria-current]:hover { background: var(--bg); color: var(--accent); font-weight: 600; box-shadow: var(--lift); } .nav svg { display: block; width: 22px; height: 22px; margin: 0 auto 4px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; } .nav p { margin-top: auto; }
+
+.stores, .one { background: var(--bg); border-radius: 10px; overflow: auto; }
+.stores { padding: 18px 24px 14px; display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; }
+h1 { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; } .head p { color: var(--muted); margin: 2px 0 12px; }
+table { border-collapse: collapse; width: 100%; } .num { text-align: right; }
+.map { table-layout: fixed; height: 100%; user-select: none; } .map col:first-child { width: 176px; } .map col:last-child { width: 88px; }
+.map th { font-weight: 400; font-size: 12px; color: var(--muted); height: 26px; padding: 0; white-space: nowrap; } .map th:first-child { text-align: left; } .map th.on { color: var(--text); font-weight: 600; }
+.map td { padding: 1.5px; height: 32px; } .map tr.look td { height: 56px; } .map tr.look + tr:not(.look) td { padding-top: 14px; }
+.map td:first-child { padding-right: 12px; padding-left: 0; } .map td:last-child { padding-left: 12px; text-align: right; }
+.map .shop { display: grid; align-content: center; width: calc(100% + 10px); height: 100%; text-align: left; padding: 0 10px; margin-left: -10px; border-radius: 8px; transition: background-color .12s; } .map .shop:hover { background: var(--soft); } .map [aria-selected=true] .shop { background: var(--sel); }
+.map strong { display: block; font-weight: 600; } .map small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .map small.why { white-space: normal; text-wrap: balance; } .map [aria-selected=true] small { color: var(--text); }
+.map tr:not(.look) strong { font-weight: 400; } .map td:last-child b { display: block; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--low-text); } .map tr:not(.look) td:last-child b { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--muted); }
+.cell { height: 100%; min-height: 29px; border-radius: 5px; display: grid; place-items: center; font-size: 12px; white-space: nowrap; background: var(--same); cursor: pointer; transition: box-shadow .1s; }
+.l1 { background: var(--less1); } .l2 { background: var(--less2); color: var(--on2); } .l3 { background: var(--less3); color: var(--on3); } .m1 { background: var(--more1); } .m2 { background: var(--more2); color: var(--on2); } .m3 { background: var(--more3); color: var(--on3); }
+.cell { container-type: inline-size; } @container (max-width: 42px) { .cell i { display: none; } } @container (max-width: 27px) { .cell span { display: none; } } .cell i { font-style: normal; }
+.cell:hover, .cell.in { box-shadow: inset 0 0 0 2px var(--text); }
+.key { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); padding-top: 12px; } .key i { width: 22px; height: 10px; border-radius: 3px; background: var(--same); } .key .l1 { background: var(--less1); } .key .l2 { background: var(--less2); } .key .l3 { background: var(--less3); } .key .m1 { background: var(--more1); } .key .m2 { background: var(--more2); } .key .m3 { background: var(--more3); } .key span:first-child { margin-right: 6px; } .key i + span { margin-left: 6px; } .key p { margin-left: auto; }
+@media (max-width: 1300px) { .pc { display: none; } }
+.hint { position: fixed; z-index: 5; left: 0; top: 0; pointer-events: none; }
+.tip, .hint { background: var(--text); color: var(--bg); padding: 7px 11px; border-radius: 6px; font-size: 12px; line-height: 18px; white-space: nowrap; } .tip { position: absolute; pointer-events: none; top: 8px; }
+
+.one { padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; }
+.title { display: flex; align-items: baseline; gap: 10px; } h2 { font-size: 18px; line-height: 30px; font-weight: 600; } .title p { color: var(--muted); } .title button { margin-left: auto; height: 28px; padding: 0 10px; margin-right: -10px; border-radius: 6px; color: var(--accent); } .title button:hover { background: var(--soft); }
+.say { font-size: 16px; line-height: 26px; margin-top: -10px; text-wrap: pretty; }
+.chart { position: relative; flex: 1 1 220px; min-height: 210px; } .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; cursor: crosshair; touch-action: pan-y; user-select: none; } .chart text { font-size: 12px; fill: var(--muted); } .chart .name { fill: var(--text); font-weight: 600; }
+.data { flex: 1 1 220px; min-height: 210px; overflow: auto; } .data th { position: sticky; top: 0; background: var(--bg); font-weight: 400; font-size: 12px; color: var(--muted); text-align: left; } .data th, .data td { padding: 5px 10px; } .data tbody tr:nth-child(odd) { background: var(--surface); } .data .num { text-align: right; }
+h3 { font-size: 14px; line-height: 20px; font-weight: 600; margin-bottom: 4px; }
+.facts { display: grid; grid-template-columns: 60px 1fr; } .facts dt, .facts dd { padding: 5px 0; } .facts dt { color: var(--muted); } .facts button { text-align: left; margin: -3px -8px; padding: 3px 8px; border-radius: 6px; color: var(--accent); transition: background-color .12s; } .facts button:hover { background: var(--soft); } .facts [aria-pressed=true] { background: var(--sel); }
+.act label { font-weight: 600; } textarea { display: block; width: 100%; height: 66px; margin: 8px 0 12px; padding: 9px 12px; border: 1px solid var(--control); border-radius: 8px; background: var(--bg); resize: none; }
+.btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .btn { height: 36px; padding: 0 16px; border-radius: 8px; background: var(--soft); transition: background-color .12s; } .btn:hover { background: color-mix(in srgb, var(--text) 9%, var(--soft)); } .btn.main { background: var(--accent); color: var(--on-accent); font-weight: 600; } .btn.main:hover { background: color-mix(in srgb, var(--accent) 86%, var(--text)); } .btns p { width: 100%; }
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="主导航"><b>转角咖啡</b><a href="#stores" aria-current="page">门店</a><a href="#shift">排班</a><a href="#order">订货</a><a href="#device">设备</a><a href="#event">活动</a><p>何立<small>滨江区域，12 家店</small></p></nav>
-<main class="stores"><div class="head"><h1>昨天有 3 家店卖得明显比平时少</h1><p>12 月 27 日，星期日，小雨。平时指前 4 个星期日的平均</p></div>
-  <table><thead><tr><th>门店</th><th class="num">营业额</th><th>和平时比</th></tr></thead><tbody id="rows"></tbody></table></main>
-<section class="one" aria-live="polite"><div class="title"><h2 id="name"></h2><p id="sub"></p><button id="as">看数字</button></div><p class="say" id="say"></p>
+<nav class="nav" aria-label="主导航"><a href="#stores" aria-current="page"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 9l1.500-5h13L19 9M4.500 9.500V18h13V9.500M3 9c0 2.500 4 2.500 4 0 0 2.500 4 2.500 4 0 0 2.500 4 2.500 4 0 0 2.500 4 2.500 4 0M9 18v-4.500h4V18"/></svg>门店</a><a href="#shift"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3.500 5h15v13.500h-15zM3.500 9h15M7.500 2.800v4M14.500 2.800v4"/></svg>排班</a><a href="#order"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2.800l7.500 4v8.400l-7.500 4-7.500-4V6.800zM3.500 6.800l7.500 4 7.500-4M11 10.800v8.400"/></svg>订货</a><a href="#device"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3h12v5H5zM7 8v3h8V8M8 14h6v4.500H8zM5 18.500h12"/></svg>设备</a><p>何立</p></nav>
+<main class="stores"><div class="head"><h1 id="sum"></h1><p>12 月 27 日，星期日，小雨。和前 4 个星期日的平均比，每格是一小时</p></div>
+  <table class="map"><colgroup><col><col span="15"><col></colgroup><thead><tr id="hours"><th>滨江区域，12 家店</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="key" aria-hidden="true"><span>少四成半以上</span><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="m1"></i><i class="m2"></i><i class="m3"></i><span>多四成半以上</span><p><span class="pc">格里是差百分之几。</span>点一格看那一小时，按住划过几格看一段</p></div></main>
+<section class="one" aria-label="选中的门店"><div class="title"><h2 id="name"></h2><p id="sub"></p><button id="as">看数字</button></div><p class="say" id="say" aria-live="polite"></p>
   <div class="chart" id="chart"></div><div class="data" id="data" hidden></div>
   <div><h3>能查到的线索</h3><dl class="facts" id="facts"></dl></div>
   <div class="act" id="act"><label for="msg" id="to"></label><textarea id="msg"></textarea><div class="btns"><button class="btn main" id="send">发给店长</button><button class="btn" id="known">原因清楚了，不用问</button></div></div>
-  <div class="act btns" id="sent" hidden><p id="sent-text" role="status"></p><button class="btn" id="undo">撤回</button></div></section>
+  <div class="act btns" id="sent" hidden><p id="sent-text" role="status"></p><button class="btn main" id="next"></button><button class="btn" id="undo">撤回</button></div></section>
+<div class="hint" id="hint" hidden></div>
 <script>
 const $ = (id) => document.getElementById(id), E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const S = (t, a = {}, ...k) => { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const [n, v] of Object.entries(a)) e.setAttribute(n, v); e.append(...k); return e; };
@@ -51,9 +69,9 @@ const S = (t, a = {}, ...k) => { const e = document.createElementNS("http://www.
    mark 是已经查到的事件：[开始, 结束, 说明] */
 const DATA = [
   { name: "江晖路店", boss: "许蔓", usual: [310, 820, 1180, 960, 720, 640, 690, 760, 700, 560, 420, 330, 260, 180, 90], day: [296, 851, 1142, 402, 118, 96, 131, 744, 731, 540, 436, 318, 271, 166, 84], mark: [10, 14, "磨豆机停机"], why: "10 点到 14 点几乎没有出单",
-    say: "少的钱几乎都在 10 点到 14 点。这段时间磨豆机报了故障，14 点以后恢复正常。", facts: [["设备", "磨豆机 10:12 报“刀盘过热”，13:51 恢复。本月第 2 次"], ["外卖", "10:20 自动停止接单，14:05 才重新打开"], ["退款", "11 单，都是等太久"], ["天气", "同商圈的星光店正常，不像下雨的影响"]], msg: "磨豆机这个月第二次停机了，师傅来看过吗？需要的话我今天安排换一台备用机。" },
+    say: "少的钱几乎都在 10 点到 14 点。这段时间磨豆机报了故障，14 点以后恢复正常。", facts: [["设备", "磨豆机 10:12 报“刀盘过热”，13:51 恢复。本月第 2 次", 10, 14], ["外卖", "10:20 自动停止接单，14:05 才重新打开", 10, 15], ["退款", "11 单，都是等太久"], ["天气", "同商圈的星光店正常，不像下雨的影响"]], msg: "磨豆机这个月第二次停机了，师傅来看过吗？需要的话我今天安排换一台备用机。" },
   { name: "滨康地铁口店", boss: "周砚", usual: [980, 1460, 1120, 610, 430, 520, 580, 470, 410, 440, 620, 690, 410, 220, 110], day: [402, 688, 731, 590, 441, 498, 566, 452, 423, 431, 607, 655, 398, 231, 102], mark: [7, 10, "晚开门 55 分钟"], why: "早高峰少了一半",
-    say: "只有早上少，9 点半以后和平时一样。门禁记录显示昨天 7:55 才开门。", facts: [["开门", "7:55，平时 7:00。排班表上早班只有 1 人"], ["排班", "早班原定林可，前一晚 23:40 请了病假"], ["外卖", "7:00 到 7:55 有 14 单超时取消"], ["设备", "没有报故障"]], msg: "昨天早班临时请假，7:55 才开门。以后遇到这种情况，前一晚直接打给我，我从别的店调人。" },
+    say: "只有早上少，9 点半以后和平时一样。门禁记录显示昨天 7:55 才开门。", facts: [["开门", "7:55，平时 7:00。排班表上早班只有 1 人", 7, 8], ["排班", "早班原定林可，前一晚 23:40 请了病假"], ["外卖", "7:00 到 7:55 有 14 单超时取消", 7, 8], ["设备", "没有报故障"]], msg: "昨天早班临时请假，7:55 才开门。以后遇到这种情况，前一晚直接打给我，我从别的店调人。" },
   { name: "文涛路店", boss: "丁一鸣", usual: [180, 420, 610, 690, 740, 880, 940, 1010, 980, 820, 640, 520, 430, 310, 160], day: [166, 371, 522, 580, 633, 742, 771, 846, 803, 690, 531, 447, 352, 268, 131], why: "全天都少一点，没有查到事件",
     say: "从早到晚都少一成多，没有哪一段特别明显，系统里也没有查到事件。", facts: [["客单价", "31.2 元，和平时一样。少的是来的人"], ["外卖", "占 22%，平时 23%"], ["前几周", "连续第 3 个星期日下降：-4%、-9%、-16%"], ["设备", "没有报故障"]], msg: "这几个星期日客人一直在变少，附近是不是有新店开张，或者商场有什么变化？" },
   ...[["星光店", "方榕", .06], ["长河店", "沈一舟", .03], ["奥体店", "白露", .11, "有比赛，18 点后多"], ["江南大道店", "魏来", -.03], ["西兴老街店", "罗茜", -.05, "下雨，外摆没有开"], ["浦沿店", "高远", .01], ["冠山店", "乔安", -.02], ["白马湖店", "陆小满", -.07, "下雨，游客少"], ["华联店", "姜禾", .04]].map(([name, boss, d, why = ""], i) => {
@@ -63,44 +81,85 @@ const DATA = [
   }),
 ].map((s) => { const a = s.day.reduce((x, y) => x + y), b = s.usual.reduce((x, y) => x + y); return { ...s, sum: a, base: b, rate: a / b - 1 }; }).sort((a, b) => a.rate - b.rate);
 const yuan = (n) => n.toLocaleString("zh-CN"), pct = (r) => { const n = Math.round(r * 100); return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`; };
-let now = 0, table = false;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, sum = (a, i, j) => a.slice(i - 7, j - 7).reduce((x, y) => x + y, 0), gap = (d) => `${d < 0 ? "少" : "多"} ${yuan(Math.abs(d))} 元`, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// 差一成以内算正常，之后分三档
+const shade = (r) => { const a = Math.abs(r); return a < .1 ? "" : (r < 0 ? "l" : "m") + (a < .25 ? 1 : a < .45 ? 2 : 3); };
+let now = 0, table = false, span = null, was = null, pick = () => {};
+
+const bad = DATA.filter((s) => !s.ok); $("sum").textContent = `昨天 ${bad.length} 家店明显少卖，一共少 ${yuan(bad.reduce((x, s) => x + s.base - s.sum, 0))} 元`;
+$("hours").append(...DATA[0].day.map((_, h) => E("th", { scope: "col" }, h % 2 ? "" : `${h + 7} 点`)), E("th", { className: "num" }, "全天"));
 $("rows").append(...DATA.map((s, i) => {
-  const w = Math.min(100, Math.abs(s.rate) / .4 * 100) + "%", l = E("i"), r = E("i"); (s.rate < 0 ? l : r).className = s.rate < 0 ? "l" : "r"; (s.rate < 0 ? l : r).style.width = w;
-  const tr = E("tr", { onclick: () => { go(i); tr.querySelector("button").focus({ preventScroll: true }); } }, E("td", {}, E("button", {}, E("strong", {}, s.name), E("small", { className: s.ok ? "" : "why" }, s.why || "正常"))), E("td", { className: "num" }, yuan(s.sum)), E("td", {}, E("div", { className: "gap" }, E("span", {}, l), E("span", {}, r), E("b", {}, pct(s.rate))))); return tr;
+  const cells = s.day.map((v, h) => { const r = v / s.usual[h] - 1, c = shade(r), e = E("div", { className: `cell ${c}` }, /3$/.test(c) ? E("span", {}, pct(r).slice(0, -1), E("i", {}, "%")) : ""); e.dataset.h = h; return E("td", {}, e); });
+  const tr = E("tr", { className: s.ok ? "" : "look" }, E("td", {}, E("button", { className: "shop", onclick: () => go(i) }, E("strong", {}, s.name), E("small"))), ...cells, E("td", {}, E("b", {}, pct(s.rate)), ...(s.ok ? [] : [E("small", {}, gap(s.sum - s.base))]))); return tr;
 }));
-$("rows").onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && DATA[now + d]) { e.preventDefault(); go(now + d); $("rows").children[now].querySelector("button").focus(); } };
+const cellAt = (e) => { const c = document.elementFromPoint(e.clientX, e.clientY)?.closest(".cell"); return c && { i: [...$("rows").children].indexOf(c.closest("tr")), h: +c.dataset.h }; };
+// 在大图上按住划过几格，右边算出这一段；只点一下就是那一小时
+let hold = null;
+$("rows").onpointerdown = (e) => { const c = cellAt(e); if (!c || e.button) return; hold = c; $("hint").hidden = true; go(c.i); pick([c.h + 7, c.h + 8]); };
+addEventListener("pointermove", (e) => {
+  const c = cellAt(e); $("hours").querySelectorAll("th").forEach((t, k) => t.classList.toggle("on", !!c && k === c.h + 1));
+  if (hold) { const h = c?.h ?? hold.h; pick([Math.min(h, hold.h) + 7, Math.max(h, hold.h) + 8]); return; }
+  $("hint").hidden = !c; if (!c) return; const s = DATA[c.i]; $("hint").replaceChildren(E("b", {}, `${s.name}，${c.h + 7} 点到 ${c.h + 8} 点`), E("br"), `昨天 ${yuan(s.day[c.h])} 元，平时 ${yuan(s.usual[c.h])} 元`);
+  $("hint").style.transform = `translate(${Math.min(e.clientX + 14, innerWidth - $("hint").offsetWidth - 8)}px, ${Math.min(e.clientY + 18, innerHeight - 56)}px)`;
+});
+addEventListener("pointerup", () => { hold = null; }); addEventListener("pointercancel", () => { hold = null; });
+// 点过格子、曲线或线索以后，方向键照样换店；写消息和滚动数字表时不抢
+document.addEventListener("keydown", (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && DATA[now + d] && !e.target.closest("textarea, #data")) { e.preventDefault(); go(now + d); shop().focus(); } });
+const shop = () => $("rows").children[now].querySelector("button");
 function go(i) {
-  now = i; const s = DATA[i]; [...$("rows").children].forEach((r, k) => { r.setAttribute("aria-selected", k === i); k === i ? r.querySelector("button").setAttribute("aria-current", "true") : r.querySelector("button").removeAttribute("aria-current"); });
-  $("name").textContent = s.name; const d = s.sum - s.base; $("sub").textContent = `店长${s.boss}，比平时${d < 0 ? "少" : "多"} ${yuan(Math.abs(d))} 元`; $("say").textContent = s.say;
-  $("facts").replaceChildren(...s.facts.flatMap(([a, b]) => [E("dt", {}, a), E("dd", {}, b)]));
-  $("to").textContent = `问${s.boss}`; $("msg").value = s.draft ?? s.msg; act(); draw(); view();
+  now = i; span = null; const s = DATA[i]; [...$("rows").children].forEach((r, k) => { r.setAttribute("aria-selected", k === i); k === i ? r.querySelector("button").setAttribute("aria-current", "true") : r.querySelector("button").removeAttribute("aria-current"); });
+  $("name").textContent = s.name; const d = s.sum - s.base; $("sub").textContent = `店长${s.boss}，${gap(d)}`; $("say").textContent = s.say;
+  $("facts").replaceChildren(...s.facts.flatMap(([a, b, h1, h2]) => { const e = h1 && E("button", { title: "在图上标出这段时间", onclick: () => { const on = e.getAttribute("aria-pressed") === "true"; if (table) { table = false; view(); } pick(on ? null : [h1, h2], e); } }, b); e?.setAttribute("aria-pressed", false); return [E("dt", {}, a), E("dd", {}, e || b)]; }));
+  $("to").textContent = `问${s.boss}`; $("msg").value = s.draft ?? s.msg; act(); view();
 }
-function act() { const s = DATA[now]; $("act").hidden = !!s.done || s.ok; $("sent").hidden = !s.done; $("sent-text").textContent = s.done ?? ""; }
-function view() { $("chart").hidden = table; $("data").hidden = !table; $("as").textContent = table ? "看曲线" : "看数字"; }
+function act() {
+  const s = DATA[now]; $("act").hidden = !!s.done || s.ok; $("sent").hidden = !s.done; $("sent-text").textContent = s.done ?? "";
+  DATA.forEach((d, i) => { const e = $("rows").children[i].querySelector("small"); e.textContent = d.done ? d.short : d.why; e.hidden = !e.textContent; e.className = d.done || d.ok ? "" : "why"; });
+  const next = DATA.findIndex((d) => !d.ok && !d.done); $("next").hidden = next < 0; $("next").textContent = next < 0 ? "" : `看下一家，${DATA[next].name}`; $("next").onclick = () => { go(next); shop().focus(); };
+}
+function view() { $("chart").hidden = table; $("data").hidden = !table; $("as").textContent = table ? "看曲线" : "看数字"; draw(); }
 function draw() {
-  const s = DATA[now], W = 640, H = 262, L = 44, R = 60, T = 34, B = 26, max = Math.ceil(Math.max(...s.day, ...s.usual) / 500) * 500, x = (i) => L + i * (W - L - R) / 14, y = (v) => H - B - v / max * (H - T - B), path = (a) => a.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+  const s = DATA[now], box = $("chart").getBoundingClientRect(), W = Math.max(380, box.width || 440), H = Math.max(200, box.height || 230), L = 42, R = 40, T = 34, B = 42, max = Math.ceil(Math.max(...s.day, ...s.usual) / 500) * 500, x = (i) => L + i * (W - L - R) / 14, y = (v) => H - B - v / max * (H - T - B), path = (a) => a.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
   const g = S("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${s.name}昨天每小时营业额和平时的对比。${s.say}` });
-  if (s.mark) { const [a, b, t] = s.mark, end = (x(a - 7) + x(b - 7)) / 2; g.append(S("rect", { x: x(a - 7), y: T - 8, width: x(b - 7) - x(a - 7), height: H - B - T + 8, fill: "var(--band)" }), S("text", { x: Math.max(L + 34, end), y: T - 15, "text-anchor": "middle", class: "name" }, t)); }
   for (let v = 0; v <= max; v += max > 1000 ? 500 : 250) g.append(S("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)" }), S("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, yuan(v)));
-  for (let i = 0; i < 15; i += 2) g.append(S("text", { x: x(i), y: H - 6, "text-anchor": "middle" }, `${i + 7} 点`));
+  for (let i = 0; i < 15; i += 2) g.append(S("text", { x: x(i), y: H - B + 18, "text-anchor": "middle" }, `${i + 7} 点`));
+  // 少卖的部分涂橙，多卖的涂蓝绿，和左边的大图是同一套颜色
+  const id = "clip", under = path(s.usual) + `L${x(14)} ${H - B}L${x(0)} ${H - B}Z`, over = path(s.usual) + `L${x(14)} ${T - 8}L${x(0)} ${T - 8}Z`, area = path(s.usual) + [...s.day].map((v, i) => [x(i), y(v)]).reverse().map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("") + "Z";
+  g.append(S("defs", {}, S("clipPath", { id: id + 1 }, S("path", { d: under })), S("clipPath", { id: id + 2 }, S("path", { d: over }))));
+  const band = S("rect", { y: T - 8, height: H - B - T + 8, fill: "var(--text)", opacity: .08, visibility: "hidden" }), fills = [["l", 1], ["m", 2]].map(([k, n]) => S("path", { d: area, fill: `var(--${k === "l" ? "less2" : "more2"})`, "clip-path": `url(#${id + n})` }));
+  const lines = [["usual", S("path", { d: path(s.usual), fill: "none", stroke: "var(--usual)", "stroke-width": 2, "stroke-linejoin": "round" })], ["day", S("path", { d: path(s.day), fill: "none", stroke: "var(--line-day)", "stroke-width": 2.5, "stroke-linejoin": "round" })]];
+  // 换一家店时，两条线从上一家的形状变过来，差别看得出
+  if (was && was.name !== s.name && was.W === W && was.H === H && !calm()) { lines.forEach(([k, e]) => e.animate([{ d: `path("${was[k]}")` }, { d: `path("${path(s[k])}")` }], { duration: 240, easing: "cubic-bezier(.2, .8, .2, 1)" })); fills.forEach((e) => e.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { duration: 320 })); }
+  was = { name: s.name, W, H, usual: path(s.usual), day: path(s.day) };
   const last = [y(s.day[14]), y(s.usual[14])], up = last[0] <= last[1];
-  g.append(S("path", { d: path(s.usual), fill: "none", stroke: "var(--usual)", "stroke-width": 2, "stroke-linejoin": "round" }), S("path", { d: path(s.day), fill: "none", stroke: "var(--accent)", "stroke-width": 2.5, "stroke-linejoin": "round" }),
-    S("text", { x: x(14) + 9, y: last[0] + (up ? -7 : 12), class: "name" }, "昨天"), S("text", { x: x(14) + 9, y: last[1] + (up ? 12 : -7) }, "平时"));
-  const line = S("line", { y1: T - 8, y2: H - B, stroke: "var(--control)", visibility: "hidden" }), dots = [["usual", "--usual"], ["day", "--accent"]].map(([k, c]) => [k, S("circle", { r: 4.5, fill: `var(${c})`, stroke: "var(--bg)", "stroke-width": 2, visibility: "hidden" })]); g.append(line, ...dots.map((d) => d[1]));
-  const tip = E("div", { className: "tip", hidden: true });
-  g.onpointermove = (e) => { const b = g.getBoundingClientRect(), i = Math.max(0, Math.min(14, Math.round(((e.clientX - b.left) / b.width * W - L) / (W - L - R) * 14))); line.setAttribute("x1", x(i)); line.setAttribute("x2", x(i)); line.setAttribute("visibility", "visible"); dots.forEach(([k, c]) => { c.setAttribute("cx", x(i)); c.setAttribute("cy", y(s[k][i])); c.setAttribute("visibility", "visible"); });
-    tip.hidden = false; tip.replaceChildren(E("b", {}, `${i + 7} 点到 ${i + 8} 点`), E("br"), `昨天 ${yuan(s.day[i])} 元`, E("br"), `平时 ${yuan(s.usual[i])} 元`); const px = x(i) / W * b.width + 12; tip.style.left = `${px > b.width * .7 ? px - tip.offsetWidth - 14 : px + 14}px`; };
-  g.onpointerleave = () => { tip.hidden = true; line.setAttribute("visibility", "hidden"); dots.forEach(([, c]) => c.setAttribute("visibility", "hidden")); };
-  $("chart").replaceChildren(g, tip);
+  g.append(band, ...fills, ...lines.map((l) => l[1]), S("text", { x: x(14) + 8, y: last[0] + (up ? -5 : 13), class: "name" }, "昨天"), S("text", { x: x(14) + 8, y: last[1] + (up ? 13 : -5) }, "平时"));
+  if (s.mark) { const [a, b, t] = s.mark; g.append(S("text", { x: Math.max(L + 40, (x(a - 7) + x(b - 7)) / 2), y: T - 15, "text-anchor": "middle", class: "name" }, t)); }
+  const line = S("line", { y1: T - 8, y2: H - B, stroke: "var(--control)", visibility: "hidden" }), dots = [["usual", "--usual"], ["day", "--line-day"]].map(([k, c]) => [k, S("circle", { r: 4.5, fill: `var(${c})`, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" })]); g.append(line, ...dots.map((d) => d[1]));
+  const tip = E("div", { className: "tip", hidden: true }), at = (e) => clamp(Math.round((e.clientX - g.getBoundingClientRect().left - L) / (W - L - R) * 14), 0, 15), quiet = () => { line.setAttribute("visibility", "hidden"); dots.forEach(([, c]) => c.setAttribute("visibility", "hidden")); };
+  // 选中一段时间，算出这段和平时差多少。左边大图、这张图、下面的线索都能选
+  pick = (r, from) => {
+    span = r; document.querySelectorAll("#facts button").forEach((b) => b.setAttribute("aria-pressed", b === from)); document.querySelectorAll(".cell.in").forEach((c) => c.classList.remove("in")); band.setAttribute("visibility", r ? "visible" : "hidden"); if (!r) { tip.hidden = true; return; }
+    const [a, b] = r, x1 = x(a - 7), x2 = x(b - 7); $("rows").children[now].querySelectorAll(".cell").forEach((c, h) => c.classList.toggle("in", h >= a - 7 && h < b - 7)); band.setAttribute("x", x1); band.setAttribute("width", x2 - x1); quiet();
+    tip.hidden = false; tip.replaceChildren(E("b", {}, `${a} 点到 ${b} 点，${gap(sum(s.day, a, b) - sum(s.usual, a, b))}`), E("br"), `全天${gap(s.sum - s.base)}`); tip.style.left = `${x2 + 10 + tip.offsetWidth < W ? x2 + 10 : Math.max(0, x1 - 10 - tip.offsetWidth)}px`;
+  };
+  let start = null;
+  g.onpointerdown = (e) => { if (e.button) return; start = at(e); g.setPointerCapture(e.pointerId); if (span) pick(null); };
+  g.onpointerup = g.onpointercancel = () => { start = null; };
+  g.onpointermove = (e) => { if (start !== null) { const i = at(e); if (i !== start) pick([Math.min(i, start) + 7, Math.max(i, start) + 7]); return; } if (span) return; const i = Math.min(14, at(e)); line.setAttribute("x1", x(i)); line.setAttribute("x2", x(i)); line.setAttribute("visibility", "visible"); dots.forEach(([k, c]) => { c.setAttribute("cx", x(i)); c.setAttribute("cy", y(s[k][i])); c.setAttribute("visibility", "visible"); });
+    tip.hidden = false; tip.replaceChildren(E("b", {}, `${i + 7} 点到 ${i + 8} 点`), E("br"), `昨天 ${yuan(s.day[i])} 元`, E("br"), `平时 ${yuan(s.usual[i])} 元`); tip.style.left = `${x(i) + 14 + tip.offsetWidth < W ? x(i) + 14 : x(i) - 14 - tip.offsetWidth}px`; };
+  g.onpointerleave = () => { if (span) return; tip.hidden = true; quiet(); };
+  $("chart").replaceChildren(g, tip); const keep = span; pick(keep);
   $("data").replaceChildren(E("table", {}, E("thead", {}, E("tr", {}, E("th", {}, "时间"), ...["昨天（元）", "平时（元）", "相差"].map((t) => E("th", { className: "num" }, t)))), E("tbody", {}, ...s.day.map((v, i) => E("tr", {}, E("td", {}, `${i + 7} 点`), E("td", { className: "num" }, yuan(v)), E("td", { className: "num" }, yuan(s.usual[i])), E("td", { className: "num" }, pct(v / s.usual[i] - 1)))))));
 }
 $("as").onclick = () => { table = !table; view(); };
 $("msg").oninput = () => { DATA[now].draft = $("msg").value; };
-const finish = (t) => { DATA[now].done = t; act(); $("undo").focus(); };
-$("send").onclick = () => { if (!$("msg").value.trim()) { $("msg").focus(); return; } finish(`已发给${DATA[now].boss}，回复会出现在这里`); };
-$("known").onclick = () => finish("已标为原因清楚，月底汇总里会带上这些线索");
-$("undo").onclick = () => { DATA[now].done = ""; act(); $("msg").focus(); };
-go(0);
+const finish = (t, short) => { DATA[now].done = t; DATA[now].short = short; act(); draw(); ($("next").hidden ? $("undo") : $("next")).focus(); };
+$("msg").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); $("send").click(); } };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && span) pick(null); });
+$("send").onclick = () => { if (!$("msg").value.trim()) { $("msg").focus(); return; } finish(`已发给${DATA[now].boss}，回复会出现在这里`, `已经问了${DATA[now].boss}，等回复`); };
+$("known").onclick = () => finish("已标为原因清楚，月底汇总里会带上这些线索", "原因清楚");
+$("undo").onclick = () => { DATA[now].done = ""; act(); draw(); $("msg").focus(); };
+addEventListener("resize", draw); go(0);
 </script>
 </body>
 </html>

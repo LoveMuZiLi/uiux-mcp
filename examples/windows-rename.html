@@ -97,6 +97,8 @@ svg { fill: none; stroke: currentColor; }
 
 .side { overflow: auto; padding: 0 12px 12px; display: grid; align-content: start; grid-auto-rows: max-content; background: var(--bg); }
 .side a { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; padding: 6px 8px; border-radius: 6px; color: inherit; text-decoration: none; line-height: 19px; }
+.side a.into { background: var(--accent); color: var(--on-accent); } .side a.into small { color: inherit; }
+.pile { position: fixed; left: -400px; top: 0; display: flex; padding: 6px; background: var(--bg); border-radius: 6px; } .pile img { width: 96px; height: 68px; object-fit: cover; border-radius: 3px; margin-right: -64px; box-shadow: 0 0 0 2px var(--bg); } .pile b { align-self: end; margin: 0 4px 4px 72px; background: var(--accent); color: var(--on-accent); padding: 1px 9px; border-radius: 4px; }
 .side a:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .side a[aria-current] { background: var(--tint); font-weight: 600; }
 .side a img { width: 56px; height: 42px; object-fit: cover; border-radius: 3px; display: block; }
@@ -146,7 +148,9 @@ svg { fill: none; stroke: currentColor; }
 dialog { margin: auto; border: 0; padding: 0; background: #111; color: #fff; max-width: none; }
 dialog::backdrop { background: #000c; }
 dialog img { display: block; max-width: 88vw; max-height: 80vh; }
-dialog p { padding: 10px 14px; font-size: 13px; }
+dialog p { padding: 10px 14px; font-size: 13px; display: flex; justify-content: space-between; gap: 24px; } dialog p span { color: #C9CCCE; }
+/* 大图从照片墙上那一张长出来，关掉时缩回去 */
+::view-transition { pointer-events: none; } ::view-transition-group(shot) { animation-duration: .26s; animation-timing-function: var(--ease-out); } ::view-transition-old(shot), ::view-transition-new(shot) { width: 100%; height: 100%; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -162,6 +166,7 @@ dialog p { padding: 10px 14px; font-size: 13px; }
 <div class="tools" role="toolbar" aria-label="命令">
   <button class="tool" id="pick"><svg viewBox="0 0 16 16"><path d="M8 2.500v11M2.500 8h11"/></svg>添加照片</button>
   <button class="tool" id="remove"><svg viewBox="0 0 16 16"><path d="M2.500 4.500h11M6 4.500v-2h4v2M4 4.500l.7 9h6.600l.7-9"/></svg>移除</button>
+  <select class="ctl" id="to" aria-label="把选中的照片移到别的地点"></select>
   <button class="tool" id="clear">全部移除</button>
   <button class="tool" id="undo"><svg viewBox="0 0 16 16"><path d="M5.500 3L2.500 6l3 3M2.500 6h7a4 4 0 0 1 0 8h-3"/></svg>撤销</button>
   <div class="end"><label class="tick" style="margin-right:14px"><input type="checkbox" id="again" checked>每个地点重新编号</label><select class="ctl" id="clock" aria-label="相机时钟"><option value="home">相机一直是北京时间</option><option value="local">相机到当地就调过</option></select>
@@ -172,7 +177,7 @@ dialog p { padding: 10px 14px; font-size: 13px; }
 <nav class="side" aria-label="地点"><div id="nav"></div><section class="todos" id="todos"><h2>需要处理</h2><div id="todo"></div></section><p class="state" id="status" role="status"></p><p class="state" id="clock-tip" style="padding-top:0"></p></nav>
 <main class="well" id="drop" aria-label="照片"><div id="rolls" role="listbox" aria-multiselectable="true" aria-label="照片，按拍摄时间排列"></div>
   <div class="empty" id="empty" hidden><h2>把照片拖到这里</h2><p>相机、手机和微信保存的照片可以一起放进来</p><button class="std" id="pick2">选择照片</button></div></main>
-<dialog id="zoom" aria-label="查看大图"><img id="zoomed" alt=""><p id="zoom-name"></p></dialog>
+<dialog id="zoom" aria-label="查看大图"><img id="zoomed" alt=""><p><b id="zoom-name"></b><span>左右方向键看下一张</span></p></dialog>
 <input type="file" id="file" multiple accept="image/*" hidden>
 <script>
 const $ = (id) => document.getElementById(id), pad = (n, l = 2) => String(n).padStart(l, "0");
@@ -204,7 +209,8 @@ let files = [
 ].map(([src, place, by, at, name, alt]) => ({ src: src + ".jpg", place, by, at, name, alt }));
 files.forEach((f) => { f.at = Date.parse(f.at + ":00Z"); f.src = "img/" + f.src; });
 const taken = new Set(["环球_乌尤尼_20260405_002.JPG"]);
-let plan = [], done = null, picked = new Set([files[0]?.name]), current = files[0]?.name, error = "", skip = true;
+const ratio = new Map(), calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let past = [], plan = [], done = null, picked = new Set([files[0]?.name]), current = files[0]?.name, error = "", skip = true;
 
 // 换算成当地时间：相机记的是北京时间（UTC+8）
 const local = (f) => new Date(f.by === "camera" && $("clock").value === "home" ? f.at + (PLACES[f.place].zone - 8) * H : f.at);
@@ -230,11 +236,11 @@ function draw() {
     g.id = `at-${i}`; g.setAttribute("role", "group"); g.setAttribute("aria-label", z.name);
     g.append(E("div", { className: "place" }, E("h2", {}, z.full), E("p", {}, `${list.length} 张，${gap ? `当地比北京${gap < 0 ? "晚" : "早"} ${Math.abs(gap)} 小时` : "和北京同一时间"}`)),
       E("div", { className: "grid" }, ...list.map((p) => {
-        const e = E("div", { className: "shot" }, E("img", { src: p.src, alt: p.alt || "", draggable: false, onload: (ev) => e.style.setProperty("--r", Math.min(2, ev.target.naturalWidth / ev.target.naturalHeight)) }), E("div", {},
+        const e = E("div", { className: "shot" }, E("img", { src: p.src, alt: p.alt || "", draggable: false, onload: (ev) => { const r = Math.min(2, ev.target.naturalWidth / ev.target.naturalHeight); ratio.set(p.src, r); e.style.setProperty("--r", r); } }), E("div", {},
           E("strong", { className: p.clash && !error ? "bad" : "", title: p.to }, error ? "等待改好文件名" : p.clash ? "跳过：已有同名文件" : p.to),
           E("small", { title: p.name }, done && !p.clash ? `原名 ${p.name}` : p.name),
           E("small", { className: p.by === "wechat" ? "warn" : "" }, p.by === "wechat" ? "没有拍摄时间，按保存时间排" : `${p.w.m}-${p.w.d} ${p.w.t}${p.moved ? `，相机记的是 ${p.moved}` : ""}`)));
-        e.style.setProperty("--r", 1.5); e.dataset.name = p.name; e.setAttribute("role", "option");
+        e.style.setProperty("--r", ratio.get(p.src) ?? 1.5); e.dataset.name = p.name; e.setAttribute("role", "option"); e.draggable = !done; e.ondragstart = (ev) => carry(ev, p.name);
         e.onclick = (ev) => pick(p.name, ev); e.ondblclick = zoom; return e;
       })));
     return g;
@@ -242,13 +248,16 @@ function draw() {
   $("nav").replaceChildren(...groups.map(([i, list]) => {
     const [a, b] = [list[0].w, list.at(-1).w], day = `${+a.m} 月 ${+a.d}`, end = a.d === b.d ? " 日" : ` 到 ${+b.d} 日`;
     const l = E("a", { href: `#at-${i}`, onclick: (ev) => { ev.preventDefault(); pick(list[0].name); $("drop").scrollTop = $(`at-${i}`).offsetTop; } }, E("img", { src: list[0].src, alt: "" }), E("span", {}, PLACES[i].name, E("small", {}, `${day}${end}`)));
-    l.dataset.i = i; return l;
+    l.dataset.i = i; l.draggable = false;
+    l.ondragover = (ev) => { if (!carried) return; ev.preventDefault(); if (l.classList.contains("into")) return; l.classList.add("into"); l.querySelector("small").textContent = `移来 ${picked.size} 张`; };
+    l.ondragleave = (ev) => { if (l.contains(ev.relatedTarget)) return; l.classList.remove("into"); l.querySelector("small").textContent = `${day}${end}`; }; l.ondrop = (ev) => { ev.preventDefault(); move(+i); }; return l;
   }));
   mark();
 }
 function mark() {
   document.querySelectorAll(".shot").forEach((e) => { e.setAttribute("aria-selected", picked.has(e.dataset.name)); e.tabIndex = e.dataset.name === current ? 0 : -1; });
-  $("remove").setAttribute("aria-disabled", !picked.size || !!done); $("undo").setAttribute("aria-disabled", !done); $("clear").setAttribute("aria-disabled", !plan.length || !!done);
+  $("remove").setAttribute("aria-disabled", !picked.size || !!done); $("undo").setAttribute("aria-disabled", !done && !past.length);
+  $("to").disabled = !picked.size || !!done; $("to").replaceChildren(E("option", { value: "" }, "移到地点"), ...PLACES.map((p, i) => E("option", { value: i }, p.name))); $("clear").setAttribute("aria-disabled", !plan.length || !!done);
   const p = plan.find((x) => x.name === current);
   document.querySelectorAll("#nav a").forEach((l) => p && +l.dataset.i === p.place ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"));
 }
@@ -276,18 +285,51 @@ function pick(name, ev = {}) {
   mark();
   const e = [...document.querySelectorAll(".shot")].find((x) => x.dataset.name === name); e.focus({ preventScroll: true }); e.scrollIntoView({ block: "nearest" });
 }
-function zoom() { const p = plan.find((x) => x.name === current); $("zoomed").src = p.src; $("zoomed").alt = p.alt || p.name; $("zoom-name").textContent = p.clash ? p.name : p.to; $("zoom").showModal(); }
-function undo() { if (!done) return; done = null; render(); $("status").textContent = "已恢复原来的文件名"; $("go").focus(); }
-function remove() { if (done || !picked.size) return; const n = picked.size, i = plan.findIndex((p) => picked.has(p.name)); files = files.filter((f) => !picked.has(f.name)); picked = new Set(); current = null; render(); const p = plan[Math.min(i, plan.length - 1)]; if (p) pick(p.name); else $("pick2").focus(); $("status").textContent = `已从列表移除 ${n} 张，原文件没有动`; }
-$("zoom").onclick = () => $("zoom").close();
+const shot = (name) => [...document.querySelectorAll(".shot")].find((x) => x.dataset.name === name);
+// 同一张照片在照片墙和大图之间变化。浏览器不支持或用户关了动画时直接切换
+function morph(a, b, change) {
+  if (!document.startViewTransition || calm()) { change(); return; }
+  a.style.viewTransitionName = "shot"; const v = document.startViewTransition(async () => { a.style.viewTransitionName = ""; await change(); b().style.viewTransitionName = "shot"; });
+  v.ready.catch(() => {}); v.finished.finally(() => { b().style.viewTransitionName = ""; });
+}
+const fill = () => { const p = plan.find((x) => x.name === current); $("zoomed").src = p.src; $("zoomed").alt = p.alt || p.name; $("zoom-name").textContent = p.clash ? p.name : p.to; };
+function zoom() { morph(shot(current).firstChild, () => $("zoomed"), async () => { fill(); $("zoom").showModal(); await $("zoomed").decode().catch(() => {}); }); }
+function unzoom() { const s = shot(current); morph($("zoomed"), () => s.firstChild, () => { $("zoom").close(); s.focus({ preventScroll: true }); s.scrollIntoView({ block: "nearest" }); }); }
+$("zoom").addEventListener("cancel", (e) => { e.preventDefault(); unzoom(); });
+$("zoom").onkeydown = (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], i = plan.findIndex((p) => p.name === current); if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); unzoom(); } if (d && plan[i + d]) { e.preventDefault(); current = plan[i + d].name; picked = new Set([current]); mark(); fill(); } };
+// 照片换位置时滑过去，看得见去了哪里
+function shift(change) {
+  const old = new Map([...document.querySelectorAll(".shot")].map((e) => [e.dataset.name, e.getBoundingClientRect()])); change(); if (calm()) return;
+  document.querySelectorAll(".shot").forEach((e) => { const a = old.get(e.dataset.name), b = e.getBoundingClientRect(); if (!a) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)`, zIndex: picked.has(e.dataset.name) ? 1 : 0 }, { transform: "none", zIndex: picked.has(e.dataset.name) ? 1 : 0 }], { duration: 280, easing: "cubic-bezier(.2, .8, .2, 1)" }); });
+}
+const remember = () => { past.push(files.map((f) => ({ ...f }))); };
+let carried = false;
+// 拖着选中的照片放到左边的地点上。不想拖就用上面的“移到地点”
+function carry(ev, name) {
+  if (!picked.has(name)) { picked = new Set([name]); current = name; mark(); } carried = true; ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", name);
+  const pile = E("div", { className: "pile" }, ...[...picked].slice(0, 3).map((n) => E("img", { src: files.find((f) => f.name === n).src, alt: "" })), E("b", {}, `${picked.size} 张`)); document.body.append(pile); ev.dataTransfer.setDragImage(pile, 20, 20); setTimeout(() => pile.remove());
+}
+document.addEventListener("dragend", () => { carried = false; document.querySelector(".into")?.classList.remove("into"); });
+function move(i) {
+  carried = false; const n = files.filter((f) => picked.has(f.name) && f.place !== i).length; if (!n) { render(); $("status").textContent = `已经在${PLACES[i].name}了`; return; }
+  remember(); files.forEach((f) => { if (picked.has(f.name)) f.place = i; }); const keep = new Set(picked), first = current; shift(() => { render(); picked = keep; current = first; mark(); shot(first)?.scrollIntoView({ block: "nearest" }); }); shot(first)?.focus({ preventScroll: true });
+  $("status").textContent = `${n} 张移到了${PLACES[i].name}，已按拍摄时间排好并重新编号`;
+}
+$("to").onchange = () => move(+$("to").value);
+function undo() {
+  if (done) { done = null; render(); $("status").textContent = "已恢复原来的文件名"; $("go").focus(); return; }
+  if (!past.length) return; const names = new Set(files.map((f) => f.name)), was = past.pop(); shift(() => { files = was; const back = was.find((f) => !names.has(f.name)); if (back) { current = back.name; picked = new Set([current]); } render(); }); $("status").textContent = "已撤销"; if (current) { shot(current)?.focus({ preventScroll: true }); shot(current)?.scrollIntoView({ block: "nearest" }); }
+}
+function remove() { if (done || !picked.size) return; remember(); const n = picked.size, i = plan.findIndex((p) => picked.has(p.name)); files = files.filter((f) => !picked.has(f.name)); picked = new Set(); current = null; shift(render); const p = plan[Math.min(i, plan.length - 1)]; if (p) pick(p.name); else $("pick2").focus(); $("status").textContent = `已从列表移除 ${n} 张，原文件没有动。Ctrl+Z 可以找回`; }
+$("zoom").onclick = unzoom;
 $("go").onclick = () => {
-  if (done) { done = null; files = []; render(); $("pick2").focus(); return; }
+  if (done) { done = null; files = []; past = []; render(); $("pick2").focus(); return; }
   build(); if (error) { $("name").focus(); return; }
   if (!plan.some((p) => !p.clash)) { $("status").textContent = "全部同名，换个开头或编号再试"; return; }
   done = plan; render(); $("undo").focus();
 };
 $("undo").onclick = undo; $("remove").onclick = remove;
-$("clear").onclick = () => { if (done || !files.length) return; files = []; render(); $("pick2").focus(); };
+$("clear").onclick = () => { if (done || !files.length) return; remember(); files = []; render(); $("status").textContent = "已全部移除，原文件没有动。Ctrl+Z 可以找回"; $("pick2").focus(); };
 $("pick").onclick = $("pick2").onclick = () => { if (!done) $("file").click(); };
 async function add(list) {
   const have = new Set(files.map((f) => f.name)), failed = [];
@@ -300,7 +342,7 @@ async function add(list) {
   render(); if (failed.length) $("status").textContent = `${failed.join("、")} 打不开，没有添加`;
 }
 $("file").onchange = (e) => { add([...e.target.files]); e.target.value = ""; };
-$("drop").ondragover = (e) => { e.preventDefault(); if (!done) $("drop").classList.add("over"); };
+$("drop").ondragover = (e) => { if (carried) return; e.preventDefault(); if (!done) $("drop").classList.add("over"); };
 $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); if (!done) add([...e.dataTransfer.files]); };
 ["name", "from", "digits", "date", "place", "again", "clock"].forEach((i) => $(i).addEventListener("input", render));
@@ -310,7 +352,7 @@ $("as-rows").onclick = () => view(true); $("as-grid").onclick = () => view(false
 document.addEventListener("keydown", (e) => {
   if (e.isComposing || $("zoom").open) return;
   const k = e.key.toLowerCase();
-  if (e.ctrlKey && k === "z" && done) { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey && k === "z" && (done || past.length) && !(e.target.matches("input.ctl"))) { e.preventDefault(); undo(); return; }
   if (e.ctrlKey && k === "o") { e.preventDefault(); $("pick").click(); return; }
   if (!e.target.classList?.contains("shot")) return;
   if (e.ctrlKey && k === "a") { e.preventDefault(); picked = new Set(plan.map((p) => p.name)); mark(); return; }

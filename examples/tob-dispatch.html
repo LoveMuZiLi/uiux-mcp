@@ -5,46 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>配送排班</title>
 <style>
-/* 调度屏整天开着，默认用深色。蓝灰是排好的，亮绿只表示“这里能放”，红只表示会迟到 */
-:root { color-scheme: dark; --bg: #14191E; --surface: #1C2329; --raise: #27303A; --text: #EEF2F5; --muted: #A9B5C0; --line: #2C363F; --control: #75838F; --done: #2A333C; --plan: #3D5468; --go: #4FD39A; --on-go: #06231A; --late: #E5564A; --late-text: #FF9C92; --ice: #8CCBF2; }
+/* 像一张摊开的日历：要送的是浅蓝，手里这单能放的地方是绿，只有会迟到的用实心珊瑚红，
+   所以整屏一眼先看到它。单子放在底框上，时间表是白色工作面 */
+:root { color-scheme: light dark; --frame: #E9EFF5; --bg: #FFFFFF; --band: #F6F9FC; --raise: #FFFFFF; --soft: #EAF0F6; --text: #182C42; --muted: #54687D; --line: #E3EAF1; --control: #8093A6; --road: #C6D2DE; --plan: #DCE9F9; --on-plan: #1D4474; --live: #A9CBF3; --ink: #182C42; --on-ink: #FFFFFF;
+  --go: #137A50; --on-go: #FFFFFF; --go-soft: #DDF4E8; --go-text: #11704A; --mine: #C9ECD9; --on-mine: #0E4A32; --late: #D3402B; --on-late: #FFFFFF; --late-text: #B5301D; --late-soft: #FFE6E0; --ice: #0E6A93; --gone: #EDF1F5; --lift: 0 1px 2px #182c421f; --names: 228px; }
+@media (prefers-color-scheme: dark) { :root { --frame: #0D131A; --bg: #161E27; --band: #1A232D; --raise: #1C2631; --soft: #24303C; --text: #E6EEF6; --muted: #9FB0C1; --line: #24303B; --control: #6E8194; --road: #3B4A59; --plan: #223D5C; --on-plan: #D3E5FA; --live: #35608F; --ink: #E6EEF6; --on-ink: #161E27;
+  --go: #6AD5A2; --on-go: #06271A; --go-soft: #1B3B2D; --go-text: #7ADDAE; --mine: #22513D; --on-mine: #D2F5E3; --late: #FF8A76; --on-late: #2C0803; --late-text: #FFA292; --late-soft: #45241F; --ice: #83CBEF; --gone: #202B36; --lift: none; } }
 * { box-sizing: border-box; margin: 0; }
-body { font: 400 13px/18px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--bg); min-width: 1180px; height: 100vh; display: grid; grid-template: 52px minmax(0, 1fr) / 268px minmax(0, 1fr); overflow: hidden; font-variant-numeric: tabular-nums; }
+body { font: 400 13px/18px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--frame); min-width: 1180px; height: 100vh; padding: 0 8px 8px 0; display: grid; grid-template: 60px minmax(0, 1fr) / 292px minmax(0, 1fr); overflow: hidden; font-variant-numeric: tabular-nums; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-header { grid-column: 1 / 3; display: flex; align-items: center; gap: 24px; padding: 0 20px 0 16px; border-bottom: 1px solid var(--line); }
-h1 { font-size: 20px; font-weight: 600; } header p { color: var(--muted); } header #status { margin-left: auto; color: var(--text); }
-.btn { height: 30px; padding: 0 12px; border: 1px solid var(--control); border-radius: 4px; white-space: nowrap; } .btn:hover { background: var(--raise); } .btn.main { background: var(--go); color: var(--on-go); border-color: transparent; font-weight: 600; } .btn.main:hover { background: #79E2B4; }
-.wait { background: var(--surface); border-right: 1px solid var(--line); overflow: auto; padding: 14px 10px; } .wait h2 { font-size: 14px; line-height: 20px; padding: 0 8px; } .wait > p { color: var(--muted); padding: 2px 8px 10px; }
-.job { width: 100%; padding: 10px 10px 11px; border-radius: 5px; margin-bottom: 4px; background: var(--raise); border-left: 0; transition: background-color .12s; } .job:hover { background: #303B46; } .job strong { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; } .job span { display: block; color: var(--muted); } .job em { font-style: normal; color: var(--ice); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+header { grid-column: 1 / 3; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 24px; }
+h1 { font-size: 20px; line-height: 28px; font-weight: 600; } header p { color: var(--muted); font-size: 14px; } header h1 + p { margin-left: 4px; } header #status { margin-left: auto; color: var(--text); }
+.btn { height: 34px; padding: 0 14px; border-radius: 8px; background: var(--soft); white-space: nowrap; font-size: 14px; transition: background-color .12s; } .btn:hover { background: color-mix(in srgb, var(--text) 9%, var(--soft)); } .btn.main { background: var(--ink); color: var(--on-ink); font-weight: 600; } .btn.main:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); } header .btn { background: var(--raise); box-shadow: var(--lift); }
+header #alarm { background: var(--late-soft); color: var(--late-text); font-weight: 600; margin-left: 8px; box-shadow: none; } header #alarm:hover { background: var(--late); color: var(--on-late); }
+.wait { overflow: auto; padding: 8px 10px 8px 16px; } .wait h2 { font-size: 16px; line-height: 24px; padding: 0 8px; } .wait > p { color: var(--muted); padding: 2px 8px 12px; }
+.job { display: block; width: 100%; padding: 11px 12px 12px; border-radius: 8px; margin-bottom: 6px; background: var(--raise); box-shadow: var(--lift); transition: background-color .12s, box-shadow .12s; cursor: grab; touch-action: none; user-select: none; } .job:hover { box-shadow: 0 3px 10px #182c4226; } .job strong { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; line-height: 20px; font-weight: 600; margin-bottom: 2px; } .job strong span { font-weight: 400; font-size: 13px; } .job span { display: block; color: var(--muted); } .job em { font-style: normal; color: var(--ice); } .job .way { color: var(--go-text); margin-top: 6px; }
 .job[aria-pressed=true] { background: var(--go); color: var(--on-go); } .job[aria-pressed=true] span, .job[aria-pressed=true] em { color: inherit; }
-.empty { padding: 24px 8px !important; }
-.board { overflow: auto; display: grid; grid-template-columns: 178px minmax(0, 1fr); grid-template-rows: 34px; grid-auto-rows: minmax(64px, 1fr); position: relative; }
-.hours, .corner { position: sticky; top: 0; z-index: 4; background: var(--bg); border-bottom: 1px solid var(--line); } .hours { display: block; } .hours span { position: absolute; top: 9px; transform: translateX(-50%); color: var(--muted); font-size: 12px; }
-.truck { padding: 0 12px 0 16px; display: grid; align-content: center; } .truck strong { font-size: 14px; line-height: 20px; } .truck strong small { font-weight: 400; font-size: 12px; color: var(--ice); margin-left: 8px; } .truck span { font-size: 12px; color: var(--muted); }
-.load { height: 4px; background: var(--raise); border-radius: 2px; margin-top: 5px; overflow: hidden; } .load i { display: block; height: 100%; background: #7F93A5; }
-.odd { background-color: #1A2027 !important; }
-.lane { position: relative; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / 14)); }
-.lane .why { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3; background: var(--bg); color: var(--muted); padding: 4px 10px; border-radius: 3px; }
-.stop { position: absolute; top: 8px; bottom: 8px; border-radius: 4px; background: var(--plan); padding: 5px 4px 4px 8px; overflow: hidden; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; } .stop b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 600; font-size: 12px; line-height: 16px; overflow: hidden; } .stop span { font-size: 12px; line-height: 16px; color: #D3DEE7; white-space: nowrap; }
-.stop.done { background: var(--done); } .stop.done b { font-weight: 400; } .stop.done b, .stop.done span { color: var(--muted); } .stop.rest { background: var(--bg); border: 1px solid var(--line); padding: 0; align-items: center; justify-content: center; } .stop.rest b { writing-mode: vertical-rl; display: block; } .stop.rest b { color: var(--muted); font-weight: 400; }
-button.stop.late { background: var(--late); color: #1D0502; } button.stop.late span { color: inherit; } .stop.new { box-shadow: 0 0 0 2px var(--go); }
-.dim .stop, .dim button.stop.late { background: var(--done); } .dim .stop b, .dim .stop span, .dim button.stop.late span { color: var(--muted); font-weight: 400; } .dim button.stop.late { box-shadow: inset 0 0 0 1px var(--late); } .dim .stop.rest { background: var(--bg); }
-.slot { position: absolute; top: 5px; bottom: 5px; z-index: 3; border-radius: 4px; background: #4FD39A2E; border: 2px solid var(--go); padding: 5px 8px; white-space: nowrap; overflow: hidden; } .slot b, .slot span { display: block; } .slot span { font-size: 12px; line-height: 16px; } .slot.best, .slot:hover, .slot:focus-visible { background: var(--go); color: var(--on-go); }
-.now { position: absolute; z-index: 1; top: 34px; bottom: 0; width: 2px; background: #fff; pointer-events: none; } .hours .at { top: 7px; background: #fff; color: #14191E; padding: 1px 7px; border-radius: 3px; font-weight: 600; }
-.fix { position: absolute; z-index: 5; width: 316px; background: var(--raise); border: 1px solid var(--control); border-radius: 6px; padding: 14px; box-shadow: 0 10px 28px #0008; } .fix h3 { font-size: 14px; line-height: 20px; } .fix p { margin: 4px 0 12px; } .fix div { display: flex; gap: 8px; flex-wrap: wrap; }
+.wait .btn { width: 100%; margin: 0 0 12px; text-align: center; background: var(--ink); color: var(--on-ink); font-weight: 600; } .wait .btn:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+/* 拿在手里的单，跟着指针走；ghost 是松手后会落到的位置 */
+.held { position: fixed; z-index: 9; left: 0; top: 0; padding: 8px 12px; border-radius: 8px; background: var(--go); color: var(--on-go); box-shadow: 0 10px 28px #182c4247; pointer-events: none; white-space: nowrap; } .held b, .held span { display: block; } .held.no { background: var(--late); color: var(--on-late); }
+.ghost { position: absolute; top: 10px; bottom: 10px; z-index: 4; border-radius: 8px; background: var(--go); color: var(--on-go); padding: 7px 10px; white-space: nowrap; overflow: hidden; pointer-events: none; transition: left .09s ease-out; } .ghost b, .ghost span { display: block; } .ghost span { font-size: 12px; line-height: 16px; }
+.dragging, .dragging * { cursor: grabbing !important; } .aim .slot { visibility: hidden; } .no.aim .why { background: var(--late); color: var(--on-late); }
+.board { overflow: auto; background: var(--bg); border-radius: 10px; display: grid; grid-template-columns: var(--names) minmax(0, 1fr); grid-template-rows: 40px; grid-auto-rows: minmax(76px, 1fr); position: relative; }
+.hours, .corner { position: sticky; top: 0; z-index: 4; background: var(--bg); border-bottom: 1px solid var(--line); } .hours span { position: absolute; top: 12px; transform: translateX(-50%); color: var(--muted); font-size: 12px; } .hours i { position: absolute; bottom: 0; height: 4px; border-radius: 2px; background: var(--go); }
+.truck { padding: 0 20px; display: grid; align-content: center; } .truck strong { font-size: 14px; line-height: 22px; font-weight: 600; } .truck small { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; } .truck small.ice { color: var(--ice); } .truck small.bad { color: var(--late-text); font-weight: 600; } .truck span { font-size: 12px; color: var(--muted); }
+.load { height: 4px; background: var(--soft); border-radius: 2px; margin-top: 7px; overflow: hidden; } .load i { display: block; height: 100%; border-radius: 2px; background: var(--control); }
+.row { background-color: var(--row, var(--bg)); } .row.odd { --row: var(--band); }
+.lane { position: relative; background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / 10)); }
+.lane .why { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3; background: var(--bg); color: var(--muted); padding: 4px 10px; border-radius: 6px; }
+/* 两站之间的路，空得久的写出来，调度员找的就是这些空当 */
+.road { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--road); z-index: 1; display: grid; place-items: center; align-content: center; } .road.end { background: none; justify-items: start; } .road span { background: var(--row, var(--bg)); padding: 0 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.stop { container-type: size; position: absolute; top: 9px; bottom: 9px; border-radius: 8px; background: var(--plan); color: var(--on-plan); padding: 7px 2px 7px 10px; overflow: hidden; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; } .stop b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 600; font-size: 13px; line-height: 17px; overflow: hidden; } .stop span { font-size: 12px; line-height: 16px; white-space: nowrap; } .stop i { font-style: normal; } .stop.live { background: linear-gradient(90deg, var(--live) var(--p), var(--plan) var(--p)); border-radius: 0 8px 8px 0; }
+.stop.rest { background: var(--gone); padding: 0; align-items: center; justify-content: center; top: 28%; bottom: 28%; } .stop.rest b { color: var(--muted); font-weight: 400; font-size: 12px; }
+@container (max-width: 88px) { .stop .to { display: none; } } @container (max-width: 52px) { .stop:not(.rest) > * { margin-left: -5px; } } @container (max-height: 52px) { .stop b { -webkit-line-clamp: 1; } }
+button.stop.late { background: var(--late); color: var(--on-late); } button.stop.late span { font-weight: 600; } button.stop.late:hover { background: color-mix(in srgb, var(--late) 88%, var(--text)); } .stop.new { box-shadow: 0 0 0 2px var(--go); } button.stop.mine { cursor: grab; touch-action: none; background: var(--mine); color: var(--on-mine); } button.stop.mine:hover { background: color-mix(in srgb, var(--mine) 86%, var(--go)); }
+.dim .stop, .dim button.stop.late { background: var(--gone); color: var(--muted); } .dim .stop b, .dim button.stop.late span { font-weight: 400; } .dim button.stop.late { box-shadow: inset 0 0 0 1px var(--late); } .dim .road span { visibility: hidden; }
+.slot { position: absolute; top: 9px; bottom: 9px; z-index: 3; border-radius: 8px; background: var(--go-soft); color: var(--go-text); border: 2px solid var(--go); padding: 5px 8px; white-space: nowrap; overflow: hidden; } .slot b, .slot span { display: block; } .slot span { font-size: 12px; line-height: 16px; } .slot.best, .slot:hover, .slot:focus-visible { background: var(--go); color: var(--on-go); }
+.now { position: absolute; z-index: 1; top: 40px; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; } .hours .at { top: 10px; background: var(--ink); color: var(--on-ink); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+.fix { position: absolute; z-index: 5; width: 348px; background: var(--raise); border-radius: 12px; padding: 18px; font-size: 14px; line-height: 21px; box-shadow: 0 0 0 1px var(--line), 0 14px 40px #182c4240; } .fix h3 { font-size: 16px; line-height: 24px; font-weight: 600; } .fix p { margin: 4px 0 16px; } .fix div { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
-<header><h1>配送排班</h1><p>12 月 28 日，星期一。8 辆车，早上 6 点从城北仓出发</p><p id="status" role="status"></p><button class="btn" id="undo" hidden>撤销</button></header>
-<aside class="wait" aria-label="还没排的单"><h2 id="left"></h2><p id="hint">点一单，右边会标出能放的位置</p><div id="jobs"></div></aside>
+<header><h1>配送排班</h1><p id="sum"></p><button class="btn" id="alarm"></button><p id="status" role="status"></p><button class="btn" id="undo" hidden>撤销</button></header>
+<aside class="wait" aria-label="还没排的单"><h2 id="left"></h2><p id="hint"></p><button class="btn" id="auto">按绕路最少全部排好</button><div id="jobs"></div></aside>
 <main class="board" id="board" aria-label="车辆时间表"></main>
 <script>
 const $ = (id) => document.getElementById(id), E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 /* 示例数据，客户、司机和车辆都是虚构的。时间用小时表示，10.5 就是 10:30。
    stops：[开始, 结束, 客户, 公斤, 最晚几点到]；rest 是法定休息，不能占用 */
-const NOW = 10.4, FROM = 6, SPAN = 14, hm = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+const NOW = 10.4, FROM = 10, SPAN = 10, hm = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
 const trucks = [
   { no: 1, who: "王磊", cold: true, cap: 1500, stops: [[6.6, 7.7, "万家隆庆安店", 420], [8.1, 9, "蓝湾小学食堂", 260], [9.4, 10.6, "鲜渡日料", 180], [11, 11.8, "湖畔广场 B1", 240], [12, 12.4, "", 0], [15.5, 16.6, "城西冷库", 300]] },
   { no: 2, who: "陈建国", cold: false, cap: 2000, stops: [[6.5, 8, "鲜小站东一店", 780], [8.5, 9.6, "到家前置仓 03", 520], [10, 11.2, "北岸便利人民路店", 260], [11.6, 12, "", 0], [12.4, 13.4, "北关菜场", 310]] },
@@ -63,53 +75,110 @@ let jobs = [
   { id: 4, name: "山里人核桃合作社", what: "回程取货", need: 640, cold: false, open: 13, close: 18, len: 1.8, near: [2, 6] },
   { id: 5, name: "老灶头虾馆", what: "冻虾仁", need: 240, cold: true, open: 14.5, close: 16.5, len: 1, near: [7, 5] },
 ];
-let picked = null, past = null, told = false;
+let picked = null, told = false, hold = null; const past = [];
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, near = (n, [a, b]) => Math.max(a, Math.min(b, n));
 const pos = (h) => (h - FROM) / SPAN * 100 + "%", wide = (n) => n / SPAN * 100 + "%", load = (t) => t.stops.reduce((s, x) => s + (x[0] > NOW || x[5] ? x[3] : 0), 0);
 const full = (t) => t.stops.reduce((s, x) => s + x[3], 0);
-// 找能放的空当：在收货时间内，前后都不撞车，重量和温度也合适
+// 找能放的空当：在收货时间内，前后都不撞车，重量和温度也合适。spans 是每段空当里 [最早出发, 最晚出发]
 function fit(t, j) {
   if (j.cold && !t.cold) return { why: "没有冷冻" };
   if (load(t) + j.need > t.cap - 0) return { why: `会超重 ${load(t) + j.need - t.cap} 公斤` };
-  const busy = [...t.stops].sort((a, b) => a[0] - b[0]); let at = Math.max(NOW + .2, j.open - j.len * .4);
-  for (const s of busy) { if (s[1] <= at) continue; if (s[0] >= at + j.len + .1) break; at = s[1] + .15; }
-  at = Math.ceil(at * 12) / 12; if (at + j.len > Math.min(20, j.close + .3)) return { why: `${hm(j.close)} 前到不了` };
-  const k = j.near.indexOf(t.no); return { at, km: k < 0 ? 14 + (t.no * 7 + j.id * 5) % 17 : 3 + k * 4 };
+  const spans = [], end = Math.min(20, j.close + .3) - j.len; let from = Math.max(NOW + .2, j.open - j.len * .4);
+  for (const s of [...t.stops].sort((a, b) => a[0] - b[0]).concat([[99, 99]])) { if (s[1] <= from) continue; const a = Math.ceil(from * 12) / 12, b = Math.min(end, s[0] - .1 - j.len); if (a <= b + 1e-6) spans.push([a, b]); from = s[1] + .15; }
+  if (!spans.length) return { why: `${hm(j.close)} 前到不了` };
+  const k = j.near.indexOf(t.no); return { at: spans[0][0], spans, km: k < 0 ? 14 + (t.no * 7 + j.id * 5) % 17 : 3 + k * 4 };
 }
+const best = (j) => trucks.map((t) => ({ t, ...fit(t, j) })).filter((f) => f.at).sort((a, b) => a.km - b.km)[0];
+const lateOf = ([, z, , , by]) => by && z > by && !told ? Math.round((z - by - .1) * 60) : 0, near1 = (j) => { const f = best(j); return f ? `${f.t.no} 号车最顺路，绕 ${f.km} 公里` : "今天的车都放不下"; };
 function draw(fresh) {
   const j = jobs.find((x) => x.id === picked), b = $("board"); b.classList.toggle("dim", !!j);
-  const hours = E("div", { className: "hours" }, ...Array.from({ length: 13 }, (_, i) => { const s = E("span", {}, `${i + 7}:00`); s.style.left = pos(i + 7); return s; }).filter((s, i) => Math.abs(i + 7 - NOW) > .7), E("span", { className: "at" }, hm(NOW)));
-  hours.lastChild.style.left = pos(NOW);
-  const fits = new Map(j ? trucks.map((t) => [t, fit(t, j)]) : []), near = Math.min(...[...fits.values()].map((f) => f.km ?? Infinity));
+  const hours = E("div", { className: "hours" }, ...Array.from({ length: SPAN - 1 }, (_, i) => { const s = E("span", {}, `${FROM + 1 + i}:00`); s.style.left = pos(FROM + 1 + i); return s; }), E("span", { className: "at" }, hm(NOW)));
+  hours.lastChild.style.left = pos(NOW); if (j) { const w = E("i", { title: "客户收货的时间" }); w.style.left = pos(j.open); w.style.width = wide(j.close - j.open); hours.prepend(w); }
+  const fits = new Map(j ? trucks.map((t) => [t, fit(t, j)]) : []), least = j && best(j)?.t;
   const rows = trucks.flatMap((t) => {
-    const f = fits.get(t), lane = E("div", { className: `lane${f?.why ? " no" : ""}${t.no % 2 ? " odd" : ""}` });
-    for (const s of t.stops) {
-      const [a, z, name, kg, by] = s, late = by && z > by && !told ? Math.round((z - by - .1) * 60) : 0, rest = !name;
-      const e = E(late ? "button" : "div", { className: `stop${rest ? " rest" : z <= NOW ? " done" : ""}${late ? " late" : ""}${s[5] && fresh === s ? " new" : ""}` }, E("b", {}, rest ? "休息" : name), ...(rest ? [] : [E("span", {}, late ? `晚${late}分` : z <= NOW ? `${hm(z)} 到` : hm(a))]));
-      e.style.left = pos(a); e.style.width = `calc(${wide(z - a)} - 2px)`; e.title = rest ? `休息，${hm(a)} 到 ${hm(z)}` : `${name}，${hm(a)} 到 ${hm(z)}，${kg} 公斤`; if (late) e.onclick = () => fix(e); lane.append(e);
+    const f = fits.get(t), lane = E("div", { className: `row lane${t.no % 2 ? " odd" : ""}${f?.why ? " no" : ""}` }), rest = t.stops.filter((s) => s[1] > NOW).sort((a, b) => a[0] - b[0]); lane.dataset.no = t.no;
+    // 送完的收起来，写在左边；后面几站之间画出路和空当
+    [[NOW, Math.min(NOW, rest[0]?.[0] ?? NOW)], ...rest].forEach(([, z], i) => { const end = !rest[i], gap = (rest[i]?.[0] ?? 20) - z; if (gap < (end ? 1.3 : .05)) return; const r = E("div", { className: end ? "road end" : "road" }, ...(gap >= 1.3 ? [E("span", {}, end ? `${hm(z)} 后空着` : `空 ${+gap.toFixed(1)} 小时`)] : [])); r.style.left = pos(z); r.style.width = wide(gap); lane.append(r); });
+    for (const s of rest) {
+      const [a, z, name, kg, by] = s, late = lateOf(s), rest = !name, live = a <= NOW, from = Math.max(a, FROM);
+      const e = E(late || s[5] ? "button" : "div", { className: `stop${rest ? " rest" : live ? " live" : ""}${late ? " late" : ""}${s[5] ? " mine" : ""}${fresh?.includes(s) ? " new" : ""}` }, E("b", {}, rest ? "休息" : name), ...(rest ? [] : [E("span", {}, ...(late ? [`晚 ${late} 分`] : live ? [hm(z), E("i", { className: "to" }, " 送完")] : [hm(a), E("i", { className: "to" }, ` 到 ${hm(z)}`)]))]));
+      e.style.left = pos(from); e.style.width = `calc(${wide(z - from)} - 2px)`; if (live) e.style.setProperty("--p", `${(NOW - from) / (z - from) * 100}%`); e.title = rest ? `休息，${hm(a)} 到 ${hm(z)}` : `${name}，${hm(a)} 到 ${hm(z)}，${kg} 公斤`; if (late) e.onclick = () => fix(e); if (s[5]) { e.dataset.s = s[5].id; e.title += "。拖到别的车，或点一下重新选"; e.onclick = () => { if (!hold?.moved) lift(t, s); }; e.onpointerdown = (ev) => grab(ev, s[5], e, () => lift(t, s)); } lane.append(e);
     }
     if (f?.why) lane.append(E("span", { className: "why" }, f.why));
-    if (f?.at) { const s = E("button", { className: `slot${f.km === near ? " best" : ""}`, onclick: () => place(t, j, f.at) }, E("b", {}, `${hm(f.at)} 走`), E("span", {}, `绕 ${f.km} 公里`)); s.setAttribute("aria-label", `放到 ${t.no} 号车，${hm(f.at)} 出发，绕 ${f.km} 公里`); s.style.left = pos(f.at); s.style.width = wide(j.len); lane.append(s); }
+    if (f?.at) { const s = E("button", { className: `slot${t === least ? " best" : ""}`, onclick: () => place(t, j, f.at) }, E("b", {}, `${hm(f.at)} 走`), E("span", {}, `绕 ${f.km} 公里`)); s.setAttribute("aria-label", `放到 ${t.no} 号车，${hm(f.at)} 出发，绕 ${f.km} 公里`); s.style.left = pos(f.at); s.style.width = wide(j.len); lane.append(s); }
     const bar = E("i"); bar.style.width = Math.min(100, load(t) / t.cap * 100) + "%";
-    return [E("div", { className: `truck${t.no % 2 ? " odd" : ""}` }, E("strong", {}, `${t.no} 号车`, ...(t.cold ? [E("small", {}, "冷冻")] : [])), E("span", {}, `${t.who}，还能装 ${t.cap - load(t)} 公斤`), E("div", { className: "load" }, bar)), lane];
+    const late = Math.max(...t.stops.map(lateOf)), sent = t.stops.filter((s) => s[2] && s[1] <= NOW).length;
+    return [E("div", { className: `row truck${t.no % 2 ? " odd" : ""}` }, E("strong", {}, `${t.no} 号车`, E("small", {}, t.who), ...(t.cold ? [E("small", { className: "ice" }, "冷冻")] : []), ...(late ? [E("small", { className: "bad" }, `晚 ${late} 分`)] : [])), E("span", {}, `送完 ${sent} 家，还能装 ${t.cap - load(t)} 公斤`), E("div", { className: "load" }, bar)), lane];
   });
-  const now = E("div", { className: "now" }); now.style.left = `calc(178px + (100% - 178px) * ${(NOW - FROM) / SPAN})`;
+  const now = E("div", { className: "now" }); now.style.left = `calc(var(--names) + (100% - var(--names)) * ${(NOW - FROM) / SPAN})`;
   b.replaceChildren(E("div", { className: "corner" }), hours, ...rows, now);
-  $("left").textContent = jobs.length ? `还有 ${jobs.length} 单没排` : "都排好了"; $("hint").textContent = j ? "绿框都能放，实心的绕路最少" : jobs.length ? "点一单，右边会标出能放的位置" : "新的单子会出现在这里";
-  $("jobs").replaceChildren(...jobs.map((x) => { const e = E("button", { className: "job", onclick: () => { picked = picked === x.id ? null : x.id; draw(); document.querySelector(`[data-j="${x.id}"]`).focus(); } }, E("strong", {}, x.name, E("span", {}, `${x.need} 公斤`)), E("span", {}, x.what, ...(x.cold ? [E("em", {}, "，要冷冻")] : [])), E("span", {}, `${hm(x.open)} 到 ${hm(x.close)} 收货`)); e.setAttribute("aria-pressed", picked === x.id); e.dataset.j = x.id; return e; }));
-  $("undo").hidden = !past;
+  $("left").textContent = jobs.length ? `还有 ${jobs.length} 单没排` : "都排好了"; $("hint").textContent = j ? "绿框都能放，实心的绕路最少。也可以直接按车号" : jobs.length ? "拖到车上，或点一单看哪里能放" : "排错了可以在右边拖着改"; $("auto").hidden = jobs.length < 2;
+  $("jobs").replaceChildren(...jobs.map((x) => { const e = E("button", { className: "job", onclick: () => { if (hold?.moved) return; picked = picked === x.id ? null : x.id; draw(); card(x).focus(); }, onpointerdown: (ev) => grab(ev, x, ev.currentTarget) }, E("strong", {}, x.name, E("span", {}, `${x.need} 公斤`)), E("span", {}, x.what, ...(x.cold ? [E("em", {}, "，要冷冻")] : [])), E("span", {}, `${hm(x.open)} 到 ${hm(x.close)} 收货`), E("span", { className: "way" }, near1(x))); e.setAttribute("aria-pressed", picked === x.id); e.dataset.j = x.id; return e; }));
+  const all = trucks.flatMap((t) => t.stops).filter((s) => s[2]), sent = all.filter((s) => s[1] <= NOW).length, slow = trucks.filter((t) => t.stops.some(lateOf)); $("sum").textContent = `今天 ${all.length + jobs.length} 家，送完 ${sent} 家`;
+  $("alarm").hidden = !slow.length; $("alarm").textContent = slow.map((t) => `${t.no} 号车晚了，影响 ${t.stops.filter(lateOf).length} 家`).join("，"); $("alarm").onclick = () => fix(document.querySelector(".stop.late"));
+  $("undo").hidden = !past.length;
 }
-function place(t, j, at) {
-  const s = [at, at + j.len, j.name, j.need, 0, true], i = jobs.indexOf(j); t.stops.push(s); jobs.splice(i, 1); past = () => { t.stops.splice(t.stops.indexOf(s), 1); jobs.splice(i, 0, j); picked = j.id; };
-  picked = null; draw(s); $("status").textContent = `${j.name}排给了 ${t.no} 号车，${hm(at)} 出发`; (document.querySelector(".job") ?? $("undo")).focus();
+$("jobs").onkeydown = (e) => {
+  const k = [...$("jobs").children], i = k.indexOf(e.target) + ({ ArrowDown: 1, ArrowUp: -1 }[e.key] ?? NaN); if (!k[i]) return; e.preventDefault();
+  if (picked) { picked = +k[i].dataset.j; draw(); } $("jobs").children[i].focus(); // 已经选中一单时，换单后空位跟着变
+};
+const card = (j) => document.querySelector(`[data-j="${j.id}"]`), block = (j) => document.querySelector(`[data-s="${j.id}"]`);
+// 单子从原来的地方移到新的地方，看得见去了哪里。from 是出发位置
+function travel(j, from, el, wait = 0) {
+  if (!from || !el || calm()) return; const to = el.getBoundingClientRect(), chip = E("div", { className: "held" }, E("b", {}, j.name)), at = (r) => `translate(${r.left}px, ${r.top}px)`;
+  document.body.append(chip); el.style.opacity = 0;
+  chip.animate([{ transform: at(from) }, { transform: at(to) }], { duration: 260, delay: wait, fill: "both", easing: "cubic-bezier(.2, .8, .2, 1)" }).finished.finally(() => { chip.remove(); el.style.opacity = ""; });
 }
+// 把一单放到车上，返回撤销的办法
+function put(t, j, at) { const s = [at, at + j.len, j.name, j.need, 0, j], i = jobs.indexOf(j); t.stops.push(s); jobs.splice(i, 1); return { s, back: () => { t.stops.splice(t.stops.indexOf(s), 1); jobs.splice(i, 0, j); } }; }
+function place(t, j, at, from = card(j)?.getBoundingClientRect()) {
+  const { s, back } = put(t, j, at); past.push(() => { const r = block(j)?.getBoundingClientRect(); back(); picked = j.id; draw(); travel(j, r, card(j)); });
+  picked = null; draw([s]); travel(j, from, block(j)); $("status").textContent = `${j.name}排给了 ${t.no} 号车，${hm(at)} 出发`; (document.querySelector(".job") ?? $("undo")).focus({ preventScroll: true });
+}
+// 已经排上的单可以拿回来重排
+function lift(t, s) {
+  const j = s[5], i = t.stops.indexOf(s); t.stops.splice(i, 1); jobs.unshift(j); past.push(() => { jobs.splice(jobs.indexOf(j), 1); t.stops.splice(i, 0, s); picked = null; draw([s]); });
+  picked = j.id; draw(); card(j).focus(); $("status").textContent = `${j.name}拿回来了，选新的位置`;
+}
+$("auto").onclick = () => {
+  // 能去的车最少的先排，避免被别的单占掉
+  const from = new Map(jobs.map((j) => [j, card(j).getBoundingClientRect()])), order = [...jobs].sort((a, b) => trucks.filter((t) => fit(t, a).at).length - trucks.filter((t) => fit(t, b).at).length), done = []; let km = 0;
+  for (const j of order) { const f = best(j); if (f) { done.push({ j, ...put(f.t, j, f.at) }); km += f.km; } }
+  past.push(() => { [...done].reverse().forEach((d) => d.back()); picked = null; draw(); }); picked = null; draw(done.map((d) => d.s));
+  done.forEach((d, i) => travel(d.j, from.get(d.j), block(d.j), i * 70)); $("status").textContent = jobs.length ? `排好 ${done.length} 单，还有 ${jobs.length} 单放不下` : `${done.length} 单都排好了，一共绕 ${km} 公里`; $("undo").focus();
+};
+// 拖动：按下后移动超过 5 像素才算拿起，否则还是点击
+function grab(e, j, el, first) { if (e.button) return; const r = el.getBoundingClientRect(); hold = { j, first, x: e.clientX, y: e.clientY, home: r, moved: false }; }
+function aim(x, y) {
+  const lane = document.elementsFromPoint(x, y).find((n) => n.classList.contains("lane")), t = lane && trucks[lane.dataset.no - 1], f = t && fit(t, hold.j);
+  document.querySelectorAll(".aim").forEach((n) => n !== lane && n.classList.remove("aim")); lane?.classList.add("aim"); hold.to = null; let say = "放到右边的车上";
+  if (f?.why) say = `${t.no} 号车${f.why}`;
+  if (f?.at) { const r = lane.getBoundingClientRect(), want = FROM + (x - r.left) / r.width * SPAN - hold.j.len / 2, at = f.spans.map((s) => near(Math.round(want * 12) / 12, s)).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0]; hold.to = { t, at }; say = `${t.no} 号车，${hm(at)} 走，绕 ${f.km} 公里`;
+    hold.ghost.replaceChildren(E("b", {}, `${hm(at)} 走`), E("span", {}, `绕 ${f.km} 公里`)); hold.ghost.style.left = pos(at); hold.ghost.style.width = wide(hold.j.len); if (hold.ghost.parentNode !== lane) lane.append(hold.ghost); } else hold.ghost.remove();
+  hold.chip.classList.toggle("no", !!f?.why); hold.chip.lastChild.textContent = say; hold.chip.style.transform = `translate(${Math.min(x + 14, innerWidth - hold.chip.offsetWidth - 8)}px, ${y + 16}px)`;
+}
+function drop(cancel) {
+  const { j, to, chip, ghost, home } = hold, r = to && !cancel ? ghost.getBoundingClientRect() : chip.getBoundingClientRect(); chip.remove(); ghost.remove(); document.body.classList.remove("dragging"); document.querySelector(".aim")?.classList.remove("aim"); hold = { moved: true }; setTimeout(() => { hold = null; });
+  if (to && !cancel) return place(to.t, j, to.at, r);
+  picked = null; draw(); travel(j, r, card(j) ?? home); card(j)?.focus(); $("status").textContent = `${j.name}没有排，放回了左边`;
+}
+addEventListener("pointermove", (e) => {
+  if (!hold?.j) return;
+  if (!hold.moved) { if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) < 5) return; hold.moved = true; document.documentElement.setPointerCapture(e.pointerId); if (hold.first) hold.first(); picked = hold.j.id; draw(); hold.ghost = E("div", { className: "ghost" }); hold.chip = E("div", { className: "held" }, E("b", {}, hold.j.name), E("span")); document.body.append(hold.chip); document.body.classList.add("dragging"); }
+  const b = $("board"), r = b.getBoundingClientRect(); if (e.clientY > r.bottom - 36) b.scrollTop += 10; else if (e.clientY < r.top + 60) b.scrollTop -= 10;
+  aim(e.clientX, e.clientY);
+});
+addEventListener("pointerup", () => { if (hold?.chip) drop(); else if (hold) hold = null; }); addEventListener("pointercancel", () => { if (hold?.chip) drop(true); else hold = null; });
 function fix(e) {
-  document.querySelector(".fix")?.remove(); const close = () => { box.remove(); }, tell = () => { told = true; past = () => { told = false; }; draw(); $("status").textContent = "已发短信给 2 家客户，说明新的到达时间"; $("undo").focus(); };
+  document.querySelector(".fix")?.remove(); const close = () => { box.remove(); }, tell = () => { told = true; past.push(() => { told = false; draw(); }); draw(); $("status").textContent = "已发短信给 2 家客户，说明新的到达时间"; $("undo").focus(); };
   const box = E("div", { className: "fix" }, E("h3", {}, "3 号车晚了 24 分钟"), E("p", {}, "青禾幼儿园门口修路，刘芳 9:58 才离开。后面丰禾酒店和望潮宾馆都会受影响，两家都接受晚到半小时以内。"), E("div", {}, E("button", { className: "btn main", onclick: tell }, "发短信告诉两家"), E("button", { className: "btn", onclick: () => { close(); $("status").textContent = "正在拨打刘芳的电话"; } }, "打给刘芳"), E("button", { className: "btn", onclick: () => { close(); document.querySelector(".late")?.focus(); } }, "先不管")));
   box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "处理迟到"); $("board").append(box); const r = e.getBoundingClientRect(), b = $("board").getBoundingClientRect(); box.style.left = `${Math.min(r.left - b.left, b.width - 336)}px`; box.style.top = `${r.bottom - b.top + $("board").scrollTop + 6}px`; box.querySelector("button").focus();
   box.onkeydown = (k) => { if (k.key === "Escape") { k.stopPropagation(); close(); document.querySelector(".late")?.focus(); } };
 }
-$("undo").onclick = () => { past(); past = null; draw(); $("status").textContent = "已撤销"; (document.querySelector("[aria-pressed=true], .late") ?? $("jobs")).focus(); };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && picked) { const id = picked; picked = null; draw(); document.querySelector(`[data-j="${id}"]`)?.focus(); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && past) { e.preventDefault(); $("undo").click(); } });
+$("undo").onclick = () => { past.pop()(); $("status").textContent = "已撤销"; (document.querySelector("[aria-pressed=true]") ?? document.querySelector(".late, .job"))?.focus({ preventScroll: true }); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && hold?.chip) { drop(true); return; }
+  const j = jobs.find((x) => x.id === picked), t = trucks[e.key - 1]; if (j && t && !e.ctrlKey && !e.metaKey) { const f = fit(t, j); if (f.at) place(t, j, f.at); else $("status").textContent = `${t.no} 号车${f.why}，换一辆`; return; }
+  if (e.key === "Escape" && picked) { const id = picked; picked = null; draw(); document.querySelector(`[data-j="${id}"]`)?.focus(); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && past.length) { e.preventDefault(); $("undo").click(); } });
 draw();
 </script>
 </body>

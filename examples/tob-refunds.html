@@ -5,312 +5,251 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>退款审批</title>
 <style>
-:root {
-  color-scheme: light dark;
-  --bg: #FFFFFF;
-  --surface: #F4F6F8;
-  --text: #17202B;
-  --muted: #55616F;
-  --line: #DDE2E8;
-  --control: #7A8695;
-  --accent: #0F6B4F;
-  --on-accent: #FFFFFF;
-  --tint: #D9E5E4;
-  --success: #176B3A;
-  --warning: #8A5200;
-  --danger: #B3211B;
-  --font-heading: "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
-  --font-body: "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
-  --text-caption: 0.75rem; /* 12px */
-  --text-body: 0.8125rem; /* 13px */
-  --text-lead: 0.875rem; /* 14px */
-  --text-title: 1rem; /* 16px */
-  --text-headline: 1.25rem; /* 20px */
-  --text-display: 1.5rem; /* 24px */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --radius-s: 3px;
-  --radius-m: 4px;
-  --radius-l: 6px;
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
-  --fast: 120ms;
-  --normal: 200ms;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12171D;
-    --surface: #1A2129;
-    --text: #E8EDF2;
-    --muted: #A0ACB9;
-    --line: #2D3741;
-    --control: #778493;
-    --accent: #65A08E;
-    --on-accent: #101010;
-    --tint: #233035;
-    --success: #74D498;
-    --warning: #F2BC66;
-    --danger: #FF938A;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-}
-/* 页面样式：依据在中间，决定在右边，做决定时两样都看得见 */
+/* 底框是很浅的钴蓝灰，列表直接放在上面；依据和决定各占一块白色工作面。
+   钴蓝只给选中的那条和现在该按的按钮；红、黄、绿只说明核对结果，用浅底配同色深字，不整句染红 */
+:root { color-scheme: light dark; --frame: #ECEFF8; --bg: #FFFFFF; --surface: #F5F7FC; --text: #1C2442; --muted: #59627F; --line: #E4E8F2; --control: #868FA9; --accent: #3153CB; --on-accent: #FFFFFF; --sel: #E3E9FC; --soft: #EDF0F8;
+  --success: #1A7048; --success-bg: #DFF4E8; --warning: #8A5000; --warning-bg: #FFEFCF; --danger: #B3263C; --danger-bg: #FDE5E8; --lift: 0 1px 3px #1c24421f; }
+@media (prefers-color-scheme: dark) { :root { --frame: #0F121C; --bg: #181C2A; --surface: #1F2435; --text: #E8ECF8; --muted: #A2ABC5; --line: #292F43; --control: #737D99; --accent: #9DB2FF; --on-accent: #0E1845; --sel: #2A3560; --soft: #272D41;
+  --success: #7AD6A3; --success-bg: #1B3B2C; --warning: #F3C274; --warning-bg: #41321A; --danger: #FF9DAA; --danger-bg: #48232B; --lift: none; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 * { box-sizing: border-box; margin: 0; }
-body { font: 400 14px/20px var(--font-body); color: var(--text); background: var(--bg); height: 100dvh; display: grid; grid-template-columns: 136px 304px minmax(0, 1fr) 312px; overflow: hidden; font-variant-numeric: tabular-nums; }
-button, input, textarea, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
-h1, h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
-h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+body { font: 400 14px/20px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--frame); height: 100dvh; min-width: 1180px; padding: 8px 8px 8px 0; display: grid; grid-template-columns: 76px 300px minmax(0, 1fr) 348px; column-gap: 8px; overflow: hidden; font-variant-numeric: tabular-nums; }
+button, input, textarea { font: inherit; color: inherit; } button { cursor: pointer; }
 [hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+h1 { font-size: 18px; line-height: 28px; font-weight: 600; } h2 { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; } h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
+.nav { color: var(--muted); padding: 8px 0 8px 8px; display: flex; flex-direction: column; gap: 4px; text-align: center; font-size: 12px; line-height: 16px; }
+.nav a { padding: 9px 0 8px; border-radius: 8px; color: inherit; text-decoration: none; transition: background-color .12s; } .nav a:hover { background: color-mix(in srgb, var(--text) 6%, transparent); } .nav [aria-current], .nav [aria-current]:hover { background: var(--bg); color: var(--accent); font-weight: 600; box-shadow: var(--lift); } .nav svg { display: block; width: 22px; height: 22px; margin: 0 auto 4px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; } .nav p { margin-top: auto; }
 
-.nav { background: var(--surface); padding: 16px 8px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); }
-.nav b { padding: 0 12px 16px; }
-.nav a { padding: 6px 12px; color: var(--muted); text-decoration: none; border-radius: 4px; }
-.nav a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
-.nav .sub { padding-left: 24px; }
-.nav [aria-current] { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--text) 8%, transparent); }
-.nav p { margin-top: auto; padding: 0 12px; }
-.nav small { display: block; font-size: 12px; color: var(--muted); }
+.queue { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); min-height: 0; }
+.head { padding: 10px 12px 0; } .head input { width: 100%; height: 34px; margin: 8px 0 4px; padding: 0 12px; border: 1px solid var(--control); border-radius: 8px; background: var(--bg); } .head input::placeholder { color: var(--muted); opacity: 1; }
+.tabs { display: flex; justify-content: space-between; margin: 0 -8px; } .tabs button { height: 28px; padding: 0 8px; margin: 4px 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; white-space: nowrap; } .tabs button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); } .tabs [aria-pressed=true], .tabs [aria-pressed=true]:hover { color: var(--accent); font-weight: 600; background: none; }
+.scroll { overflow: auto; padding: 2px 4px 6px 0; }
+/* 选中的那条是一张白纸，和右边的工作面是同一种材料 */
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; } .item:hover { background: color-mix(in srgb, var(--text) 5%, transparent); } .item[aria-selected=true] { background: var(--bg); box-shadow: var(--lift); } .item:focus-visible { outline-offset: -2px; }
+.item b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .item[aria-selected=true] b { font-weight: 600; } .item span { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; } .item > :nth-child(even) { text-align: right; justify-content: flex-end; }
+.item .late, .item .soon { font-size: 12px; line-height: 20px; padding: 0 7px; margin-right: -7px; border-radius: 5px; } .item .late { color: var(--danger); background: var(--danger-bg); } .item .soon { color: var(--warning); background: var(--warning-bg); }
+.item .marks { gap: 1px; } .marks svg { width: 13px; height: 13px; }
+svg.k { fill: none; stroke: currentColor; stroke-width: 1.8; } svg.y { color: var(--success); } svg.n { color: var(--danger); } svg.w { color: var(--warning); }
+.empty { padding: 26px 12px; } .empty button { display: block; margin-top: 12px; }
+.foot { padding: 8px 4px 0 0; } .foot .btn { width: 100%; background: var(--bg); color: var(--accent); box-shadow: var(--lift); } .undo { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; margin: 8px 4px 0 0; border-radius: 8px; background: var(--text); color: var(--bg); } .undo .btn { width: auto; min-height: 28px; padding: 0 10px; background: color-mix(in srgb, var(--bg) 16%, transparent); color: inherit; box-shadow: none; } .undo .btn:hover { background: color-mix(in srgb, var(--bg) 26%, transparent); }
 
-.queue { border-right: 1px solid var(--line); display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); min-height: 0; }
-.head { padding: 14px 16px 0; }
-.head input { width: 100%; height: 32px; margin: 10px 0 6px; padding: 0 10px; border: 1px solid var(--control); border-radius: 4px; background: var(--bg); }
-.head input::placeholder { color: var(--muted); opacity: 1; }
-.tabs { display: flex; justify-content: space-between; }
-.tabs button { height: 32px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 13px; border-bottom: 2px solid transparent; white-space: nowrap; }
-.tabs button:hover { color: var(--text); }
-.tabs button[aria-pressed=true] { color: var(--text); font-weight: 600; border-color: var(--accent); }
-.scroll { overflow: auto; border-top: 1px solid var(--line); }
-.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 9px 16px; cursor: pointer; }
-.item:hover { background: var(--surface); }
-.item[aria-selected=true] { background: var(--tint); }
-.item:focus-visible { outline-offset: -2px; }
-.item b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item span { font-size: 13px; color: var(--muted); }
-.item[aria-selected=true] span { color: var(--text); }
-.item > :nth-child(even) { text-align: right; }
-.item span.late { color: var(--danger); }
-.empty { padding: 32px 16px; }
-.empty button { display: block; margin-top: 12px; }
-.undo { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+.case, .decide { background: var(--bg); border-radius: 10px; overflow: auto; }
+.case { padding: 20px 24px; display: flex; flex-direction: column; gap: 22px; }
+.case header p { color: var(--muted); margin-top: 4px; } .case header p + p { margin-top: 0; }
+.photos { flex: 1 1 260px; min-height: 240px; max-height: 460px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; } figure button { display: block; width: 100%; min-height: 0; padding: 0; border: 0; background: none; cursor: zoom-in; } figure img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; } figcaption { padding-top: 8px; } figcaption span { display: block; font-size: 13px; color: var(--muted); }
+.cmp { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 16px; line-height: 24px; margin-top: -8px; } .cmp th, .cmp td { text-align: left; font-weight: 400; padding: 13px 16px; } .cmp thead th { font-size: 13px; line-height: 20px; padding-block: 0 4px; color: var(--muted); } .cmp tbody th { font-size: 14px; color: var(--muted); width: 128px; border-radius: 8px 0 0 8px; } .cmp tbody > tr > * { background: var(--surface); } .cmp td:last-child { border-radius: 0 8px 8px 0; } .cmp tbody .diff > * { background: var(--danger-bg); } .cmp .diff th { color: var(--text); } .cmp .diff td { font-weight: 600; } .cmp .diff td:last-child { color: var(--danger); }
+.temp { width: 100%; height: auto; flex: none; display: block; font-size: 12px; } .temp text { fill: var(--muted); } .temp .hot { fill: var(--danger); font-weight: 600; font-size: 16px; }
+/* 货在谁手上待了多久，出问题的那一段标出来 */
+.way { display: flex; gap: 3px; margin-top: 10px; padding-bottom: 26px; } .way > div { position: relative; min-width: 92px; } .way p { height: 36px; padding: 0 12px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--soft); white-space: nowrap; } .way div:first-child p { border-radius: 8px 4px 4px 8px; } .way div:last-child p { border-radius: 4px 8px 8px 4px; } .way span { font-size: 12px; color: var(--muted); }
+.way .bad p { background: var(--danger-bg); color: var(--danger); font-weight: 600; } .way .bad span { color: inherit; font-weight: 400; } .way small { position: absolute; left: 0; top: 41px; font-size: 13px; line-height: 20px; color: var(--danger); white-space: nowrap; }
+.way.fine { padding-bottom: 0; }
+.log ol { list-style: none; padding: 0; margin-top: 6px; } .log li { display: grid; grid-template-columns: 92px 84px 1fr; padding: 4px 8px; margin: 0 -8px; border-radius: 6px; } .log time, .log i { color: var(--muted); font-style: normal; } .log .key { font-weight: 600; }
 
-.case { overflow: auto; padding: 14px 24px 32px; }
-.case > header { margin-bottom: 14px; }
-.case > header p { color: var(--muted); }
-.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.photos.one { grid-template-columns: minmax(0, 560px); }
-figure button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
-figcaption { padding-top: 6px; font-size: 13px; }
-figcaption span { color: var(--muted); display: block; }
-.cmp { width: 100%; border-collapse: collapse; }
-.cmp th, .cmp td { text-align: left; font-weight: 400; padding: 7px 12px 7px 0; vertical-align: top; }
-.cmp thead th { font-weight: 600; border-bottom: 1px solid var(--line); }
-.cmp tbody th { color: var(--muted); width: 112px; }
-.cmp .diff { color: var(--danger); font-weight: 600; }
-.temp { width: 100%; height: auto; display: block; font-size: 12px; }
-.temp text { fill: var(--muted); }
-.temp .hot { fill: var(--danger); }
-.log { margin-top: 24px; }
-.log h3 { margin-bottom: 6px; }
-.log ol { list-style: none; padding: 0; }
-.log li { display: grid; grid-template-columns: 92px 72px 1fr; padding: 5px 0; }
-.log time, .log i { color: var(--muted); font-style: normal; }
-.log .key { font-weight: 600; }
-
-.decide { background: var(--surface); border-left: 1px solid var(--line); padding: 16px 20px 16px; overflow: auto; display: flex; flex-direction: column; gap: 18px; }
-.checks { list-style: none; padding: 0; margin-top: 6px; }
-.checks li { display: grid; grid-template-columns: 22px 1fr; padding: 5px 0; }
-.checks svg { width: 16px; height: 16px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.checks .y svg { color: var(--success); } .checks .n svg { color: var(--danger); } .checks .w svg { color: var(--warning); }
-.checks span { display: block; font-size: 13px; color: var(--muted); }
-.checks .n span { color: var(--danger); } .checks .w span { color: var(--warning); }
-.decide select { width: 100%; height: 32px; margin-top: 6px; padding: 0 6px; border: 1px solid var(--control); border-radius: 4px; background: var(--bg); }
+.decide { padding: 20px 8px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; } .decide > section { padding: 0 16px; }
+.checks { list-style: none; padding: 0; margin-top: 10px; } .checks li { display: grid; grid-template-columns: 34px 1fr; padding: 6px 0; } .checks svg { width: 24px; height: 24px; padding: 5px; margin-top: 1px; border-radius: 50%; stroke-width: 2.2; } .checks svg.y { background: var(--success-bg); } .checks svg.n { background: var(--danger-bg); } .checks svg.w { background: var(--warning-bg); } .checks span { display: block; font-size: 13px; color: var(--muted); }
+/* 指到一条核对，中间对应的依据留亮，其余退后 */
+.checks button { display: block; width: calc(100% + 16px); margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; text-align: left; } .checks button:hover, .checks button:focus-visible { background: var(--soft); }
+[data-e] { transition: opacity .12s; } .seek [data-e]:not(.lit) { opacity: .25; } li.lit { background: var(--sel); } figure.lit img { outline: 3px solid var(--accent); outline-offset: -3px; }
+/* 决定：责任、金额、按钮收在一块浅底上，固定在右下 */
+.verdict { background: var(--surface); border-radius: 8px; padding: 16px; display: grid; gap: 16px; }
+fieldset { border: 0; padding: 0; min-width: 0; } legend { padding: 0; color: var(--muted); font-size: 13px; margin-bottom: 6px; } .seg { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr; padding: 3px; border-radius: 8px; background: color-mix(in srgb, var(--text) 8%, var(--surface)); } .seg label { position: relative; height: 30px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; transition: background-color .12s; } .seg label:hover { background: color-mix(in srgb, var(--bg) 50%, transparent); } .seg label:has(:checked) { background: var(--bg); box-shadow: var(--lift); font-weight: 600; } .seg label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; } .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .note { font-size: 13px; color: var(--muted); margin-top: 6px; }
-.sum { margin-top: auto; }
-.sum div { display: flex; justify-content: space-between; padding: 3px 0; }
-.sum dt { color: var(--muted); }
-.sum .total { font-weight: 600; font-size: 16px; padding-top: 6px; }
-.sum .total dt { color: inherit; }
-.act { display: grid; gap: 8px; }
-.btn { min-height: 32px; padding: 0 12px; border: 1px solid var(--control); border-radius: 4px; background: var(--bg); transition: background-color var(--fast); }
-.btn:hover { background: color-mix(in srgb, var(--text) 7%, var(--bg)); }
-.btn.main { min-height: 36px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-.btn.main:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.act label { font-weight: 600; }
-.act textarea { width: 100%; height: 88px; padding: 7px 10px; border: 1px solid var(--control); border-radius: 4px; background: var(--bg); resize: none; }
-.act .msg { font-size: 13px; color: var(--danger); min-height: 20px; }
-form.act:not([hidden]) { gap: 6px; }
-dialog { margin: auto; padding: 0; border: 0; background: none; max-width: 92vw; }
-dialog::backdrop { background: #000c; }
-dialog img { display: block; max-width: 92vw; max-height: 90vh; }
+.sum div { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0; } .sum dt { color: var(--muted); } .sum .total dt { color: inherit; } .sum .total dd { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; }
+.act { display: grid; gap: 8px; } .act h3 { font-size: 16px; line-height: 24px; } .act h3 + p { margin: -6px 0 6px; color: var(--muted); } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn { min-height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--soft); transition: background-color .12s; } .btn:hover { background: color-mix(in srgb, var(--text) 9%, var(--soft)); } .verdict .btn { background: var(--bg); box-shadow: var(--lift); } .verdict .btn:hover { background: color-mix(in srgb, var(--text) 5%, var(--bg)); } .btn.main, .verdict .btn.main { background: var(--accent); color: var(--on-accent); font-weight: 600; } .btn.main:hover, .verdict .btn.main:hover { background: color-mix(in srgb, var(--accent) 86%, var(--text)); } #main .btn { min-height: 38px; display: flex; align-items: center; justify-content: space-between; } #form .btn { min-height: 38px; }
+kbd { font: inherit; font-size: 12px; font-weight: 400; color: var(--muted); } .main kbd { color: inherit; }
+.act label { font-weight: 600; } .act textarea { width: 100%; height: 112px; padding: 9px 12px; border: 1px solid var(--control); border-radius: 8px; background: var(--bg); resize: none; } .act .msg { font-size: 13px; color: var(--danger); } .act .msg:empty { display: none; } .act .note { margin: 0; }
+dialog { margin: auto; padding: 0; border: 0; background: none; max-width: 92vw; color: inherit; } dialog::backdrop { background: #10152a99; } dialog img { display: block; max-width: 92vw; max-height: 90vh; border-radius: 8px; }
+#batch { width: 600px; background: var(--bg); border-radius: 12px; padding: 24px; box-shadow: 0 16px 48px #10152a40; } #batch p { color: var(--muted); margin: 2px 0 12px; } #batch li { list-style: none; } #batch ul { padding: 0; margin: 0 -12px 20px; } #batch li label { display: grid; grid-template-columns: 28px 1fr auto; padding: 8px 12px; border-radius: 8px; cursor: pointer; } #batch li label:hover { background: var(--surface); } #batch input { width: 16px; height: 16px; margin: 2px 0; accent-color: var(--accent); } #batch span span { display: block; font-size: 13px; color: var(--muted); } #batch .end { display: flex; gap: 8px; }
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="主导航">
-  <b>华东仓配</b>
-  <a href="#orders">订单</a><a href="#shipping">发货</a><a href="#after">售后</a>
-  <a class="sub" href="#refunds" aria-current="page">退款审批</a><a class="sub" href="#returns">退货入库</a><a class="sub" href="#claims">承运理赔</a>
-  <a href="#customers">客户</a><a href="#goods">商品</a><a href="#reports">报表</a>
-  <p>王敏<small>退款主管</small></p>
-</nav>
+<nav class="nav" aria-label="主导航"><a href="#orders"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3h12v16l-3-2-3 2-3-2-3 2zM8.500 7.500h5M8.500 11h5"/></svg>订单</a><a href="#shipping"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 5.500h11v9.500H2zM13 8.500h4l3 3.500v3h-7M6 17.500a1.700 1.700 0 1 0 0-3.400 1.700 1.700 0 0 0 0 3.400M16 17.500a1.700 1.700 0 1 0 0-3.400 1.700 1.700 0 0 0 0 3.400"/></svg>发货</a><a href="#refunds" aria-current="page"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M7.500 4L3.500 8l4 4M3.500 8h9a5 5 0 0 1 0 10H7"/></svg>退款</a><a href="#returns"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2.800l7.500 4v8.400l-7.500 4-7.500-4V6.800zM3.500 6.800l7.500 4 7.500-4M11 10.800v8.400"/></svg>入库</a><a href="#claims"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3v15.500M6 18.500h10M4 6h14M4 6l-2 6h4.500zM18 6l-2.500 6H20z"/></svg>理赔</a><p>王敏</p></nav>
 <section class="queue" aria-label="退款列表">
-  <div class="head"><h1>退款审批</h1>
-    <input id="q" type="search" aria-label="搜索订单、客户或原因" placeholder="搜索订单、客户或原因">
+  <div class="head"><h1>退款审批</h1><input id="q" type="search" aria-label="搜索订单、客户或原因" placeholder="搜索订单、客户或原因">
     <div class="tabs" role="group" aria-label="筛选"><button data-f="todo"></button><button data-f="late"></button><button data-f="ask"></button><button data-f="done"></button></div></div>
   <div class="scroll"><div id="rows" role="listbox" aria-label="退款"></div><div class="empty" id="empty" hidden></div></div>
-  <div class="undo" id="toast" role="status" hidden><span id="toast-text"></span><button class="btn" id="undo">撤销</button></div>
+  <div class="foot" id="fast"><button class="btn" id="pass"></button></div>
+  <div class="foot undo" id="toast" role="status" hidden><span id="toast-text"></span><button class="btn" id="undo">撤销</button></div>
 </section>
 <main class="case" id="case" aria-label="退款依据"></main>
 <aside class="decide" id="decide" aria-label="审批">
-  <section><h3>核对</h3><ul class="checks" id="checks"></ul></section>
-  <section><h3><label for="duty">责任方</label></h3><select id="duty"></select><p class="note" id="duty-note"></p></section>
+  <section><h3 id="count"></h3><ul class="checks" id="checks"></ul></section>
+  <div class="verdict"><fieldset id="duty"><legend>责任方</legend><div class="seg" id="seg"></div><p class="note" id="duty-note"></p></fieldset>
   <dl class="sum" id="sum"></dl>
-  <div class="act" id="main"><button class="btn main" id="ok"></button><div class="two"><button class="btn" id="ask">请客户补充</button><button class="btn" id="no">驳回</button></div><p class="note">键盘：A 通过，S 补充，R 驳回，J / K 换单</p></div>
-  <form class="act" id="form" hidden><label for="reason" id="form-label"></label><textarea id="reason" aria-describedby="msg"></textarea><p class="msg" id="msg" role="alert"></p><div class="two"><button class="btn main" id="send"></button><button type="button" class="btn" id="cancel">取消</button></div><p class="note">Ctrl + Enter 发送</p></form>
+  <div class="act" id="main"><h3 id="tip"></h3><p id="tip-why"></p><button class="btn" id="ok" aria-keyshortcuts="a"><span id="ok-text"></span><kbd aria-hidden="true">A</kbd></button><div class="two"><button class="btn" id="ask" aria-keyshortcuts="s">请客户补充<kbd aria-hidden="true">S</kbd></button><button class="btn" id="no" aria-keyshortcuts="r">驳回<kbd aria-hidden="true">R</kbd></button></div></div>
+  <form class="act" id="form" hidden><label for="reason" id="form-label"></label><textarea id="reason" aria-describedby="msg"></textarea><p class="msg" id="msg" role="alert"></p><div class="two"><button class="btn main" id="send"></button><button type="button" class="btn" id="cancel">取消</button></div><p class="note">Ctrl + Enter 发送，写了一半会替你留着</p></form>
+  <div class="act" id="result" hidden><h3 id="result-text"></h3></div></div>
 </aside>
 <dialog id="zoom" aria-label="查看原图"><img id="zoomed" alt=""></dialog>
+<dialog id="batch" aria-labelledby="batch-title"><h1 id="batch-title"></h1><p>想细看的可以取消勾选，它会留在列表里。</p><ul id="batch-list"></ul><div class="end"><button class="btn main" id="batch-ok"></button><button class="btn" id="batch-no">先不处理</button></div></dialog>
 <script>
 const $ = (id) => document.getElementById(id);
-const E = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const E = (tag, { e: mark, ...props } = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); if (mark) e.dataset.e = mark; e.append(...kids); return e; };
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const money = (n) => "¥" + n.toLocaleString("zh-CN", { minimumFractionDigits: 2 });
 /* 示例数据，公司、人物和订单都是虚构的。每种退款原因看的依据不一样：
-   photos 照片对照，cmp 两列对照（第三项为真表示对不上），temp 温度记录 */
+   photos 照片对照，cmp 两列对照（第三项为真表示对不上），temp 温度记录。
+   way 是货在谁手上待了多少小时，第三项写出问题出在哪一段。tip 是建议怎么处理和理由 */
 const data = [
-  { id: "SO-20418", who: "林记餐具", why: "箱里没有货", item: "陶瓷碗 10 只装，退 1 箱", paid: 428, wait: 29, duty: "仓库",
+  { id: "SO-20418", buyer: "合作 3 年，下过 86 单，退过 2 单", way: [["仓库", 3, "漏装多半在这里：封箱后才拍照"], ["承运商", 38], ["客户", 9]], tip: ["ask", "先请客户补拍箱底", "两项依据都缺，还分不清是漏装，还是没翻到。"], need: "请补拍一张箱底的照片，把填充粒倒出来，拍清楚里面有没有碗。收到后当天处理。", who: "林记餐具", why: "箱里没有货", item: "陶瓷碗 10 只装，退 1 箱", paid: 428, wait: 29, duty: "仓库",
     photos: [["img/parcel-packed.jpg", "仓库打包照", "12 月 23 日 16:12，已经封箱", "打包台前，工作人员扶着一只封好的纸箱"], ["img/parcel-opened.jpg", "客户开箱照", "12 月 25 日 18:40", "打开的纸箱，里面全是白色填充粒，看不到商品"]],
     log: [["12-23 16:12", "仓库", "打包人周敏，封箱后才拍照", 1], ["12-25 09:12", "承运商", "签收，外箱完好，封条没有断"], ["12-25 18:40", "客户", "“翻到底都是泡沫粒，一只碗都没有。”", 1], ["12-26 10:05", "客服沈嘉", "提交审批：客户是老客户，建议全退"]],
-    checks: [["y", "24 小时内提出", "签收后 9 小时 28 分"], ["n", "箱底的照片", "没有。照片只拍到最上面一层"], ["n", "出库称重", "没有记录，无法用重量判断"], ["w", "同一打包人", "本月第 2 起漏装，上一起已查实"]] },
-  { id: "SO-20431", who: "禾木咖啡", why: "发错规格", item: "深烘拼配豆，已寄回", paid: 652.5, cut: 18, cutName: "客户多选的加急运费", wait: 26, duty: "仓库",
+    checks: [["y", "24 小时内提出", "签收后 9 小时 28 分", "l1 l2"], ["n", "箱底的照片", "没有。照片只拍到最上面一层", "p1"], ["n", "出库称重", "没有记录，无法用重量判断", "p0 l0"], ["w", "同一打包人", "本月第 2 起漏装，上一起已查实", "l0"]] },
+  { id: "SO-20431", buyer: "合作 1 年，下过 24 单，第一次退", way: [["仓库", 4, "在这里拣错：没有扫码复核"], ["承运商", 47], ["客户", 20], ["寄回", 22]], tip: ["ok", "可以通过", "条码证明是仓库拣错，货已经回来了。"], who: "禾木咖啡", why: "发错规格", item: "深烘拼配豆，已寄回", paid: 652.5, cut: 18, cutName: "客户多选的加急运费", wait: 26, duty: "仓库",
     cmp: [["", "下单", "仓库验收寄回件"], ["商品", "深烘拼配豆", "深烘拼配豆"], ["规格", "1 kg 装", "500 g 装", 1], ["数量", "5 袋", "5 袋"], ["条码", "6901234500128", "6901234500111", 1]],
     log: [["12-22 11:02", "仓库", "拣货人陆川，未扫码复核", 1], ["12-24 14:30", "客户", "“要的一公斤，来的是半公斤装。”"], ["12-26 08:15", "退货入库", "收到 5 袋，未拆封，可再售"]],
-    checks: [["y", "寄回件已验收", "5 袋都在，没有拆封"], ["y", "规格不符", "条码对不上，是仓库拣错"], ["y", "近 30 天同类退款", "没有"]] },
-  { id: "SO-20437", who: "陈屿", why: "重复下单", item: "手冲壶 600 ml，1 把", paid: 219, wait: 21, duty: "客户",
+    checks: [["y", "寄回件已验收", "5 袋都在，没有拆封", "r2 l2"], ["y", "规格不符", "条码对不上，是仓库拣错", "r1 r3 l0"], ["y", "近 30 天同类退款", "没有"]] },
+  { id: "SO-20437", buyer: "个人客户，下过 5 单，第一次退", tip: ["ok", "可以通过", "同一个人 45 秒内付了两次，这一单还没发。"], who: "陈屿", why: "重复下单", item: "手冲壶 600 ml，1 把", paid: 219, wait: 21, duty: "客户",
     cmp: [["", "这一单 SO-20437", "另一单 SO-20436"], ["下单时间", "12-26 20:14:52", "12-26 20:14:07"], ["商品", "手冲壶 600 ml", "手冲壶 600 ml"], ["收货地址", "同一地址", "同一地址"], ["发货状态", "没有发货", "已发货"]],
     log: [["12-26 20:14", "客户", "45 秒内付了两次款"], ["12-26 20:31", "客户", "“付款页卡住了，又点了一次。”", 1]],
-    checks: [["y", "两单相同", "商品、地址一致，相隔 45 秒"], ["y", "这一单没有发货", "通过后自动取消拣货"]] },
-  { id: "SO-20452", who: "青禾幼儿园", why: "少发 12 件", item: "儿童水杯，订 60 个", paid: 468, wait: 9, duty: "仓库",
+    checks: [["y", "两单相同", "商品、地址一致，相隔 45 秒", "r0 r1 r2"], ["y", "这一单没有发货", "通过后自动取消拣货", "r3"]] },
+  { id: "SO-20452", buyer: "合作 2 年，下过 11 单，第一次退", way: [["仓库", 4, "在这里少装：称重差 1.89 kg，没有拦下"], ["承运商", 21], ["客户", 17]], tip: ["ok", "可以通过", "少的重量正好是 12 个水杯。"], who: "青禾幼儿园", why: "少发 12 件", item: "儿童水杯，订 60 个", paid: 468, wait: 9, duty: "仓库",
     cmp: [["", "应该是", "出库称重"], ["重量", "9.60 kg", "7.71 kg", 1], ["箱数", "2 箱", "2 箱"], ["折算数量", "60 个", "约 48 个", 1]],
     log: [["12-25 15:40", "仓库", "称重低于应重 1.89 kg，系统没有拦截", 1], ["12-27 09:20", "客户", "“老师数了两遍，只有 48 个。”"]],
-    checks: [["y", "称重能对上", "少的重量正好约 12 个"], ["y", "签收后 48 小时内提出", "签收后 17 小时"], ["y", "近 30 天同类退款", "没有"]] },
-  { id: "SO-20460", who: "北岸便利（人民路店）", why: "临期商品", item: "常温酸奶 20 箱，协商退一半", paid: 1930, cut: 965, cutName: "协商由客户承担", wait: 7, duty: "仓库",
+    checks: [["y", "称重能对上", "少的重量正好约 12 个", "r0 r2 l0"], ["y", "签收后 48 小时内提出", "签收后 17 小时", "l1"], ["y", "近 30 天同类退款", "没有"]] },
+  { id: "SO-20460", buyer: "合作 4 年，下过 310 单，退过 6 单", way: [["仓库", 30, "在这里出错：发了临期的一批"], ["承运商", 14], ["客户", 74]], tip: ["ask", "先请客户书面确认", "合同写退 70%，只口头同意了 50%，以后容易说不清。"], need: "电话里商定这批酸奶退 50%，一共 ¥965.00，商品由贵店自行促销。请回复“同意”，我们当天退款。", who: "北岸便利（人民路店）", why: "临期商品", item: "常温酸奶 20 箱，协商退一半", paid: 1930, cut: 965, cutName: "协商由客户承担", wait: 7, duty: "仓库",
     cmp: [["", "合同约定", "这一批"], ["到货剩余保质期", "不少于 120 天", "61 天", 1], ["退款比例", "70%", "50%", 1], ["商品去向", "", "客户自行促销"]],
     log: [["12-24 08:50", "客户", "“只剩两个月，卖不完。”"], ["12-27 10:12", "客服沈嘉", "电话协商退 50%，客户同意，录音已存", 1]],
-    checks: [["y", "剩余保质期不足", "比合同少 59 天"], ["w", "退款比例低于合同", "合同 70%，客户口头同意 50%"]] },
-  { id: "SO-20466", who: "周宁", why: "不想要了", item: "收纳盒三件套，1 套", paid: 89, cut: 12, cutName: "寄回运费", wait: 6, duty: "客户",
+    checks: [["y", "剩余保质期不足", "比合同少 59 天", "r0"], ["w", "退款比例低于合同", "合同 70%，客户口头同意 50%", "r1 l1"]] },
+  { id: "SO-20466", buyer: "个人客户，下过 9 单，退过 1 单", way: [["仓库", 6], ["承运商", 40], ["客户", 48], ["寄回", 40]], tip: ["ok", "可以通过", "七天内提出，没有拆封，已经入库。"], who: "周宁", why: "不想要了", item: "收纳盒三件套，1 套", paid: 89, cut: 12, cutName: "寄回运费", wait: 6, duty: "客户",
     cmp: [["", "规则", "这一单"], ["提出时间", "签收后 7 天内", "签收后 2 天"], ["商品状态", "没有拆封", "没有拆封"], ["寄回", "收到后退款", "已入库"]],
     log: [["12-23 19:05", "客户", "“尺寸买大了，没拆。”"], ["12-27 11:00", "退货入库", "包装完好，可再售"]],
-    checks: [["y", "七天内", "签收后 2 天"], ["y", "可以再售", "包装完好"]] },
-  { id: "SO-20471", who: "三棵树民宿", why: "颜色与页面不符", item: "亚麻窗帘，4 幅", paid: 736, wait: 4, duty: "商品",
+    checks: [["y", "七天内", "签收后 2 天", "r0 l0"], ["y", "可以再售", "包装完好", "r1 l1"]] },
+  { id: "SO-20471", buyer: "合作 8 个月，下过 7 单，第一次退", way: [["仓库", 5], ["承运商", 52], ["客户", 26]], tip: ["ask", "先请客户拍实物", "没有照片，判断不了色差。同一批已有 2 位客户反映。"], need: "请在白天窗边拍一张窗帘的照片，旁边放一张白纸，方便比对颜色。收到后当天处理。", who: "三棵树民宿", why: "颜色与页面不符", item: "亚麻窗帘，4 幅", paid: 736, wait: 4, duty: "商品",
     cmp: [["", "商品页", "客户描述"], ["颜色", "燕麦色", "“偏黄，像旧报纸”", 1], ["批次", "没有标注", "2026-11 批"], ["照片", "3 张", "没有上传", 1]],
     log: [["12-27 13:10", "客户", "“和墙面完全不搭，图片色差太大。”"], ["12-27 13:32", "客服沈嘉", "同批次本月还有 2 位客户反映偏黄", 1]],
-    checks: [["n", "实物照片", "没有。无法判断色差"], ["w", "同批次反馈", "本月另有 2 起，可能是批次问题"]] },
-  { id: "SO-20479", who: "鲜渡日料", why: "冷链超温", item: "三文鱼中段，24 份", paid: 3412.8, wait: 3, duty: "承运商",
+    checks: [["n", "实物照片", "没有。无法判断色差", "r2"], ["w", "同批次反馈", "本月另有 2 起，可能是批次问题", "r1 l1"]] },
+  { id: "SO-20479", buyer: "合作 2 年，下过 140 单，退过 3 单", way: [["仓库", 2], ["承运商", 15, "在这里超温：厢门开了 41 分钟"], ["客户", 1]], tip: ["ok", "可以通过，再向承运商索赔", "全程有温度记录，责任清楚。"], who: "鲜渡日料", why: "冷链超温", item: "三文鱼中段，24 份", paid: 3412.8, wait: 3, duty: "承运商",
     temp: [2.1, 2.3, 2.0, 2.4, 2.8, 2.6, 3.1, 4.9, 7.2, 9.6, 8.8, 6.3, 3.8, 2.9, 2.5, 2.4],
     log: [["12-26 22:00", "承运商", "装车，厢温 2.1 ℃"], ["12-27 05:00", "承运商", "嘉兴服务区停车，厢门开启 41 分钟", 1], ["12-27 14:05", "客户", "“鱼肉发软，全部不敢用。”"]],
-    checks: [["n", "全程不高于 4 ℃", "超温 5 小时，最高 9.6 ℃"], ["y", "可以向承运商索赔", "合同约定超温全赔"], ["w", "超过 ¥3,000", "通过后还要财务复核"]] },
-  { id: "SO-20483", who: "何苗", why: "尺码不合适", item: "防滑雨靴 37 码，1 双", paid: 158, cut: 10, cutName: "寄回运费", wait: 2, duty: "客户",
+    checks: [["n", "全程不高于 4 ℃", "超温 5 小时，最高 9.6 ℃", "t l1"], ["y", "可以向承运商索赔", "合同约定超温全赔", "l1"], ["w", "超过 ¥3,000", "通过后还要财务复核"]] },
+  { id: "SO-20483", buyer: "个人客户，第一次下单", way: [["仓库", 5], ["承运商", 38], ["客户", 24], ["寄回", 18]], tip: ["ok", "可以通过", "一天内提出，没有穿过，已经入库。"], who: "何苗", why: "尺码不合适", item: "防滑雨靴 37 码，1 双", paid: 158, cut: 10, cutName: "寄回运费", wait: 2, duty: "客户",
     cmp: [["", "规则", "这一单"], ["提出时间", "签收后 7 天内", "签收后 1 天"], ["商品状态", "没有穿过", "鞋底干净，吊牌在"], ["寄回", "收到后退款", "已入库"]],
     log: [["12-26 21:18", "客户", "“偏小一码，脚背压得疼。”"], ["12-27 15:02", "退货入库", "吊牌在，可再售"]],
-    checks: [["y", "七天内", "签收后 1 天"], ["y", "可以再售", "没有穿过"]] },
-  { id: "SO-20490", who: "海盐书店", why: "整单取消", item: "帆布袋，55 个", paid: 1045, wait: 1, duty: "客户",
+    checks: [["y", "七天内", "签收后 1 天", "r0 l0"], ["y", "可以再售", "没有穿过", "r1 l1"]] },
+  { id: "SO-20490", buyer: "合作 1 年，下过 13 单，第一次退", tip: ["ok", "可以通过", "还没有发货，也没有开始印字。"], who: "海盐书店", why: "整单取消", item: "帆布袋，55 个", paid: 1045, wait: 1, duty: "客户",
     cmp: [["", "取消前", "现在"], ["发货状态", "等待拣货", "已锁定，不会发出"], ["印字", "需要印店名", "没有开始"]],
     log: [["12-27 15:40", "客户", "“活动延期了，先取消。”"], ["12-27 15:44", "系统", "订单锁定，等待审批"]],
-    checks: [["y", "没有发货", "已锁定"], ["y", "定制没有开工", "没有产生费用"]] },
+    checks: [["y", "没有发货", "已锁定", "r0 l1"], ["y", "定制没有开工", "没有产生费用", "r1"]] },
 ].map((d) => ({ cut: 0, ...d, sum: d.paid - (d.cut || 0), state: "todo" }));
-const DUTY = { 承运商: "通过后自动生成理赔单，向承运商追回这笔钱。", 仓库: "计入仓库本月差错。", 商品: "通知采购核查这个批次。", 客户: "不追责。" };
-$("duty").append(...Object.keys(DUTY).map((k) => E("option", {}, k)));
-const ICON = { y: "M3 8.500l3.200 3.200L13 5", n: "M4 4l8 8M12 4l-8 8", w: "M8 3v6M8 11.500v1.500" };
+const DUTY = { 仓库: "计入仓库本月差错。", 承运商: "通过后自动生成理赔单，向承运商追回这笔钱。", 商品: "通知采购核查这个批次。", 客户: "不追责。" };
+const get = (id) => data.find((d) => d.id === id), total = (l) => money(l.reduce((n, d) => n + d.sum, 0));
+$("seg").append(...Object.keys(DUTY).map((k) => E("label", {}, E("input", { type: "radio", name: "duty", value: k, onchange: () => { get(current).duty = k; $("duty-note").textContent = DUTY[k]; } }), k)));
+const ICON = { y: "M3 8.500l3.200 3.200L13 5", n: "M4 4l8 8M12 4l-8 8", w: "M8 3v6M8 11.500v1.500" }, WORD = { y: "符合", n: "不符合", w: "留意" }, RANK = { n: 0, w: 1, y: 2 };
 const svg = (tag, a, ...kids) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); e.append(...kids); return e; };
+const icon = (k, a = { "aria-hidden": "true" }) => svg("svg", { viewBox: "0 0 16 16", class: `k ${k}`, ...a }, svg("path", { d: ICON[k] }));
+data.forEach((d) => d.checks.sort((a, b) => RANK[a[0]] - RANK[b[0]])); // 有问题的先看
 
 function evidence(d) {
-  if (d.photos) return E("div", { className: d.photos.length === 1 ? "photos one" : "photos" }, ...d.photos.map(([src, title, time, alt]) => E("figure", {}, E("button", { title: "查看原图", onclick: () => { $("zoomed").src = src; $("zoomed").alt = alt; $("zoom").showModal(); } }, E("img", { src, alt })), E("figcaption", {}, title, E("span", {}, time)))));
-  if (d.cmp) { const [h, ...rows] = d.cmp; return E("table", { className: "cmp" }, E("thead", {}, E("tr", {}, ...h.map((x) => E("th", { scope: "col" }, x)))), E("tbody", {}, ...rows.map(([k, a, b, bad]) => E("tr", {}, E("th", { scope: "row" }, k), E("td", {}, a || "没有约定"), E("td", { className: bad ? "diff" : "" }, b || "没有记录"))))); }
-  const X = (i) => 40 + i * 40, Y = (t) => 200 - t * 16, pts = d.temp.map((t, i) => [X(i), Y(t)]), top = d.temp.indexOf(Math.max(...d.temp));
+  if (d.photos) return E("div", { className: "photos" }, ...d.photos.map(([src, title, time, alt], i) => E("figure", { e: `p${i}` }, E("button", { title: "查看原图", onclick: () => { $("zoomed").src = src; $("zoomed").alt = alt; $("zoom").showModal(); } }, E("img", { src, alt })), E("figcaption", {}, title, E("span", {}, time)))));
+  if (d.cmp) { const [h, ...rows] = d.cmp; return E("table", { className: "cmp" }, E("thead", {}, E("tr", {}, ...h.map((x) => E("th", { scope: "col" }, x)))), E("tbody", {}, ...rows.map(([k, a, b, bad], i) => E("tr", { e: `r${i}`, className: bad ? "diff" : "" }, E("th", { scope: "row" }, k), E("td", {}, a || "没有约定"), E("td", {}, b || "没有记录"))))); }
+  const X = (i) => 40 + i * 40, Y = (t) => 292 - t * 26, pts = d.temp.map((t, i) => [X(i), Y(t)]), top = d.temp.indexOf(Math.max(...d.temp));
   const line = "M" + pts.map((p) => p.join(" ")).join("L");
-  return svg("svg", { viewBox: "0 0 660 236", class: "temp", role: "img", "aria-label": `运输温度记录，最高 ${d.temp[top]} 摄氏度，上限 4 摄氏度` },
+  return svg("svg", { viewBox: "0 0 660 330", class: "temp", "data-e": "t", role: "img", "aria-label": `运输温度记录，最高 ${d.temp[top]} 摄氏度，上限 4 摄氏度` },
     svg("defs", {}, svg("clipPath", { id: "over" }, svg("rect", { x: 0, y: 0, width: 660, height: Y(4) }))),
-    svg("path", { d: `${line}L${X(d.temp.length - 1)} ${Y(4)}L${X(0)} ${Y(4)}Z`, fill: "var(--danger)", opacity: .16, "clip-path": "url(#over)" }),
-    svg("path", { d: `M40 ${Y(4)}H640`, stroke: "var(--control)", "stroke-dasharray": "4 4" }), svg("text", { x: 46, y: Y(4) - 6 }, "上限 4 ℃"),
+    svg("path", { d: `${line}L${X(d.temp.length - 1)} ${Y(4)}L${X(0)} ${Y(4)}Z`, fill: "var(--danger)", opacity: .18, "clip-path": "url(#over)" }),
+    svg("path", { d: `M40 ${Y(4)}H640`, stroke: "var(--control)", "stroke-dasharray": "4 4" }), svg("text", { x: 40, y: Y(4) - 8 }, "上限 4 ℃"), svg("path", { d: `M40 ${Y(0)}H640`, stroke: "var(--line)" }),
     svg("path", { d: line, fill: "none", stroke: "var(--text)", "stroke-width": 2 }), svg("path", { d: line, fill: "none", stroke: "var(--danger)", "stroke-width": 2.5, "clip-path": "url(#over)" }),
-    svg("text", { x: X(top) + 12, y: Y(d.temp[top]) + 2, class: "hot" }, `${d.temp[top]} ℃`),
-    ...[0, 4, 8, 12].map((i) => svg("text", { x: X(i), y: 226, "text-anchor": "middle" }, `${String((22 + i) % 24).padStart(2, "0")}:00`)));
+    svg("circle", { cx: X(top), cy: Y(d.temp[top]), r: 4.5, fill: "var(--danger)" }), svg("text", { x: X(top) + 14, y: Y(d.temp[top]) + 1, class: "hot" }, `最高 ${d.temp[top]} ℃`),
+    ...[0, 4, 8, 12].map((i) => svg("text", { x: X(i), y: 314, "text-anchor": i ? "middle" : "start" }, `${(22 + i) % 24} 点`)));
 }
-let drawn = "", mode = "", filter = "todo", current = data[0].id, last = null, timer;
-const TAB = { todo: "待处理", late: "超 24 小时", ask: "等补充", done: "已处理" }, DONE = { ok: "已通过", no: "已驳回", ask: "等客户补充" };
+function wayOf(d) {
+  if (!d.way) return ""; const wrong = d.way.some((w) => w[2]);
+  return E("section", {}, E("h3", {}, wrong ? "问题出在谁手上" : "货在谁手上待过"), E("div", { className: wrong ? "way" : "way fine" }, ...d.way.map(([who, h, bad]) => { const e = E("div", { className: bad ? "bad" : "" }, E("p", {}, who, E("span", {}, `${h} 小时`)), bad ? E("small", {}, bad) : ""); e.style.flex = Math.sqrt(h); return e; })));
+}
+let drawn = "", mode = "", filter = "todo", current = data[0].id, last = [], from, timer;
+const TAB = { todo: "待处理", late: "已超时", ask: "等补充", done: "已处理" }, DONE = { ok: "已通过", no: "已驳回", ask: "等客户补充" };
 const inFilter = (d, f) => f === "done" ? d.state === "ok" || d.state === "no" : f === "ask" ? d.state === "ask" : d.state === "todo" && (f !== "late" || d.wait >= 24);
 const shown = () => { const q = $("q").value.trim().toLowerCase(); return data.filter((d) => inFilter(d, filter) && (!q || [d.id, d.who, d.why, d.item].some((t) => t.toLowerCase().includes(q)))); };
+const clean = () => data.filter((d) => d.state === "todo" && d.checks.every((c) => c[0] === "y"));
 function render() {
   const list = shown();
   if (!list.some((d) => d.id === current)) current = list[0]?.id;
   document.querySelectorAll("[data-f]").forEach((b) => { b.setAttribute("aria-pressed", b.dataset.f === filter); b.textContent = `${TAB[b.dataset.f]} ${data.filter((d) => inFilter(d, b.dataset.f)).length}`; });
   $("rows").replaceChildren(...list.map((d) => {
-    const on = d.id === current, e = E("div", { className: "item", tabIndex: on ? 0 : -1, onclick: () => pick(d.id) }, E("b", { title: d.who }, d.who), E("b", {}, money(d.sum)), E("span", {}, `${d.why}　${d.id}`), E("span", { className: d.state === "todo" && d.wait >= 24 ? "late" : "" }, d.state === "todo" ? `等 ${d.wait} 小时` : DONE[d.state]));
-    e.setAttribute("role", "option"); e.setAttribute("aria-selected", on); return e;
+    const on = d.id === current, left = 24 - d.wait, n = d.checks.filter((c) => c[0] !== "y").length, marks = E("span", { className: "marks", title: n ? `${n} 项要细看` : "核对都符合" }, ...d.checks.map((c) => icon(c[0])));
+    const e = E("div", { className: "item", tabIndex: on ? 0 : -1, onclick: () => pick(d.id) }, E("b", { title: d.who }, d.who), E("b", {}, money(d.sum)), E("span", {}, d.why, marks), E("span", { className: d.state !== "todo" ? "" : left <= 0 ? "late" : left <= 4 ? "soon" : "" }, d.state !== "todo" ? DONE[d.state] : left <= 0 ? `超时 ${-left} 小时` : `还剩 ${left} 小时`));
+    e.dataset.id = d.id; e.setAttribute("role", "option"); e.setAttribute("aria-selected", on); return e;
   }));
+  const quick = clean(); $("fast").hidden = !$("toast").hidden || filter !== "todo" || quick.length < 2; $("pass").textContent = `${quick.length} 笔核对都符合，一起通过`;
   $("empty").hidden = !!list.length; $("case").style.visibility = $("decide").style.visibility = list.length ? "" : "hidden";
   if (!list.length) {
     const q = $("q").value.trim();
     $("empty").replaceChildren(q ? `没有找到“${q}”。` : { done: "还没有处理过的退款。", ask: "没有在等客户补充的退款。" }[filter] ?? "这里的退款都处理完了。", ...(q ? [E("button", { className: "btn", onclick: () => { $("q").value = ""; render(); } }, "清除搜索")] : []));
     return;
   }
-  const d = data.find((x) => x.id === current);
+  const d = get(current);
   if (drawn === d.id + d.state) return;
   drawn = d.id + d.state;
   const log = [...d.log, ...(d.state === "todo" ? [] : [["刚刚", "你", d.state === "ok" ? `通过，退 ${money(d.sum)}` : `${d.state === "no" ? "驳回" : "请客户补充"}：${d.reason}`]])];
-  $("case").replaceChildren(E("header", {}, E("h2", {}, `${d.why}：${d.item}`), E("p", {}, `${d.who}，订单 ${d.id}`)), evidence(d),
-    E("section", { className: "log" }, E("h3", {}, "经过"), E("ol", {}, ...log.map(([t, by, x, key]) => E("li", {}, E("time", {}, t), E("i", {}, by), E("span", { className: key ? "key" : "" }, x))))));
+  $("case").replaceChildren(E("header", {}, E("h2", {}, d.why), E("p", {}, `${d.item}，订单 ${d.id}`), E("p", {}, `${d.who}，${d.buyer}`)), evidence(d), wayOf(d),
+    E("section", { className: "log" }, E("h3", {}, "经过"), E("ol", {}, ...log.map(([t, by, x, key], i) => E("li", { e: `l${i}` }, E("time", {}, t), E("i", {}, by), E("span", { className: key ? "key" : "" }, x))))));
   $("case").scrollTop = 0;
-  $("checks").replaceChildren(...d.checks.map(([k, t, x]) => E("li", { className: k }, svg("svg", { viewBox: "0 0 16 16", role: "img", "aria-label": { y: "符合", n: "不符合", w: "留意" }[k] }, svg("path", { d: ICON[k] })), E("div", {}, t, E("span", {}, x)))));
-  $("duty").value = d.duty; $("duty").disabled = d.state !== "todo"; $("duty-note").textContent = DUTY[d.duty];
+  const no = d.checks.filter((c) => c[0] === "n").length, mind = d.checks.filter((c) => c[0] === "w").length; $("count").textContent = no ? `${no} 项不符合，先看这里` : mind ? `${mind} 项要留意` : `${d.checks.length} 项核对都符合`;
+  $("case").classList.remove("seek"); $("checks").replaceChildren(...d.checks.map(([k, t, x, to]) => E("li", { className: k }, icon(k, { role: "img", "aria-label": WORD[k] }), to ? E("button", { title: "在中间标出依据", onmouseenter: () => seek(to), onmouseleave: () => seek(), onfocus: () => seek(to), onblur: () => seek(), onclick: () => seek(to, true) }, t, E("span", {}, x)) : E("div", {}, t, E("span", {}, x)))));
+  $("duty").disabled = d.state !== "todo"; $("seg").querySelectorAll("input").forEach((i) => { i.checked = i.value === d.duty; }); $("duty-note").textContent = DUTY[d.duty];
   const row = (k, v, c = "") => E("div", { className: c }, E("dt", {}, k), E("dd", {}, v));
   $("sum").replaceChildren(row("客户实付", money(d.paid)), ...(d.cut ? [row(d.cutName, "−" + money(d.cut))] : []), row("应退", money(d.sum), "total"));
-  $("main").hidden = d.state !== "todo";
-  $("ok").textContent = `通过，退 ${money(d.sum)}`;
+  // 按钮的位置不变，醒目的那一个跟着建议走
+  $("tip").textContent = d.tip[1]; $("tip-why").textContent = d.tip[2]; ["ok", "ask", "no"].forEach((k) => $(k).classList.toggle("main", k === d.tip[0]));
+  $("ok-text").textContent = `通过，退 ${money(d.sum)}`; $("result-text").textContent = d.state === "ok" ? `已通过，退 ${money(d.sum)}` : DONE[d.state] ?? ""; foot(d);
 }
-function close() { mode = ""; $("form").hidden = true; $("reason").value = ""; $("msg").textContent = ""; const d = data.find((x) => x.id === current); $("main").hidden = d?.state !== "todo"; }
+const foot = (d) => { const todo = d?.state === "todo"; $("main").hidden = !todo || !!mode; $("form").hidden = !todo || !mode; $("result").hidden = todo; };
+function seek(to, scroll) {
+  const keys = to?.split(" ") ?? [], all = [...$("case").querySelectorAll("[data-e]")]; $("case").classList.toggle("seek", !!to); all.forEach((e) => e.classList.toggle("lit", keys.includes(e.dataset.e)));
+  if (scroll) all.find((e) => e.classList.contains("lit"))?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+}
+// 处理完的一条离开后，下面的滑上来接替
+function shift(change) {
+  const old = new Map([...$("rows").children].map((e) => [e.dataset.id, e.getBoundingClientRect().top])); change(); if (calm()) return;
+  for (const e of $("rows").children) { const y = old.get(e.dataset.id), d = y - e.getBoundingClientRect().top; if (y === undefined) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); else if (d) e.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2, .8, .2, 1)" }); }
+  $("case").animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "ease-out" });
+}
+// 写了一半的话按单保存，取消或换单再回来还在
+function stash() { const d = get(drawn.slice(0, 8)); if (d && mode) (d.draft ??= {})[mode] = $("reason").value; }
+function close() { mode = ""; $("reason").value = ""; $("msg").textContent = ""; foot(get(current)); }
 function open(m) {
-  const d = data.find((x) => x.id === current); if (d?.state !== "todo") return;
-  mode = m; $("main").hidden = true; $("form").hidden = false; $("msg").textContent = "";
+  const d = get(current); if (d?.state !== "todo") return;
+  mode = m; foot(d); $("msg").textContent = "";
   $("form-label").textContent = m === "no" ? "驳回原因，客户会看到" : "需要客户补充什么";
   $("send").textContent = m === "no" ? "驳回这笔退款" : "发给客户";
-  const miss = d.checks.filter((c) => c[0] === "n" && c[1].includes("照片")).map((c) => c[1]);
-  $("reason").value = m === "ask" && miss.length ? `请补充${miss.join("、")}，拍清楚数量和损坏的位置。收到后当天处理。` : "";
+  $("reason").value = d.draft?.[m] || (m === "ask" && d.need) || "";
   $("reason").focus();
 }
 const focusRow = () => { const r = document.querySelector("#rows [aria-selected=true]"); (r || $("q")).focus({ preventScroll: true }); r?.scrollIntoView({ block: "nearest" }); };
-function pick(id) { current = id; render(); close(); focusRow(); }
+function pick(id) { stash(); current = id; close(); render(); focusRow(); }
 function move(step) { const l = shown(), i = l.findIndex((d) => d.id === current) + step; if (l[i]) pick(l[i].id); }
-function hide() { clearTimeout(timer); $("toast").hidden = true; }
+function hide() { clearTimeout(timer); $("toast").hidden = true; render(); }
 const arm = () => { clearTimeout(timer); timer = setTimeout(hide, 8000); };
-function decide(state, reason = "") {
-  const l = shown(), i = l.findIndex((d) => d.id === current), d = l[i]; if (d?.state !== "todo") return;
-  Object.assign(d, { state, reason }); last = d; current = (l[i + 1] || l[i - 1])?.id;
-  render(); close(); focusRow();
-  $("toast-text").textContent = `${state === "ask" ? "已请客户补充" : DONE[state]} ${d.id}`; $("toast").hidden = false; arm();
+function settle(list, state, text, reason = "") {
+  const l = shown(), i = l.findIndex((d) => d.id === current); list.forEach((d) => Object.assign(d, { state, reason })); last = list; from = current;
+  current = [...l.slice(i), ...l.slice(0, i).reverse()].find((d) => d.state === "todo")?.id;
+  $("toast-text").textContent = text; $("toast").hidden = false; close(); shift(render); focusRow(); arm();
 }
+function decide(state, reason) { const d = get(current); if (d?.state === "todo") settle([d], state, `${state === "ask" ? "已请客户补充" : DONE[state]} ${d.id}`, reason); }
+// 核对都符合的可以一起通过，先列出来给人看一眼
+const chosen = () => [...$("batch-list").querySelectorAll("input:checked")].map((i) => get(i.value));
+function count() { const l = chosen(); $("batch-title").textContent = l.length ? `通过 ${l.length} 笔，一共退 ${total(l)}` : "一笔都没有选"; $("batch-ok").textContent = `通过这 ${l.length} 笔`; $("batch-ok").disabled = !l.length; }
+$("pass").onclick = () => { stash(); $("batch-list").replaceChildren(...clean().map((d) => E("li", {}, E("label", {}, E("input", { type: "checkbox", value: d.id, checked: true, onchange: count }), E("span", {}, `${d.who}，${d.why}`, E("span", {}, d.tip[2])), E("b", {}, money(d.sum)))))); count(); $("batch").showModal(); $("batch-ok").focus(); };
+$("batch-no").onclick = () => $("batch").close(); $("batch-ok").onclick = () => { const l = chosen(); $("batch").close(); settle(l, "ok", `已通过 ${l.length} 笔，退 ${total(l)}`); };
 $("toast").onmouseenter = $("toast").onfocusin = () => clearTimeout(timer);
 $("toast").onmouseleave = arm; $("toast").addEventListener("focusout", arm);
-$("undo").onclick = () => { last.state = "todo"; filter = "todo"; $("q").value = ""; hide(); pick(last.id); };
+$("undo").onclick = () => { last.forEach((d) => { d.state = "todo"; }); filter = "todo"; $("q").value = ""; clearTimeout(timer); $("toast").hidden = true; current = from; close(); shift(render); focusRow(); };
 $("ok").onclick = () => decide("ok"); $("no").onclick = () => open("no"); $("ask").onclick = () => open("ask");
-$("cancel").onclick = () => { close(); focusRow(); };
-$("duty").onchange = () => { data.find((x) => x.id === current).duty = $("duty").value; $("duty-note").textContent = DUTY[$("duty").value]; };
+$("cancel").onclick = () => { stash(); close(); focusRow(); };
 $("form").onsubmit = (e) => { e.preventDefault(); const r = $("reason").value.trim(); if (!r) { $("msg").textContent = mode === "no" ? "请写明原因，客户需要知道怎么补充材料。" : "请写明需要补充什么。"; $("reason").focus(); return; } decide(mode, r); };
 $("zoom").onclick = () => $("zoom").close();
-$("q").oninput = () => { render(); close(); };
-document.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filter = b.dataset.f; render(); close(); });
+$("q").oninput = () => { stash(); close(); render(); };
+document.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { stash(); filter = b.dataset.f; close(); render(); });
 document.addEventListener("keydown", (e) => {
-  if (e.isComposing || $("zoom").open) return;
-  if (e.target === $("reason")) { if (e.key === "Escape") $("cancel").click(); if (e.key === "Enter" && e.ctrlKey) $("form").requestSubmit(); return; }
+  if (e.isComposing || $("zoom").open || $("batch").open) return;
+  if (e.target === $("reason")) { if (e.key === "Escape") $("cancel").click(); if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("form").requestSubmit(); return; }
   if (e.target === $("q")) { if (e.key === "Escape") { $("q").value = ""; render(); focusRow(); } return; }
-  if (e.ctrlKey || e.metaKey || e.altKey || e.target === $("duty")) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !$("toast").hidden) { e.preventDefault(); $("undo").click(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.target.name === "duty" && e.key.startsWith("Arrow"))) return;
   const run = { j: () => move(1), ArrowDown: () => move(1), k: () => move(-1), ArrowUp: () => move(-1), a: () => decide("ok"), r: () => open("no"), s: () => open("ask"), "/": () => $("q").focus() }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (run) { e.preventDefault(); run(); }
 });

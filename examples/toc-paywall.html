@@ -54,8 +54,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .app { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
 .scene { position: relative; min-height: 372px; flex: 1; display: flex; flex-direction: column; background: var(--bg); }
 .scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; filter: brightness(var(--dim, 1)); }
-.scene > img.in { animation: show 400ms ease-out; }
-@keyframes show { from { opacity: 0; } }
+/* 付完款，同一张照片留在原处，只有下面的内容换掉 */
+::view-transition { pointer-events: none; } ::view-transition-group(place) { animation-duration: .4s; animation-timing-function: var(--ease-out); } ::view-transition-old(place), ::view-transition-new(place) { width: 100%; height: 100%; object-fit: cover; }
 /* 只为了让字看得清 */
 .scene::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, var(--bg) 92%); }
 .scene > :not(img) { position: relative; z-index: 1; }
@@ -122,7 +122,7 @@ h1 { font-size: 26px; line-height: 34px; font-weight: 600; text-wrap: balance; }
   </div>
   <section class="done" id="done" hidden>
     <div class="scene"><img id="photo2" alt=""><div class="say"><h1 id="done-title" tabindex="-1"></h1><p class="lead" id="done-text"></p></div></div>
-    <div class="receipt"><dl id="receipt"></dl><button class="cta" id="back">回到播放</button></div>
+    <div class="receipt"><dl id="receipt"></dl><button class="cta" id="back">暂停</button></div>
   </section>
 </div>
 <script>
@@ -134,15 +134,21 @@ const places = [
   { name: "河口湖", full: "日本河口湖，岸边的浪", photo: "fuji-lake", alt: "富士山和清早的湖面", dim: .5 },
   { name: "漓江", full: "桂林漓江，夜里的虫鸣", photo: "guilin-mist", alt: "漓江晨雾", dim: .45 },
 ];
-let place = places[0];
-function go(p) {
-  place = p;
-  for (const id of ["photo", "photo2"]) { const m = $(id); m.src = `img/${p.photo}.jpg`; m.alt = p.alt; m.style.setProperty("--dim", p.dim); m.classList.remove("in"); void m.offsetWidth; m.classList.add("in"); }
+// 记住上次听的地方，下次打开还是它
+let place = places[0]; try { place = places.find((p) => p.name === localStorage.getItem("sleep-place")) ?? place; } catch {}
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function go(p, thumb) {
+  place = p; try { localStorage.setItem("sleep-place", p.name); } catch {} const m = $("photo"), old = thumb && !calm() && m.cloneNode();
+  if (old) { old.removeAttribute("id"); old.alt = ""; m.before(old); }
+  for (const id of ["photo", "photo2"]) { $(id).src = `img/${p.photo}.jpg`; $(id).alt = p.alt; $(id).style.setProperty("--dim", p.dim); }
+  // 新的画面从点到的那张小图铺开
+  if (old) { const a = thumb.getBoundingClientRect(), b = m.getBoundingClientRect(), at = `at ${a.left + a.width / 2 - b.left}px ${a.top + a.height / 2 - b.top}px`; m.style.clipPath = `circle(0 ${at})`;
+    m.decode().catch(() => {}).then(() => { m.style.clipPath = ""; m.animate([{ clipPath: `circle(26px ${at})` }, { clipPath: `circle(${Math.hypot(b.width, b.height)}px ${at})` }], { duration: 480, easing: "cubic-bezier(.4, 0, .2, 1)" }).finished.finally(() => old.remove()); }); }
   $("now").textContent = `正在播放：${p.full}`; $("title").textContent = `${p.name}的声音 23:30 会停`;
 }
-$("places").append(...places.map((p, i) => {
-  const l = document.createElement("label"), r = Object.assign(document.createElement("input"), { type: "radio", name: "place", checked: !i, onchange: () => go(p) });
-  l.append(r, Object.assign(document.createElement("img"), { src: `img/${p.photo}.jpg`, alt: "" }), Object.assign(document.createElement("span"), { textContent: p.name })); return l;
+$("places").append(...places.map((p) => {
+  const l = document.createElement("label"), r = Object.assign(document.createElement("input"), { type: "radio", name: "place", checked: p === place, onchange: () => go(p, im) }), im = Object.assign(document.createElement("img"), { src: `img/${p.photo}.jpg`, alt: "" });
+  l.append(r, im, Object.assign(document.createElement("span"), { textContent: p.name })); return l;
 }));
 go(place);
 const plans = { year: { name: "一年", price: 88, months: 12 }, month: { name: "一个月", price: 15, months: 1 } };
@@ -155,9 +161,15 @@ function update() {
   $("buy").textContent = `开通${p.name}，支付 ¥${p.price}`;
   $("error").hidden = true;
 }
+// 付完或跳过以后就是播放页，不再回到付费页
 function finish(title, text, rows) {
+  if (!document.startViewTransition || calm()) { show(title, text, rows); return; }
+  $("photo").style.viewTransitionName = "place"; const v = document.startViewTransition(() => { $("photo").style.viewTransitionName = ""; show(title, text, rows); $("photo2").style.viewTransitionName = "place"; });
+  v.ready.catch(() => {}); v.finished.finally(() => { $("photo2").style.viewTransitionName = ""; });
+}
+function show(title, text, rows) {
   $("offer").hidden = true; $("done").hidden = false;
-  $("done-title").textContent = title; $("done-text").textContent = text;
+  $("done-title").textContent = title; $("done").dataset.until = text; $("done-text").textContent = `${place.full}。${text}`;
   $("receipt").replaceChildren(...rows.map(([k, v]) => { const d = document.createElement("div"), t = document.createElement("dt"), x = document.createElement("dd"); t.textContent = k; x.textContent = v; d.append(t, x); return d; }));
   $("receipt").hidden = !rows.length;
   $("done-title").focus({ preventScroll: true }); scrollTo(0, 0);
@@ -170,13 +182,14 @@ $("buy").onclick = () => {
   setTimeout(() => {
     busy = false; $("buy").removeAttribute("aria-disabled");
     if (failNext) { failNext = false; update(); $("error").textContent = "支付没有完成，没有扣款。可以再试一次。"; $("error").hidden = false; return; }
-    finish("今晚会响到 6:40", `${place.full}。放心锁屏，声音不会断。`, [["方案", p.name], ["已支付", `¥${p.price}`], ["下次续费", renewal(p)]]);
+    finish("今晚会响到 6:40", "放心锁屏，声音不会断。", [["方案", p.name], ["已支付", `¥${p.price}`], ["下次续费", renewal(p)]]);
   }, 900);
 };
-const free = () => finish("好，播放到 23:30", `${place.full}。最后 1 分钟会慢慢变轻。`, []);
+const free = () => finish("好，播放到 23:30", "最后 1 分钟会慢慢变轻。", []);
 $("close").onclick = free; $("skip").onclick = free;
 $("restore").onclick = () => { $("error").textContent = "这个账号没有可恢复的购买记录。"; $("error").hidden = false; };
-$("back").onclick = () => { $("done").hidden = true; $("offer").hidden = false; update(); };
+let playing = true;
+$("back").onclick = () => { playing = !playing; $("back").textContent = playing ? "暂停" : "继续播放"; $("done-text").textContent = playing ? `${place.full}。${$("done").dataset.until}` : "已经暂停，再点一下接着放。"; };
 update();
 </script>
 </body>

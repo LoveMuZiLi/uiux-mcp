@@ -21,7 +21,7 @@ button { background: none; border: 0; padding: 0; }
 .books button { width: 100%; min-height: 30px; padding: 4px 10px; border-radius: 6px; display: flex; justify-content: space-between; gap: 8px; text-align: left; }
 .books button:hover, .new:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .books [aria-current] { background: var(--sel); font-weight: 600; } .books span { color: var(--muted); font-weight: 400; } .books [aria-current] span { color: var(--text); }
-.new { height: 32px; border-radius: 6px; text-align: left; padding: 0 10px; }
+.new { height: 32px; border-radius: 6px; text-align: left; padding: 0 10px; display: flex; justify-content: space-between; align-items: center; } .new span { color: var(--muted); }
 .list { background: var(--list); border-right: 1px solid var(--line); display: grid; grid-template-rows: 52px 1fr; min-height: 0; }
 .find { padding: 11px 12px; } .find input { width: 100%; height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--control); background: var(--bg); } .find input::placeholder { color: var(--muted); opacity: 1; }
 .items { overflow: auto; padding: 0 8px 12px; }
@@ -57,15 +57,16 @@ dialog h2 { font-size: 15px; margin-bottom: 12px; } dialog textarea { width: 100
 </head>
 <body>
 <!-- 左上角三个窗口按钮由系统绘制，这里只画出位置 -->
-<nav class="side" aria-label="书"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="books" id="books"></div><button class="new" id="new">添加摘录</button></nav>
+<nav class="side" aria-label="书"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="books" id="books"></div><button class="new" id="new" title="在别处复制一段书摘，回到这里按 ⌘V，书名和页码会自动认出来">添加摘录<span>⌘V</span></button></nav>
 <section class="list" aria-label="摘录列表"><div class="find"><input id="q" type="search" placeholder="搜原文，也搜你写过的话" aria-label="搜索摘录"></div><div class="items" id="items"></div></section>
 <main class="page"><div class="bar"><p id="status" role="status"></p><button id="undo" hidden>撤销</button><button id="copy">拷贝原文和出处</button><button id="del">删除</button></div><div class="sheet" id="sheet"></div></main>
-<dialog id="add" aria-labelledby="add-title"><form id="form" novalidate><h2 id="add-title">添加摘录</h2><textarea id="a-text" aria-label="原文" placeholder="粘贴或输入原文" aria-describedby="a-err"></textarea><p class="err" id="a-err" role="alert" hidden></p><div class="row"><div><label for="a-book">书名</label><input id="a-book" list="names"><datalist id="names"></datalist></div><div><label for="a-page">页码</label><input id="a-page" inputmode="numeric"></div></div><div class="acts"><button type="button" id="a-no">取消</button><button class="main">添加</button></div></form></dialog>
+<dialog id="add" aria-labelledby="add-title"><form id="form" novalidate><h2 id="add-title">添加摘录</h2><textarea id="a-text" aria-label="原文" placeholder="粘贴原文，里面有书名和页码的话会自动填好" aria-describedby="a-err"></textarea><p class="err" id="a-err" role="alert" hidden></p><div class="row"><div><label for="a-book">书名</label><input id="a-book" list="names"><datalist id="names"></datalist></div><div><label for="a-page">页码</label><input id="a-page" inputmode="numeric"></div></div><div class="acts"><button type="button" id="a-no">取消</button><button class="main">添加</button></div></form></dialog>
 <script>
 const $ = (id) => document.getElementById(id), E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 /* 摘录都出自公有领域作品，页码、日期和批注是示例。before 是前文，只看不改 */
 const WHO = { 呐喊: "鲁迅", 荷塘月色: "朱自清", 故都的秋: "郁达夫", 陶庵梦忆: "张岱", 浮生六记: "沈复", 东坡志林: "苏轼" };
 let notes = [
+  // 改动存在这台电脑上，下次打开还在
   { book: "陶庵梦忆", title: "湖心亭看雪", page: 48, day: "12 月 26 日", before: "大雪三日，湖中人鸟声俱绝。是日更定矣，余拏一小舟，拥毳衣炉火，独往湖心亭看雪。", text: "雾凇沆砀，天与云与山与水，上下一白。湖上影子，惟长堤一痕、湖心亭一点、与余舟一芥、舟中人两三粒而已。", mine: "量词越用越小：一痕、一点、一芥、两三粒。人是最小的那个。写空旷不用说“空旷”，把人缩小就行。", tag: "写景" },
   { book: "东坡志林", title: "记承天寺夜游", page: 3, day: "12 月 21 日", before: "遂至承天寺寻张怀民。怀民亦未寝，相与步于中庭。", text: "庭下如积水空明，水中藻、荇交横，盖竹柏影也。何夜无月？何处无竹柏？但少闲人如吾两人者耳。", mine: "先让人以为真的是水，最后才说是影子。顺序换过来就没意思了。", tag: "写景" },
   { book: "呐喊", title: "故乡", page: 76, day: "12 月 14 日", before: "我在朦胧中，眼前展开一片海边碧绿的沙地来，上面深蓝的天空中挂着一轮金黄的圆月。我想：", text: "希望是本无所谓有，无所谓无的。这正如地上的路；其实地上本没有路，走的人多了，也便成了路。", mine: "常被人只引后半句。连着前半句看，没有那么乐观，像是在说服自己。", tag: "" },
@@ -73,7 +74,9 @@ let notes = [
   { book: "故都的秋", title: "故都的秋", page: 112, day: "11 月 8 日", before: "", text: "秋天，无论在什么地方的秋天，总是好的；可是啊，北国的秋，却特别地来得清，来得静，来得悲凉。", mine: "", tag: "" },
   { book: "浮生六记", title: "闲情记趣", page: 52, day: "10 月 19 日", before: "", text: "余忆童稚时，能张目对日，明察秋毫。见藐小微物，必细察其纹理，故时有物外之趣。", mine: "给女儿讲观察日记可以用这一段。", tag: "" },
 ].map((n, i) => ({ ...n, id: i + 1 }));
-let book = "", current = 1, gone = null, timer;
+try { notes = JSON.parse(localStorage.getItem("notes")) ?? notes; } catch {}
+const keep = () => { try { localStorage.setItem("notes", JSON.stringify(notes)); return true; } catch { return false; } }, calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let book = "", current = notes[0]?.id, back = null, timer;
 const words = () => $("q").value.trim(), from = (n) => `${WHO[n.book] ? WHO[n.book] + "，" : ""}《${n.book}》${n.page ? `第 ${n.page} 页` : ""}`;
 const shown = () => notes.filter((n) => (!book || (book === "空" ? !n.mine : n.book === book)) && (!words() || [n.text, n.mine, n.book, n.title, n.before, WHO[n.book] ?? ""].some((s) => s.includes(words()))));
 const lit = (s) => words() ? s.split(words()).flatMap((x, i) => i ? [E("mark", {}, words()), x] : [x]) : [s];
@@ -87,13 +90,13 @@ function list() {
   const l = shown();
   $("items").replaceChildren(...(l.length ? l.map((n) => {
     const e = E("button", { onclick: () => { current = n.id; render(); focusItem(); } }, E("q", {}, ...lit(n.text)), ...(n.mine ? [E("em", {}, ...lit(n.mine))] : []), E("small", {}, `${n.book}，${n.day}`));
-    if (n.id === current) e.setAttribute("aria-current", "true"); return e;
+    e.dataset.id = n.id; if (n.id === current) e.setAttribute("aria-current", "true"); return e;
   }) : [E("p", { className: "none" }, words() ? "没有找到。只记得大意时，可以搜你当时写的话。" : "这里还没有摘录。")]));
 }
 function page() {
   const n = notes.find((x) => x.id === current); $("copy").hidden = $("del").hidden = !n;
   if (!n) { $("sheet").replaceChildren(); return; }
-  const t = E("textarea", { id: "mine", value: n.mine, placeholder: "这句话让你想到什么？", oninput: () => { n.mine = t.value; clearTimeout(timer); $("saved").textContent = "正在保存"; timer = setTimeout(() => { if ($("saved")) $("saved").textContent = "已保存"; side(); list(); }, 400); } });
+  const t = E("textarea", { id: "mine", value: n.mine, placeholder: "这句话让你想到什么？", oninput: () => { n.mine = t.value; clearTimeout(timer); $("saved").textContent = "正在保存"; timer = setTimeout(() => { const ok = keep(); if ($("saved")) $("saved").textContent = ok ? "已保存" : "没有存上，先别关窗口"; side(); list(); }, 400); } });
   const near = notes.filter((x) => x.id !== n.id && n.tag && x.tag === n.tag);
   $("sheet").replaceChildren(E("article", {}, E("h1", { className: "from" }, n.title || n.book, E("span", {}, `${from(n)}，${n.day}`)),
     E("p", { className: "text" }, E("span", { className: "ctx" }, n.before), E("b", {}, ...lit(n.text))),
@@ -101,24 +104,52 @@ function page() {
     ...(near.length ? [E("section", { className: "near" }, E("h2", {}, `也标了“${n.tag}”`), ...near.map((x) => E("button", { onclick: () => { book = ""; $("q").value = ""; current = x.id; render(); focusItem(); } }, E("q", {}, x.text), E("span", {}, x.title))))] : [])));
 }
 function render() { const l = shown(); if (!l.some((n) => n.id === current)) current = l[0]?.id; side(); list(); page(); }
+// 列表变化时，留下的条目滑到新位置，新来的淡入，看得出是哪一条走了、哪一条来了
+function shift(change) {
+  const old = new Map([...$("items").querySelectorAll("[data-id]")].map((e) => [e.dataset.id, e.getBoundingClientRect().top])); change(); if (calm()) return;
+  $("items").querySelectorAll("[data-id]").forEach((e) => { const y = old.get(e.dataset.id), d = y - e.getBoundingClientRect().top; if (y === undefined) e.animate([{ opacity: 0, transform: "scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" }); else if (d) e.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2, .8, .2, 1)" }); });
+}
+// 从粘贴的文字里认出书名和页码，例如：原文…… ——鲁迅《呐喊》第 76 页
+function parse(raw) {
+  const lines = raw.trim().split(/\s*\n\s*/), hit = lines.findIndex((l, i) => /《.+?》/.test(l) && (i || /[—–-]{1,2}[^—–-]*《[^》]+》[^。！？]*$/.test(l))), src = lines.findIndex((l, i) => i && /^(摘录来自|摘自|Excerpt From)/i.test(l));
+  let text = lines, tail = "", name = "";
+  if (src > 0) { text = lines.slice(0, src); tail = lines.slice(src).join(" "); name = tail.match(/《(.+?)》/)?.[1] ?? (lines[src].replace(/^(摘录来自|摘自|Excerpt From)\s*[:：]?\s*/i, "") || lines[src + 1] || ""); }
+  else if (hit > 0) { text = lines.slice(0, hit); tail = lines.slice(hit).join(" "); name = tail.match(/《(.+?)》/)[1]; }
+  else if (hit === 0) { const m = lines[0].match(/^(.*?)\s*[—–-]{1,2}([^—–-]*《([^》]+)》.*)$/); text = [m[1]]; tail = m[2]; name = m[3]; }
+  return { text: text.join("\n").replace(/^[“"]([\s\S]*)[”"]$/, "$1").trim(), book: name.trim(), page: tail.match(/第\s*(\d+)\s*页|\bp{1,2}\.?\s*(\d+)/i)?.slice(1).find(Boolean) ?? "" };
+}
+function insert({ text, book: b, page: pg }) {
+  const d = new Date(), n = { id: Math.max(0, ...notes.map((x) => x.id)) + 1, book: b, title: "", page: pg, day: `${d.getMonth() + 1} 月 ${d.getDate()} 日`, before: "", text, mine: "", tag: "" };
+  shift(() => { notes.unshift(n); book = ""; $("q").value = ""; current = n.id; render(); }); keep(); $("mine").focus();
+  offer(() => { notes = notes.filter((x) => x !== n); }, "已撤销添加");
+}
+const offer = (fn, done = "已恢复") => { back = () => { fn(); return done; }; $("undo").hidden = false; };
 const say = (s) => { $("status").textContent = s; };
-$("q").oninput = render;
+$("q").oninput = () => shift(render);
 $("copy").onclick = async () => { const n = notes.find((x) => x.id === current); try { await navigator.clipboard.writeText(`${n.text}\n${from(n)}`); say("已拷贝原文和出处，没有带上你的想法"); } catch { say("没有拷贝成功，请选中文字再按 ⌘C"); } };
-$("del").onclick = () => { const i = notes.findIndex((n) => n.id === current); gone = { n: notes[i], i }; notes.splice(i, 1); current = (notes[i] ?? notes[i - 1])?.id; render(); say(`已删除《${gone.n.book}》的一条摘录`); $("undo").hidden = false; $("undo").focus(); };
-$("undo").onclick = () => { if (!gone) return; notes.splice(gone.i, 0, gone.n); current = gone.n.id; gone = null; $("undo").hidden = true; render(); say("已恢复"); focusItem(); };
-$("new").onclick = () => { $("form").reset(); $("a-err").hidden = true; $("a-book").value = book && book !== "空" ? book : ""; $("add").showModal(); };
+$("del").onclick = () => { const l = shown(), k = l.findIndex((n) => n.id === current), i = notes.indexOf(l[k]), n = l[k]; notes.splice(i, 1); current = (l[k + 1] ?? l[k - 1])?.id; shift(render); keep(); say(`已删除《${n.book}》的一条摘录`); offer(() => { notes.splice(i, 0, n); current = n.id; }); $("undo").focus(); };
+$("undo").onclick = () => { if (!back) return; const done = back(); back = null; $("undo").hidden = true; shift(render); keep(); say(done); focusItem(); };
+// 取消以后再打开，刚才写的还在
+$("new").onclick = () => { $("a-err").hidden = true; if (!$("a-book").value) $("a-book").value = book && book !== "空" ? book : ""; $("add").showModal(); };
+$("a-text").onpaste = (e) => { const got = parse(e.clipboardData.getData("text")); if (!got.book) return; e.preventDefault(); $("a-text").setRangeText(got.text, $("a-text").selectionStart, $("a-text").selectionEnd, "end"); $("a-book").value = got.book; if (got.page) $("a-page").value = got.page; };
+document.addEventListener("paste", (e) => {
+  if ($("add").open || /TEXTAREA|INPUT/.test(e.target.tagName)) return; const got = parse(e.clipboardData.getData("text")); if (!got.text) return; e.preventDefault();
+  if (got.book) { insert(got); say(`已添加，认出是《${got.book}》${got.page ? `第 ${got.page} 页` : ""}`); return; }
+  $("new").click(); $("a-text").value = got.text; $("a-book").focus(); $("a-err").textContent = "没有认出书名，补上就能添加"; $("a-err").hidden = false;
+});
 $("a-no").onclick = () => $("add").close();
 $("form").onsubmit = (e) => {
   e.preventDefault(); const text = $("a-text").value.trim(), b = $("a-book").value.trim();
   if (!text || !b) { $("a-err").textContent = !text ? "先贴上原文" : "写上书名，以后才找得到出处"; $("a-err").hidden = false; (text ? $("a-book") : $("a-text")).focus(); return; }
-  const d = new Date(), n = { id: Math.max(0, ...notes.map((x) => x.id)) + 1, book: b, title: "", page: $("a-page").value.trim(), day: `${d.getMonth() + 1} 月 ${d.getDate()} 日`, before: "", text, mine: "", tag: "" };
-  notes.unshift(n); book = ""; $("q").value = ""; current = n.id; $("add").close(); render(); say("已添加"); $("mine").focus();
+  const page = $("a-page").value.trim(); $("form").reset(); $("add").close(); insert({ text, book: b, page }); say("已添加");
 };
 document.addEventListener("keydown", (e) => {
   const cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(); if ($("add").open || e.isComposing) return;
   if (cmd && k === "n") { e.preventDefault(); $("new").click(); }
   if (cmd && k === "f") { e.preventDefault(); $("q").select(); }
-  if (cmd && k === "z" && gone && !/TEXTAREA|INPUT/.test(e.target.tagName)) { e.preventDefault(); $("undo").click(); }
+  if (cmd && k === "z" && back && !/TEXTAREA|INPUT/.test(e.target.tagName)) { e.preventDefault(); $("undo").click(); }
+  if (e.target.closest?.("#items") && (k === "delete" || k === "backspace")) { e.preventDefault(); $("del").click(); }
+  if (e.target.id === "q" && k === "arrowdown") { e.preventDefault(); focusItem(); return; }
   if (e.target.closest?.("#items") && (k === "arrowdown" || k === "arrowup")) { e.preventDefault(); const l = shown(), n = l[l.findIndex((x) => x.id === current) + (k === "arrowdown" ? 1 : -1)]; if (n) { current = n.id; render(); focusItem(); } }
 });
 render();

@@ -53,7 +53,7 @@ function inspectLook({ tool }) {
   const smallIcon = (e) => [...e.querySelectorAll("svg,img,i,span,div")].some((x) => { const r = box(x); return r.width >= 12 && r.width <= 72 && Math.abs(r.width - r.height) < 3 && (x.matches("svg,img") || /^\p{Extended_Pictographic}/u.test(x.textContent.trim())); });
   add("等分的图标卡片", "内容分量不同就用不同的版式；能写成一段话或一张表的不要拆成卡片", all.filter((p) => {
     const k = [...p.children].filter((e) => all.includes(e));
-    if (k.length < 3 || p.matches("nav,ul[role=tablist],tr,table,[role=toolbar],[role=tablist]")) return false;
+    if (k.length < 3 || p.matches("nav,ul[role=tablist],tr,table,[role=toolbar],[role=tablist],[role=listbox],[role=grid]")) return false;
     const w = box(k[0]).width;
     return w > 140 && k.every((e) => Math.abs(box(e).width - w) < 3 && parseFloat(css(e).borderTopLeftRadius) >= 6 && !e.matches("button,a,label") && smallIcon(e) && (e.innerText ?? "").trim().length > 8);
   }));

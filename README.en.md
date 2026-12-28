@@ -8,25 +8,25 @@ There are two: `uiux-toc` for consumer products and `uiux-tob` for business prod
 
 Both include the working methods of two experts (in Chinese), which the AI follows throughout:
 
-- **[UX expert](skills/ux-expert/SKILL.md)**: what people need to decide, whether the evidence is on screen, and where the flow gets stuck
+- **[UX expert](skills/ux-expert/SKILL.md)**: what people need to decide, whether the evidence is on screen, where the flow gets stuck, and how to make the hardest step easy
 - **[UI designer](skills/ui-designer/SKILL.md)**: layout, hierarchy and detail based on real content and comparable products, without the usual AI look
 
 The order of work:
 
 1. List the key decisions and the evidence behind them (`expert_method`), then write a functional spec: flow, fields, states, errors, permissions and acceptance criteria (`ue_spec`, `check_ue_spec`)
-2. Decide what the screen is about, compare 3 layouts, then choose colors, type and component behavior (`design_direction`, `interaction_spec`)
-3. Build the screen
-4. Open it and measure what is hard to read, hard to tap or off the screen, then look for signs of AI templates and for screens that feel bare (`audit_page`, `check_ai_look`, `check_design_presence`)
-5. Click and type like a user, and check that every step responds (`test_flow`)
+2. Decide what the screen is about, compare 3 layouts, then choose colors and type (`design_direction`)
+3. Count the steps, remove what is not needed, and decide what to remember for people and which action they will remember (`interaction_design`, `interaction_spec`). For consumer products, pick motion effects and get the code (`motion_effects`). Then build the screen
+4. Open it and measure what is hard to read, hard to tap or off the screen, then look for signs of AI templates and for screens that feel bare (`audit_page`, `check_ai_look`, `check_design_presence`). For business screens, also check that people can work through a list without stopping and that the most prominent button does not contradict the evidence (`check_workbench`)
+5. Click, drag and type like a user. Check that every step responds, how many actions it took, and what is still there after a reload (`test_flow`)
 6. Have both experts review it, then score it against the acceptance criteria, and go back if it fails (`expert_review`, `quality_gate`)
 
-The design rules draw on public material from Linear, Microsoft, Apple, Google, Ant Design and others ([sources](docs/design-sources.md), in Chinese).
+Each server has 19 tools. The design rules draw on public material from Linear, Microsoft, Apple, Google, Ant Design and others ([sources](docs/design-sources.md), in Chinese).
 
 The guidance and reports are written in Chinese. You can prompt in English and ask your assistant to translate.
 
 ## Examples
 
-Eight examples in three groups: a showcase site, consumer products and business products.
+Nine examples in three groups: a showcase site, consumer products and business products. Each is plain HTML and JS with no libraries.
 
 An AI made them using this project's design directions, automatic checks and click-through tests, and revised them over several rounds. Not every one went through the full expert review. They are in Chinese. Companies, people and data are fictional. All photos are CC0 or public domain and free to use ([sources](examples/img/CREDITS.md)). The quoted text shows how you might ask. Results will differ each time.
 
@@ -40,11 +40,13 @@ The links open source code. Download the repository and open the files in a brow
 
 ![A full-screen sunrise photo of Moraine Lake, with the place name at the bottom left and a January to December bar along the bottom](docs/scenery.webp)
 
-![Further down, a wall of twelve photos of different sizes, one place for each month](docs/scenery-year.webp)
+![Sliding along the month bar changes the picture with your hand. Further down, a photo on the wall grows to full screen and shrinks back](docs/scenery-use.webp)
 
 **UX**: It opens on the current month, so there is nothing to choose first. It also says what time of day to go and what could make the trip a waste.
 
 **UI**: The photo fills the screen and text stays in the bottom left corner. The twelve photos come from twelve places, and the whole picture changes with the month.
+
+**Interaction**: Hold the month bar and slide, like flipping a calendar. Click a photo on the wall and it grows from its place to full screen. Going back shrinks it into place. On phones, swipe.
 
 [Page](examples/toc-scenery.html), which also works on phones.
 
@@ -56,7 +58,7 @@ The links open source code. Download the repository and open the files in a brow
 
 ![Photo renaming app: seven places and photos that need attention on the left, a wall of photos filling the window, each with its new file name](docs/photos.webp)
 
-**UX**: Cameras often stay on home time while travelling, which puts photos on the wrong day, so times are converted to local time and the camera's original date is shown. Photos from WeChat have no capture time and are flagged. Ctrl+Z restores all the old names.
+**UX**: Cameras often stay on home time while travelling, which puts photos on the wrong day, so times are converted to local time and the camera's original date is shown. Photos from WeChat have no capture time and are flagged. Ctrl+Z goes back one step at a time. Photos filed under the wrong place can be dragged to the right one, and the numbers update.
 
 **UI**: Photos fill the window, with each new name written on its photo. The settings fit in two rows at the top instead of a whole panel.
 
@@ -68,7 +70,7 @@ The links open source code. Download the repository and open the files in a brow
 
 ![Reading notes app: a list of excerpts in the middle, and on the right a classical Chinese passage with underlining and the reader's own thoughts in red below](docs/notes.webp)
 
-**UX**: Months later, a sentence alone does not tell you why you marked it, so the surrounding text, page number and your thoughts are kept. Search covers both the book's words and yours.
+**UX**: Months later, a sentence alone does not tell you why you marked it, so the surrounding text, page number and your thoughts are kept. Search covers both the book's words and yours. Paste a passage with ⌘V and the title and page are filled in, so only your thought is left to write.
 
 **UI**: The book is set in a serif face and your words are red, like notes in a margin. Only your words have color. That is deliberate, and the automatic check does point out the lack of color.
 
@@ -84,7 +86,7 @@ The links open source code. Download the repository and open the files in a brow
   <img src="docs/coffee-check.webp" width="250" alt="Checking each drink, the quantity and the total before paying, with the amount and pickup time on the button">
 </p>
 
-**UX**: Regulars mostly order the same drink, so the first button is "one more". Extra costs are written on the options. If payment fails, the order is still there to pay again.
+**UX**: Regulars mostly order the same drink, so the first button is "one more". Extra costs are written on the options. Your last size, milk and sugar are remembered, and the bag survives a reload. If payment fails, the order is still there to pay again.
 
 **UI**: Large blocks of yellow and an oversized cup make the shop easy to remember. The main button is within reach of the thumb.
 
@@ -101,9 +103,21 @@ The links open source code. Download the repository and open the files in a brow
 
 **UX**: A white page is harsh at bedtime, so it is always dark. The price, renewal date and how to cancel are right above the pay button.
 
-**UI**: The place being played fills the screen, and tapping another place changes the picture. The main color comes from the northern lights.
+**UI**: The place being played fills the screen, and tapping another place spreads the new picture out from your finger. The main color comes from the northern lights.
 
 [Page](examples/toc-paywall.html). The example has no real audio or payment.
+
+#### Motion samples, desktop web
+
+> Use uiux-toc to build a page of motion samples, with bold and gentle effects kept apart. I want to try each one by hand and in slow motion
+
+![Motion samples: a photo grows from its place, a new picture spreads from the pointer, a card is thrown away, tiles flip to a new scene, an item settles into a list, water rises in a glass](docs/motion-use.webp)
+
+**UX**: Names alone do not help you choose, so each effect comes with something people would really use it for. You can slow it down or see what is left when motion is turned off.
+
+**UI**: Six bold effects: grow in place, spread from the finger, tilt, throw, flipping tiles and rolling numbers. Use one per page at most. Six gentle ones for everyday use: breathe, dissolve, settle, draw, pour and unfold.
+
+[Page](examples/toc-motion.html) · [Code](examples/motion.js). Each function can be copied on its own, and `motion_effects` returns this same code.
 
 ### Business products
 
@@ -111,11 +125,13 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-tob to build a refund approval page for desktop web. Managers go through refunds one by one all day and should not need the mouse
 
-![Refund approvals: pending list on the left, the warehouse packing photo beside the customer's opened box in the middle, checks and approval buttons on the right](docs/refunds.webp)
+![Refund approvals: a queue with check results on each row, packing and unboxing photos in the middle with a strip showing the problem happened at the warehouse, and two failed checks on the right, where the most prominent button asks the customer for more](docs/refunds.webp)
 
-**UX**: Managers are deciding whether a refund is justified, so each kind shows its own evidence: packing and unboxing photos for an empty box, a temperature log for cold chain, shipping weight for missing items. When unsure, they can ask the customer for more.
+**UX**: Managers are deciding whether a refund is justified, so the system checks first and writes a suggestion with a reason. When evidence is missing, the most prominent button is "ask the customer", not "approve". Refunds that pass every check can be approved together: they are listed first, and one undo brings them all back.
 
-**UI**: The evidence gets the most space. Checks and buttons stay on the right, next to it.
+**UI**: The evidence gets the most space and changes with the reason: photos, a two-column comparison or a temperature curve. A strip below shows who had the goods for how long, and where it went wrong.
+
+**Interaction**: Point at a check and its evidence lights up. A approves, S asks for more, R rejects, and the next one comes up by itself.
 
 [Page](examples/tob-refunds.html) · [Functional spec](examples/tob-refunds.ue.md)
 
@@ -123,11 +139,13 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-tob to build a performance page for a coffee chain, desktop web. An area manager runs 12 stores and wants to know each morning which one is off, why, and whether to contact the store manager
 
-![Store performance: 12 stores ranked by difference from usual on the left, hourly sales of one store on the right with the grinder outage marked](docs/stores.webp)
+![Store performance: one row per store and one cell per hour, coral where sales were below usual. Dragging across four cells shows how much was lost, next to a chart, clues and a message to the store manager](docs/stores-use.webp)
 
-**UX**: The manager needs to know which stores need attention, so the title says three sold less than usual. "Usual" is the average of the last four Sundays, so a Sunday is never compared with a Saturday. Clues from equipment, delivery and refunds sit together, with a message to the store manager right below.
+**UX**: The manager needs to know which stores need attention, so the title says three sold clearly less. "Usual" is the average of the last four Sundays, so a Sunday is never compared with a Saturday. Clues from equipment, delivery and refunds sit together, with a message to the store manager right below.
 
-**UI**: There is no row of big numbers. One column of bars shows the difference, and one chart shows what time it went wrong.
+**UI**: Twelve stores and fifteen hours fit in one picture. Coral is less than usual, blue is more, and normal hours nearly fade out. Pine green is kept for the selected store and the button to press. A broken grinder or a late opening shows at a glance.
+
+**Interaction**: Drag across the hours to see the difference for that stretch. Click a clue to mark its time on the chart.
 
 [Page](examples/tob-stores.html)
 
@@ -135,11 +153,13 @@ The links open source code. Download the repository and open the files in a brow
 
 > Use uiux-tob to build a delivery scheduling page for desktop web. Dispatchers watch it all day, fit late orders into 8 trucks and deal with delays
 
-![Delivery scheduling: a day's timeline for 8 trucks. With one order selected, green marks where it fits and the extra distance](docs/dispatch.webp)
+![Delivery scheduling: an order is carried across the trucks, showing the departure time and extra distance live and turning red where there is no freezer. It is dropped, then the rest are scheduled in one click](docs/dispatch-use.webp)
 
-**UX**: Selecting an order marks only the gaps where it fits, with the extra distance. The shortest detour is filled in. Trucks that cannot take it say why, such as no freezer or arriving too late. Mistakes can be undone.
+**UX**: Dispatchers look for gaps, so each truck's free time is written out and finished stops shrink to "2 delivered". Delays sit at the very top and open into an action: text the customers.
 
-**UI**: It is dark because people watch it for hours. Everything else dims when an order is selected, and green only ever means "fits here".
+**UI**: It reads like an open calendar. Stops to deliver are pale blue, places that fit are green, and only late stops are solid red, so they are seen first. It follows the system's light or dark mode.
+
+**Interaction**: Carry an order across the trucks and the departure time and detour change as you go. Trucks that cannot take it say why. You can also click, press the truck number, or schedule everything at once. All of it can be undone.
 
 [Page](examples/tob-dispatch.html)
 
@@ -194,6 +214,8 @@ Name the server and say what you want.
 
 > Use uiux-tob to check `http://localhost:3000/orders` as a desktop web app, and rank the issues
 
+> Use uiux-toc to add some gentle motion to this page
+
 To check an Electron app, start it with `--remote-debugging-port=9222`, then ask:
 
 > Use uiux-toc to check the Windows app, cdp_url is `http://127.0.0.1:9222`
@@ -213,9 +235,10 @@ It asks for three things that are true only of your product. Be specific, such a
 ## What it checks
 
 - Contrast, text size, tap targets, labels, keyboard focus, and overflow at several screen widths
-- Response time, layout shift, focus and errors while clicking through a flow
+- Response time, layout shift, focus, errors and number of actions while clicking and dragging through a flow
 - Signs of AI-made design, such as purple gradients, rows of equal icon cards and buzzwords
 - Screens that feel bare: no clear subject, flat type sizes or large empty areas
+- Business screens where "approve" stands out although checks failed, the main button is off a small screen, or the list ignores arrow keys
 - Missing states, missing error handling and vague wording in functional specs
 
 ## Platforms

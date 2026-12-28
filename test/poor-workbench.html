@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>审批（故意做错的样例）</title>
+<style>
+body { margin: 0; font: 14px/20px sans-serif; display: grid; grid-template-columns: 76px 280px 1fr 300px; min-height: 900px; }
+.row { padding: 10px; cursor: pointer; border-bottom: 1px solid #ddd; }
+nav { background: #14272b; }
+u { text-decoration: underline dotted; }
+.r { color: #b0241c; }
+.g { color: #17693b; }
+button { height: 34px; padding: 0 16px; border: 1px solid #888; background: #fff; }
+.main { background: #14549b; color: #fff; margin-top: 760px; }
+</style></head>
+<body>
+<nav></nav><div><div class="row" tabindex="0">报销 1001</div><div class="row" tabindex="0">报销 1002</div><div class="row" tabindex="0">报销 1003</div><div class="row" tabindex="0">报销 1004</div><div class="row" tabindex="0">报销 1005</div><div class="row" tabindex="0">报销 1006</div></div>
+<main><h2>报销 1001</h2><p>发票金额：<span>不符合</span></p><p><u>发票照片</u> <u>行程单</u></p><p class="r">缺少盖章</p><p class="r">金额不一致</p><p class="r">超过标准</p><p class="r">日期不对</p><p class="g">部门正确</p><p class="g">项目正确</p></main>
+<aside><button class="main">通过</button> <button>驳回</button> <button>转交</button> <button>加签</button></aside>
+</body></html>
