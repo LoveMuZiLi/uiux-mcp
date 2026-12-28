@@ -1,5 +1,6 @@
 // 通过真实的 stdio 连接启动两个服务，把每个工具都调用一遍
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -31,8 +32,8 @@ for (const pack of [toc, tob]) {
     return r;
   };
   try {
-    assert.equal((await client.listTools()).tools.length, 12);
-    ok("12 个工具");
+    assert.equal((await client.listTools()).tools.length, 14);
+    ok("14 个工具");
     const pr = async (a) => (await client.getPrompt({ name: "design_product", arguments: { product: "记账", platforms: "手机网页", ...a } })).messages[0].content.text;
     assert((await pr({})).includes("请先问我") && !(await pr({})).includes("undefined"));
     assert((await pr({ facts: "按箱签收", brand_color: "#0B6B41" })).includes("#0B6B41"));
@@ -71,11 +72,30 @@ for (const pack of [toc, tob]) {
     ok("视觉方向：全部配色达到对比度要求，任意品牌色可用");
 
     const rate = (n) => Object.fromEntries(Object.keys(RUBRIC).map((k) => [k, { score: n, evidence: "首屏截图中主按钮清晰可见", improve: "缩短标题" }]));
-    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, ai_look_issues: 0, scores: rate(4), ...a })).content[0].text;
+    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, ai_look_issues: 0, unmet_acceptance: 0, scores: rate(4), ...a })).content[0].text;
     assert(/轮：通过/.test(await gate({})));
-    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }, { ai_look_issues: 1 }]) assert((await gate(a)).includes("未通过"));
+    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }, { ai_look_issues: 1 }, { unmet_acceptance: 1 }]) assert((await gate(a)).includes("未通过"));
     assert((await gate({ scores: rate(5) })).includes("最弱的三处"));
     ok("质量关卡");
+
+    const lint = async (markdown) => (await call("check_ue_spec", { markdown })).content[0].text;
+    for (const flow of [undefined, ...Object.keys(pack.flows)]) {
+      const s = (await call("ue_spec", { feature: "测试", goal: "完成测试", platforms: PLATFORM_IDS, flow })).content[0].text;
+      const draft = s.slice(s.indexOf("# UE 功能规格"));
+      const r = await lint(draft);
+      assert(r.includes("处没有填写") && !r.includes("缺少章节"), r);
+      const filled = await lint(draft.replace(/【[^】]*】/g, "提交失败时"));
+      assert(!/没有填写|缺少章节|是空的|状态没有写|异常处理没有写/.test(filled), filled);
+    }
+    assert((await lint("## 1. 功能目标\n\n给出友好提示")).match(/缺少章节“验收标准”[\s\S]*含糊说法：友好提示/));
+    if (pack.id === "tob") {
+      const spec = await readFile(path.join(here, "../examples/tob-refunds.ue.md"), "utf8");
+      const good = await lint(spec);
+      assert(good.includes("结构完整") && !good.includes("建议改进") && good.includes("AC-6"), good);
+      assert((await lint(spec.replace(/^\| 登录过期.*\n/m, ""))).includes("登录过期"));
+      assert((await lint(spec.replace("AC-2", "AC-1"))).includes("编号重复"));
+    }
+    ok("UE 功能规格");
 
     const c = (await call("check_contrast", { foreground: "#777777", background: "#fff" })).content[0].text;
     assert.match(c, /4\.47:1[\s\S]*正文（4\.5:1）：不达标[\s\S]*3:1）：达标/);
@@ -113,6 +133,13 @@ for (const pack of [toc, tob]) {
     for (const [f, p] of [["good.html", "pc-web"], ["../examples/tob-refunds.html", "pc-web"], ["../examples/toc-paywall.html", "mobile-web"]]) {
       const t = await look({ url: page(f), platform: p });
       assert(t.includes("没有发现常见线索"), `${f}\n${t}`);
+    }
+    if (pack.id === "tob") {
+      // 按示例规格的验收标准实际操作
+      const ue = async (steps) => { const t = (await raw("test_flow", { platform: "pc-web", url: page("../examples/tob-refunds.html"), steps })).content[0].text; assert(t.includes("走通了") && !t.includes("需要注意"), t); };
+      await ue([{ action: "press", value: "j" }, { action: "press", value: "a", expect: "text=已通过 SO-20431" }, { action: "click", target: "#undo", expect: "[aria-selected=true]:has-text('SO-20431')" }]);
+      await ue([{ action: "press", value: "r" }, { action: "press", value: "Control+Enter", expect: "text=请写明原因" }, { action: "fill", target: "#reason:focus", value: "请补充照片" }, { action: "press", value: "Control+Enter", expect: "text=已驳回 SO-20418" }, { action: "press", value: "/" }, { action: "fill", target: "#q:focus", value: "不存在", expect: "text=清除搜索" }]);
+      ok("示例规格的验收标准");
     }
     assert((await look({ text: "一站式平台，让管理更简单" })).includes("发现 2 类"));
     assert((await look({ text: "订单已发货，预计周三送到。电量 80%，共 12 件。" })).includes("没有发现"));

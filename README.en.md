@@ -95,12 +95,12 @@ There is **no house style**. The more specific your product facts and brand colo
 ## Workflow
 
 ```text
-Define the task → pick a visual direction → look up interaction specs → build → audit and look → remove AI look → use it → quality gate
-                                                                          ↑                                               │
-                                                                          └───────────── not good enough yet ─────────────┘
+Define the task → write the UX spec → pick a visual direction → look up interaction specs → build → audit and look → remove AI look → use it → quality gate
+                                                                                               ↑                                               │
+                                                                                               └───────────── not good enough yet ─────────────┘
 ```
 
-The quality gate scores eight areas: hierarchy, flow, feedback, recovery, visual finish, identity, content and inclusiveness. Each score needs evidence. A screen passes only when **every area scores at least 4 out of 5, no severe issues or unexplained AI-look signs remain, and it was audited and used again after the last change**.
+The quality gate scores eight areas: hierarchy, flow, feedback, recovery, visual finish, identity, content and inclusiveness. Each score needs evidence. A screen passes only when **every area scores at least 4 out of 5, no severe issues or unexplained AI-look signs remain, every acceptance criterion in the spec is met, and it was audited and used again after the last change**.
 
 ## Tools
 
@@ -109,6 +109,8 @@ Both servers have the same tools with different content.
 | Stage | Tool | What it does |
 |---|---|---|
 | **Before** | `design_brief` | Principles, flow, required states and quality bar |
+| | `ue_spec` | A 15-section UX functional spec outline, tailored to ToC or ToB |
+| | `check_ue_spec` | Finds missing or vague parts of a spec and lists the acceptance criteria to verify |
 | | `design_direction` | A visual direction with light and dark colors, type, spacing, radius and motion tokens; needs at least three facts unique to the product and accepts a brand color |
 | | `interaction_spec` | States, timing, keyboard and edge cases for 12 component types |
 | | `platform_rules` | UI and interaction rules for one platform |
@@ -126,6 +128,14 @@ There are five ToC directions and four ToB directions. Every palette is contrast
 `audit_page` checks contrast, text size, line length, horizontal overflow, target size, input labels, button names, image alt text, keyboard focus, mobile zoom, several screen widths and visual consistency, in light or dark mode. The ToB server also checks table headers and number alignment. It never clicks page content or submits forms.
 
 `test_flow` **really triggers page features**. It only allows local addresses by default, so use it in development or test environments.
+
+## UX functional spec
+
+Before building a screen, write down how the feature works: goal, scope, entry points, flow and branches, elements and interactions, fields and validation, states, error handling, copy, platform differences, analytics, acceptance criteria and open questions. ToC specs add users and context, and exit and return. ToB specs add roles and permissions, and collaboration and audit trail.
+
+> Use uiux-tob to write a UX functional spec for stocktaking on desktop web, and ask me about any unclear business rules
+
+See a full example in Chinese: [refund approval spec](examples/tob-refunds.ue.md). Its [screen](examples/tob-refunds.html) is tested against the acceptance criteria. The tool checks whether a spec is complete and clear, not whether the business rules are right.
 
 ## Platforms
 
@@ -177,6 +187,7 @@ The rules summarize platform conventions and WCAG. They are not official documen
 | ToC / ToB principles and flows | `src/toc.js`, `src/tob.js` |
 | Visual directions, component specs and scoring | `src/craft.js` |
 | Audit checks | `src/audit.js` |
+| Spec sections and checks | `src/uespec.js` |
 | AI-look signs and copy word list | `src/ailook.js` |
 | Flow testing | `src/flow.js` |
 | Tool inputs and output | `src/server.js` |

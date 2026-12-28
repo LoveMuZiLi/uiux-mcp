@@ -12,6 +12,10 @@ function watch() {
     w.last = performance.now();
     if (!w.first) w.first = w.last;
   };
+  // 键盘操作把焦点移到别处，也是用户能看到的反馈；鼠标点按钮自带的聚焦不算
+  let byKey = false;
+  addEventListener("keydown", () => { byKey = true; }, { capture: true });
+  addEventListener("focusin", () => { if (byKey) seen(); }, { capture: true });
   new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
   new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) w.shift += e.value; })).observe({ type: "layout-shift" });
 }
