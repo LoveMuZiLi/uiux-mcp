@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退款审批</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #FFFFFF;
+  --surface: #F4F6F8;
+  --text: #17202B;
+  --muted: #55616F;
+  --line: #DDE2E8;
+  --control: #7A8695;
+  --accent: #0F6B4F;
+  --on-accent: #FFFFFF;
+  --tint: #D9E5E4;
+  --success: #176B3A;
+  --warning: #8A5200;
+  --danger: #B3211B;
+  --font-heading: "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --font-body: "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --text-caption: 0.75rem; /* 12px */
+  --text-body: 0.875rem; /* 14px */
+  --text-lead: 1rem; /* 16px */
+  --text-title: 1.25rem; /* 20px */
+  --text-headline: 2.25rem; /* 36px */
+  --text-display: 5rem; /* 80px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-s: 4px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --fast: 120ms;
+  --normal: 200ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12171D;
+    --surface: #1A2129;
+    --text: #E8EDF2;
+    --muted: #A0ACB9;
+    --line: #2D3741;
+    --control: #778493;
+    --accent: #65A08E;
+    --on-accent: #101010;
+    --tint: #233035;
+    --success: #74D498;
+    --warning: #F2BC66;
+    --danger: #FF938A;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+/* 货仓里的深绿当主色；三层：底、工作面、浮层。队列比主内容暗一档 */
+:root { --bg: #E1E7E3; --surface: #FFFFFF; --sunk: #F1F4F2; --shadow: 0 1px 2px #10281c1a, 0 12px 32px #10281c1f; --old: #A3B0A8; --enter: cubic-bezier(0, 0, 0, 1); }
+@media (prefers-color-scheme: dark) { :root { --bg: #0D1210; --surface: #1A231F; --sunk: #141B18; --shadow: 0 1px 2px #0006, 0 12px 32px #0007; --old: #5B6B62; } }
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 14px/20px var(--font-body); color: var(--text); background: var(--bg); height: 100dvh; display: grid; grid-template: auto 1fr / minmax(340px, 392px) 1fr; overflow: hidden; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.num { font-variant-numeric: tabular-nums; }
+.top { grid-column: 1 / 3; display: flex; align-items: center; gap: 28px; padding: 20px 24px 16px; }
+h1 { font-size: 20px; line-height: 28px; font-weight: 700; }
+.org { color: var(--muted); margin-left: 10px; font-size: 14px; font-weight: 400; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { height: 36px; padding: 0 14px; border: 0; background: none; border-radius: 18px; transition: background-color var(--fast); }
+.tabs button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.tabs button[aria-pressed=true] { background: var(--text); color: var(--bg); font-weight: 600; }
+.top input { margin-left: auto; width: 280px; height: 36px; padding: 0 14px; border: 1px solid var(--control); border-radius: 18px; background: var(--surface); }
+.top input::placeholder { color: var(--muted); opacity: 1; }
+
+.list { overflow: auto; padding: 0 12px 88px 16px; }
+.group { padding: 12px 12px 6px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+.item { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px 15px; border-radius: 10px; cursor: pointer; }
+.item:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.item[aria-selected=true] { background: var(--surface); box-shadow: var(--shadow); }
+.item:focus-visible { outline-offset: -2px; }
+.item b, .item .m { font-weight: 600; font-size: 14px; }
+.item .m, .item .w { text-align: right; }
+.item span { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .late { color: var(--danger); font-weight: 600; }
+.wait { position: absolute; left: 12px; right: 12px; bottom: 7px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+.wait i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--old); }
+.wait.over i { background: var(--danger); }
+.empty { padding: 48px 12px; font-size: 18px; line-height: 28px; }
+.empty button { display: block; margin-top: 16px; }
+
+.detail { margin: 0 24px 24px 8px; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); display: grid; grid-template-rows: 1fr auto; min-height: 0; overflow: hidden; }
+.body { overflow: auto; padding: 32px 40px 24px; }
+/* 上下切换每天要按几百次，所以不加动画；只有处理完一笔、下一笔接上来时才动 */
+.body.next > * { animation: next 200ms var(--enter); }
+@keyframes next { from { opacity: 0; transform: translateY(14px); } }
+.who { font-size: 16px; line-height: 24px; }
+.who span { color: var(--muted); margin-left: 12px; }
+.amount { font-size: 80px; line-height: 88px; font-weight: 700; letter-spacing: -.035em; margin: 2px 0 0 -4px; }
+.amount small { font-size: 36px; font-weight: 600; letter-spacing: 0; }
+.flag { margin-top: 12px; display: inline-block; padding: 8px 14px; border-radius: 8px; color: var(--warning); background: color-mix(in srgb, var(--warning) 8%, var(--surface)); }
+.cols { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; margin-top: 40px; }
+h2 { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--muted); margin-bottom: 6px; }
+.lead { font-size: 20px; line-height: 28px; font-weight: 600; margin-bottom: 20px; }
+.lead span { color: var(--muted); font-size: 14px; font-weight: 400; margin-left: 10px; }
+.lead b { color: var(--danger); font-weight: 600; }
+/* 一格是一件商品，灰色是没有退的部分 */
+.units { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; min-height: 60px; margin-bottom: 16px; }
+.units i { width: var(--u); height: var(--u); border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--p), var(--old) var(--p)); }
+.facts div { display: flex; justify-content: space-between; padding: 6px 0; }
+.facts dt { color: var(--muted); }
+.facts .sum { font-weight: 600; font-size: 16px; }
+.facts .sum dt { color: inherit; }
+.chart { display: block; width: 100%; height: clamp(92px, 19vh, 220px); }
+.chart .o { fill: var(--old); } .chart .r { fill: var(--danger); } .chart .now { fill: var(--accent); }
+.axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.log { list-style: none; padding: 0; margin-top: 36px; }
+.log li { display: grid; grid-template-columns: 96px 1fr; padding: 5px 0; }
+.log time { color: var(--muted); }
+
+.act { background: var(--sunk); padding: 16px 40px; }
+.row { display: flex; gap: 10px; align-items: center; }
+.btn { height: 48px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--control); background: var(--surface); font-size: 16px; transition: background-color var(--fast), transform var(--fast); }
+.btn:hover { background: var(--sunk); }
+.btn:active { transform: scale(.98); }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.main:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+kbd { font: 12px/1 var(--font-body); margin-left: 10px; padding: 3px 6px; border: 1px solid currentColor; border-radius: 4px; }
+.hint { margin-left: auto; color: var(--muted); font-size: 14px; }
+.reject label { display: block; font-weight: 600; margin-bottom: 6px; }
+.reject textarea { width: 100%; height: 72px; padding: 10px 14px; border: 1px solid var(--control); border-radius: 10px; background: var(--surface); resize: none; }
+.reject .msg { color: var(--danger); min-height: 26px; }
+.toast { position: fixed; left: 24px; bottom: 24px; display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 18px; background: var(--text); color: var(--bg); border-radius: 12px; box-shadow: var(--shadow); animation: up 250ms var(--enter); }
+@keyframes up { from { transform: translateY(16px); opacity: 0; } }
+.toast button { height: 32px; padding: 0 12px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.toast :focus-visible { outline-color: var(--bg); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>退款审批<span class="org">华东仓配</span></h1>
+  <div class="tabs" role="group" aria-label="筛选">
+    <button data-f="todo" aria-pressed="true"></button><button data-f="late" aria-pressed="false"></button><button data-f="done" aria-pressed="false"></button>
+  </div>
+  <input id="q" type="search" aria-label="搜索订单、客户或原因" placeholder="搜索订单、客户或原因  /">
+</header>
+<section class="list" aria-label="退款列表">
+    <div id="rows" role="listbox" aria-label="退款"></div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+  <section class="detail" aria-label="退款详情" id="detail">
+    <div class="body" id="body"></div>
+    <div class="act" id="act">
+      <div class="row" id="main"><button class="btn main" id="ok"></button><button class="btn" id="no">驳回<kbd>R</kbd></button><span class="hint">J / K 切换上下条</span></div>
+      <form class="reject" id="reject" hidden><label for="reason">驳回原因，客户会看到</label><textarea id="reason" aria-describedby="msg"></textarea><p class="msg" id="msg" role="alert"></p><div class="row"><button class="btn main">驳回这笔退款</button><button type="button" class="btn" id="cancel">取消</button><span class="hint">Ctrl + Enter 提交</span></div></form>
+    </div>
+  </section>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="undo">撤销</button></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const E = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const money = (n) => "¥" + n.toLocaleString("zh-CN", { minimumFractionDigits: 2 });
+const raw = [
+  ["SO-20418", "林记食品", "到货破损 3 箱", 1284, 0, 29, "近 30 天第 4 次以破损为由退款，此前 3 次均已通过。"],
+  ["SO-20431", "禾木咖啡", "发错规格，已寄回", 652.5, 18, 26, ""],
+  ["SO-20437", "陈屿", "重复下单", 219, 0, 21, ""],
+  ["SO-20452", "青禾幼儿园", "少发 12 件", 468, 0, 9, ""],
+  ["SO-20460", "北岸便利（人民路店）", "临期商品，协商退一半", 1930, 965, 7, "退款比例 50%，低于合同约定的 70%。"],
+  ["SO-20466", "周宁", "不想要了，未拆封", 89, 12, 6, ""],
+  ["SO-20471", "三棵树民宿", "颜色与页面不符", 736, 0, 4, ""],
+  ["SO-20479", "林记食品", "冷链超温", 3412.8, 0, 3, "金额超过 ¥3,000，通过后还需要财务复核。"],
+  ["SO-20483", "何苗", "尺码不合适", 158, 10, 2, ""],
+  ["SO-20490", "海盐书店", "整单取消，未发货", 1045, 0, 1, ""],
+];
+const data = raw.map(([id, who, why, paid, cut, wait, flag]) => ({ id, who, why, paid, cut, wait, flag, sum: paid - cut, state: "todo" }));
+const facts = (cls, rows) => E("dl", { className: cls }, ...rows.map(([a, b]) => E("div", {}, E("dt", {}, a), E("dd", {}, b))));
+const goods = { "SO-20418": ["冷冻虾仁 2kg", 3, "箱"], "SO-20431": ["深烘拼配豆 1kg", 5, "袋"], "SO-20437": ["手冲壶 600ml", 1, "把"], "SO-20452": ["儿童水杯", 12, "个"], "SO-20460": ["常温酸奶", 20, "箱"], "SO-20466": ["收纳盒三件套", 1, "套"], "SO-20471": ["亚麻窗帘", 4, "幅"], "SO-20479": ["三文鱼中段", 24, "份"], "SO-20483": ["防滑雨靴 37 码", 1, "双"], "SO-20490": ["帆布袋", 55, "个"] };
+// 近 90 天：一根竖条是一笔订单，高度是金额，红色是退过款的，最右边是这一笔
+function chart(d) {
+  let s = [...d.who].reduce((a, c) => a + c.codePointAt(0), 7);
+  const R = () => ((s = (s * 16807) % 2147483647) / 2147483647), NS = "http://www.w3.org/2000/svg";
+  const days = new Set(); while (days.size < d.orders) days.add(Math.floor(R() * 87));
+  const list = [...days].sort((a, b) => a - b), bad = new Set();
+  while (bad.size < d.refunds) bad.add(list[Math.floor((0.45 + R() * 0.55) * list.length)]);
+  const svg = document.createElementNS(NS, "svg");
+  Object.entries({ viewBox: "0 0 360 92", preserveAspectRatio: "none", class: "chart", role: "img", "aria-label": `近 90 天 ${d.orders} 笔订单，其中 ${d.refunds} 笔退过款` }).forEach(([k, v]) => svg.setAttribute(k, v));
+  const bar = (x, h, c) => { const r = document.createElementNS(NS, "rect"); Object.entries({ x: x * 4, y: 92 - h, width: 3, height: h, class: c }).forEach(([k, v]) => r.setAttribute(k, v)); svg.append(r); };
+  list.forEach((x) => bar(x, 14 + R() * 60, bad.has(x) ? "r" : "o")); bar(89, 92, "now");
+  return svg;
+}
+const history = { "林记食品": [46, 5], "禾木咖啡": [18, 1], "陈屿": [3, 0], "青禾幼儿园": [9, 0], "北岸便利（人民路店）": [31, 2], "周宁": [1, 0], "三棵树民宿": [6, 1], "何苗": [4, 1], "海盐书店": [12, 0] };
+data.forEach((d) => [d.orders, d.refunds] = history[d.who]);
+let shown_ = "", moving = false, filter = "todo", current = data[0].id, last = null, timer;
+const inFilter = (d, f) => f === "done" ? d.state !== "todo" : d.state === "todo" && (f !== "late" || d.wait >= 24);
+const shown = () => { const q = $("q").value.trim().toLowerCase(); return data.filter((d) => inFilter(d, filter) && (!q || [d.id, d.who, d.why].some((t) => t.toLowerCase().includes(q)))); };
+const labels = { todo: "待处理", late: "超过 24 小时", done: "已处理" };
+function render() {
+  const list = shown();
+  if (!list.some((d) => d.id === current)) current = list[0]?.id;
+  document.querySelectorAll("[data-f]").forEach((b) => { b.setAttribute("aria-pressed", b.dataset.f === filter); b.textContent = `${labels[b.dataset.f]} ${data.filter((d) => inFilter(d, b.dataset.f)).length}`; });
+  const before = new Map([...document.querySelectorAll(".item")].map((e) => [e.dataset.id, e.getBoundingClientRect().top]));
+  const item = (d) => {
+    const todo = d.state === "todo", over = todo && d.wait >= 24;
+    const e = E("div", { className: "item num", tabIndex: d.id === current ? 0 : -1, onclick: () => pick(d.id) },
+      E("b", {}, d.who), E("div", { className: "m" }, money(d.sum)), E("span", { title: d.why }, `${d.why}，${d.id}`), E("span", { className: over ? "w late" : "w" }, todo ? `${d.wait} 小时` : d.state === "ok" ? "已通过" : "已驳回"));
+    if (todo) { const w = E("div", { className: over ? "wait over" : "wait" }, E("i")); w.style.setProperty("--p", Math.min(1, d.wait / 24)); e.append(w); }
+    e.dataset.id = d.id; e.setAttribute("role", "option"); e.setAttribute("aria-selected", d.id === current); return e;
+  };
+  const group = (title, l) => l.length ? [E("div", { className: "group num", role: "presentation" }, E("span", {}, title), E("span", {}, money(l.reduce((a, d) => a + d.sum, 0)))), ...l.map(item)] : [];
+  $("rows").replaceChildren(...(filter === "done" ? list.map(item) : [...group("超过 24 小时", list.filter((d) => d.wait >= 24)), ...group("24 小时内", list.filter((d) => d.wait < 24))]));
+  // 处理掉一笔后，下面的单子滑上来补位
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".item").forEach((e) => { const y = before.get(e.dataset.id) - e.getBoundingClientRect().top; if (y) e.animate([{ transform: `translateY(${y}px)` }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(0,0,0,1)" }); });
+  $("empty").hidden = !!list.length; $("detail").style.visibility = list.length ? "" : "hidden";
+  if (!list.length) {
+    const q = $("q").value.trim();
+    $("empty").replaceChildren(q ? `没有找到“${q}”。` : filter === "done" ? "还没有处理过的退款。" : "这里的退款都处理完了。", ...(q ? [E("button", { className: "btn", onclick: () => { $("q").value = ""; render(); } }, "清除搜索")] : []));
+    return;
+  }
+  const d = data.find((x) => x.id === current);
+  if (shown_ !== d.id + d.state) {
+    shown_ = d.id + d.state;
+    const [name, qty, unit] = goods[d.id], [yuan, fen] = money(d.sum).slice(1).split(".");
+    const units = E("div", { className: "units" }), back = d.sum / d.paid * qty;
+    units.style.setProperty("--u", qty <= 6 ? "60px" : qty <= 24 ? "34px" : "20px");
+    for (let k = 0; k < qty; k++) { const u = E("i"); u.style.setProperty("--p", `${Math.min(1, Math.max(0, back - k)) * 100}%`); units.append(u); }
+    units.setAttribute("aria-hidden", "true");
+    const sums = facts("facts num", [["客户实付", money(d.paid)], ...(d.cut ? [["扣除运费或协商金额", "−" + money(d.cut)]] : []), ["应退", money(d.sum)]]);
+    sums.lastChild.className = "sum";
+    $("body").className = moving ? "body next" : "body"; moving = false;
+    $("body").replaceChildren(
+      E("p", { className: "who num" }, `退给${d.who}`, E("span", {}, `${d.id}，${d.why}`)),
+      E("p", { className: "amount num" }, E("small", {}, "¥"), yuan, E("small", {}, "." + fen)),
+      ...(d.flag ? [E("p", { className: "flag" }, d.flag)] : []),
+      E("div", { className: "cols" },
+        E("section", {}, E("h2", {}, "退的商品"), E("p", { className: "lead num" }, `${name} × ${qty} ${unit}`, E("span", {}, `单价 ${money(d.paid / qty)}`)), units, sums),
+        E("section", {}, E("h2", {}, "客户近 90 天"), E("p", { className: "lead num" }, `下单 ${d.orders} 笔，`, d.refunds ? E("b", {}, `退过 ${d.refunds} 笔`) : "没有退过款"), chart(d), E("div", { className: "axis" }, E("span", {}, "90 天前"), E("span", {}, "这一笔")))),
+      E("ol", { className: "log num" }, ...[...(d.state !== "todo" ? [["刚刚", d.state === "ok" ? "你通过了退款" : `你驳回了退款：${d.reason}`]] : []), [`${d.wait} 小时前`, "客服沈嘉核对凭证，提交审批"], [`${d.wait + 2} 小时前`, `${d.who}申请退款`]].map(([t, x]) => E("li", {}, E("time", {}, t), x))));
+    $("body").scrollTop = 0;
+  }
+  $("act").hidden = d.state !== "todo";
+  $("ok").replaceChildren(`通过，退 ${money(d.sum)}`, E("kbd", {}, "A"));
+}
+function closeReject() { $("reject").hidden = true; $("main").hidden = false; $("reason").value = ""; $("msg").textContent = ""; }
+const focusRow = () => { const r = document.querySelector("#rows [aria-selected=true]"); (r || $("q")).focus({ preventScroll: true }); r?.scrollIntoView({ block: "nearest" }); };
+function pick(id) { current = id; closeReject(); render(); focusRow(); }
+function move(step) { const l = shown(), i = l.findIndex((d) => d.id === current) + step; if (l[i]) pick(l[i].id); }
+function hide() { clearTimeout(timer); $("toast").hidden = true; }
+function decide(state, reason = "") {
+  const l = shown(), i = l.findIndex((d) => d.id === current), d = l[i]; if (!d || d.state !== "todo") return;
+  moving = true; Object.assign(d, { state, reason }); last = d; current = (l[i + 1] || l[i - 1])?.id;
+  closeReject(); render(); focusRow();
+  $("toast-text").textContent = `${state === "ok" ? "已通过" : "已驳回"} ${d.id}，${money(d.sum)}`; $("toast").hidden = false; arm();
+}
+const arm = () => { clearTimeout(timer); timer = setTimeout(hide, 8000); };
+$("toast").onmouseenter = $("toast").onfocusin = () => clearTimeout(timer);
+$("toast").onmouseleave = arm; $("toast").addEventListener("focusout", arm);
+$("undo").onclick = () => { last.state = "todo"; filter = "todo"; $("q").value = ""; hide(); pick(last.id); };
+$("ok").onclick = () => decide("ok");
+$("no").onclick = () => { $("main").hidden = true; $("reject").hidden = false; $("reason").focus(); };
+$("cancel").onclick = () => { closeReject(); focusRow(); };
+$("reject").onsubmit = (e) => { e.preventDefault(); const r = $("reason").value.trim(); if (!r) { $("msg").textContent = "请写明原因，客户需要知道怎么补充材料。"; $("reason").focus(); return; } decide("no", r); };
+$("q").oninput = render;
+document.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filter = b.dataset.f; closeReject(); render(); });
+document.addEventListener("keydown", (e) => {
+  if (e.isComposing) return;
+  if (e.target === $("reason")) { if (e.key === "Escape") $("cancel").click(); if (e.key === "Enter" && e.ctrlKey) $("reject").requestSubmit(); return; }
+  if (e.target === $("q")) { if (e.key === "Escape") { $("q").value = ""; render(); focusRow(); } return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const run = { j: () => move(1), ArrowDown: () => move(1), k: () => move(-1), ArrowUp: () => move(-1), a: () => decide("ok"), r: () => $("no").click(), "/": () => $("q").focus() }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (run) { e.preventDefault(); run(); }
+});
+render();
+</script>
+</body>
+</html>

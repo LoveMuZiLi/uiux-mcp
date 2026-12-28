@@ -230,34 +230,48 @@ async function widthCheck(page, platform) {
   return bad;
 }
 
+// 打开网页，或连接本机正在运行的客户端
+async function open({ url, platform, cdpUrl, waitMs, dark }) {
+  if (platform !== "windows" && platform !== "macos") {
+    if (!url) throw new Error("网页检测需要提供 url");
+    const browser = await launch();
+    try { return { browser, page: await openPage(browser, { url, platform, waitMs, dark }) }; } catch (e) { await browser.close(); throw e; }
+  }
+  if (!cdpUrl) throw new Error("客户端需要提供 cdp_url（仅支持 Electron / WebView2 等网页内核的客户端）。原生客户端请截图后用 review_checklist 走查。");
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(cdpUrl).hostname)) throw new Error("cdp_url 只允许连接本机地址");
+  const browser = await chromium.connectOverCDP(cdpUrl);
+  try {
+    const pages = browser.contexts().flatMap((c) => c.pages()).filter((p) => !p.url().startsWith("devtools:"));
+    const page = url ? pages.find((p) => p.url().includes(url)) : pages[0];
+    if (!page) throw new Error("没有找到匹配的窗口。当前窗口：\n" + pages.map((p) => p.url()).join("\n"));
+    // 连接后 Playwright 会默认模拟浅色，这里还原成客户端自己的外观
+    await page.emulateMedia({ colorScheme: null, reducedMotion: null, forcedColors: null, contrast: null });
+    await page.waitForTimeout(300);
+    return { browser, page };
+  } catch (e) { await browser.close(); throw e; }
+}
+
+const jpeg = (page) => page.screenshot({ type: "jpeg", quality: 70, scale: "css" });
+
+// 在页面里运行一段只读的测量，并截图
+export async function capture(opts, fn, arg) {
+  const { browser, page } = await open(opts);
+  try {
+    return { data: await page.evaluate(fn, arg), shot: await jpeg(page) };
+  } finally {
+    await browser.close();
+  }
+}
+
 export async function auditPage({ url, platform, audience, cdpUrl, waitMs = 800, dark = false }) {
   const native = platform === "windows" || platform === "macos";
   const mobile = platform === "mobile-web";
   const opts = { mobile, tob: audience === "tob", web: !native };
-  let browser, page;
-
-  if (native) {
-    if (!cdpUrl) throw new Error("客户端需要提供 cdp_url（仅支持 Electron / WebView2 等网页内核的客户端）。原生客户端请截图后用 review_checklist 走查。");
-    if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(cdpUrl).hostname)) throw new Error("cdp_url 只允许连接本机地址");
-    browser = await chromium.connectOverCDP(cdpUrl);
-  } else {
-    if (!url) throw new Error("网页检测需要提供 url");
-    browser = await launch();
-  }
+  const { browser, page } = await open({ url, platform, cdpUrl, waitMs, dark });
 
   try {
-    if (native) {
-      const pages = browser.contexts().flatMap((c) => c.pages()).filter((p) => !p.url().startsWith("devtools:"));
-      page = url ? pages.find((p) => p.url().includes(url)) : pages[0];
-      if (!page) throw new Error("没有找到匹配的窗口。当前窗口：\n" + pages.map((p) => p.url()).join("\n"));
-      // 连接后 Playwright 会默认模拟浅色，这里还原成客户端自己的外观
-      await page.emulateMedia({ colorScheme: null, reducedMotion: null, forcedColors: null, contrast: null });
-      await page.waitForTimeout(300);
-    } else {
-      page = await openPage(browser, { url, platform, waitMs, dark });
-    }
     const result = await page.evaluate(inspect, opts);
-    const shot = await page.screenshot({ type: "jpeg", quality: 70, scale: "css" });
+    const shot = await jpeg(page);
     // Tab 会改变焦点，所以只在自己打开的 PC 页面里做，不动用户正在用的客户端
     if (!native && !mobile) {
       const f = await focusCheck(page);

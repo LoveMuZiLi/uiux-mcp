@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>照片改名</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --text: #111722;
+  --muted: #545E70;
+  --line: #DDE1E8;
+  --control: #788396;
+  --accent: #0D757E;
+  --on-accent: #FFFFFF;
+  --tint: #E2EEF0;
+  --success: #176B3A;
+  --warning: #8A5200;
+  --danger: #B3211B;
+  --font-heading: "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --font-body: "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --text-caption: 0.75rem; /* 12px */
+  --text-body: 0.9375rem; /* 15px */
+  --text-lead: 1.0625rem; /* 17px */
+  --text-title: 1.375rem; /* 22px */
+  --text-headline: 2rem; /* 32px */
+  --text-display: 3.5rem; /* 56px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 32px;
+  --space-6: 64px;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --fast: 120ms;
+  --normal: 200ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1218;
+    --surface: #171D26;
+    --text: #EDF1F7;
+    --muted: #A2ADBF;
+    --line: #2A3340;
+    --control: #758299;
+    --accent: #4D9EA5;
+    --on-accent: #101010;
+    --tint: #1D2C35;
+    --success: #74D498;
+    --warning: #F2BC66;
+    --danger: #FF938A;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+/* 看照片时周围要中性、偏暗，照片才是最亮的东西 */
+:root { --bg: #E2E4E5; --surface: #F5F6F6; --float: #FFFFFF; --shadow: 0 1px 2px #0002, 0 8px 24px #0003; --enter: cubic-bezier(0, 0, 0, 1); }
+@media (prefers-color-scheme: dark) { :root { --bg: #121415; --surface: #1C1F21; --float: #2A2E31; --shadow: 0 1px 2px #0006, 0 10px 28px #0008; } }
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 14px/20px var(--font-body); color: var(--text); background: var(--bg); height: 100vh; min-width: 860px; display: grid; grid-template-rows: 32px auto 1fr; overflow: hidden; user-select: none; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.bar { display: flex; align-items: center; padding-left: 16px; font-size: 12px; background: var(--surface); -webkit-app-region: drag; }
+.bar h1 { font-size: 12px; font-weight: 400; }
+.bar svg { margin-left: auto; height: 32px; width: 138px; }
+
+/* 文件名本身就是编辑器 */
+.namer { background: var(--surface); padding: 16px 32px 24px; display: flex; align-items: flex-end; position: relative; z-index: 1; }
+.part { display: grid; gap: 4px; }
+.part > label, .part > span { font-size: 12px; line-height: 24px; height: 24px; color: var(--muted); white-space: nowrap; }
+.part select { height: 24px; border: 0; background: none; font-size: 12px; color: var(--accent); padding: 0; margin-left: 4px; cursor: pointer; }
+.part select option { background: var(--float); color: var(--text); }
+.big { font-size: 38px; line-height: 48px; height: 52px; font-weight: 600; font-variant-numeric: tabular-nums; border: 0; background: none; padding: 0; border-bottom: 2px solid var(--control); border-radius: 0; transition: border-color var(--fast); }
+input.big { user-select: text; }
+input.big:hover, button.big:hover { border-color: var(--accent); }
+input.big:focus { outline: none; border-color: var(--accent); }
+#name { field-sizing: content; min-width: 76px; max-width: 340px; }
+#from { width: 3.1ch; appearance: textfield; }
+#from::-webkit-inner-spin-button { display: none; }
+#date { cursor: pointer; }
+#date[aria-pressed=false] { color: var(--muted); font-weight: 400; border-bottom-style: dashed; }
+.fix { font-size: 38px; line-height: 48px; height: 52px; color: var(--muted); padding: 0 3px; }
+.namer.bad #name { border-color: var(--danger); }
+.err { position: absolute; left: 32px; bottom: 3px; font-size: 12px; line-height: 16px; color: var(--danger); }
+
+main { overflow: auto; padding: 24px 32px 104px; position: relative; scroll-padding: 24px 0 110px; }
+main.over::after { content: "松手添加"; position: fixed; inset: 150px 24px 24px; display: grid; place-items: center; font-size: 28px; background: color-mix(in srgb, var(--accent) 18%, var(--bg)); border: 2px dashed var(--accent); border-radius: 12px; }
+.day { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.day h2 { font-size: 22px; line-height: 28px; font-weight: 600; }
+.day p { color: var(--muted); }
+.roll { display: flex; flex-wrap: wrap; gap: 20px 12px; margin-bottom: 32px; }
+.roll::after { content: ""; flex: 100 0 0; }
+.shot { flex: calc(var(--r) * 10) 1 calc(var(--r) * 14vw); max-width: calc(var(--r) * 19.5vw); }
+.shot canvas { display: block; width: 100%; aspect-ratio: var(--r); border-radius: 6px; background: var(--surface); transition: box-shadow var(--fast); }
+.shot:hover canvas { box-shadow: var(--shadow); }
+.shot[aria-selected=true] canvas { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent); }
+.shot:focus-visible { outline: 2px solid var(--text); outline-offset: 7px; border-radius: 4px; }
+.shot strong, .shot small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.shot strong { margin-top: 10px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.shot small { font-size: 12px; line-height: 16px; color: var(--muted); }
+.shot.skip canvas { filter: grayscale(1) brightness(.75); }
+.shot.skip strong { color: var(--danger); }
+/* 改名是一次性的重要时刻，才值得有动画：名字按顺序逐张落定 */
+.done .shot:not(.skip) small { text-decoration: line-through; }
+.done .shot:not(.skip) strong { animation: set 250ms calc(var(--i) * 35ms) var(--enter) backwards; }
+@keyframes set { from { transform: translateY(10px); opacity: 0; } }
+
+.dock { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 20px; background: var(--float); border-radius: 12px; box-shadow: var(--shadow); white-space: nowrap; }
+.dock p { margin-right: 16px; }
+.btn { height: 36px; padding: 0 14px; border: 0; border-radius: 6px; background: none; transition: background-color var(--fast), transform var(--fast); }
+.btn:hover { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.btn:active { transform: scale(.97); }
+.btn.main { min-width: 136px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.main:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+.dock select { height: 36px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--control); background: var(--float); }
+.empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; }
+.empty p { font-size: 28px; line-height: 36px; font-weight: 600; }
+dialog { margin: auto; border: 0; padding: 0; background: #000; color: #fff; max-width: none; }
+dialog::backdrop { background: #000d; }
+dialog canvas { display: block; max-width: 80vw; max-height: 76vh; }
+dialog p { padding: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<!-- 右上角三个窗口按钮由系统绘制，这里只画出位置 -->
+<header class="bar"><h1>照片改名</h1><svg viewBox="0 0 138 32" fill="none" stroke="currentColor" aria-hidden="true"><path d="M18 16.500h10M64.500 11.500h9v9h-9zM110 11l10 10M120 11l-10 10"/></svg></header>
+<section class="namer" id="namer" aria-label="新文件名">
+  <div class="part"><label for="name">名称</label><input class="big" type="text" id="name" value="青海湖" aria-describedby="err"></div><span class="fix" aria-hidden="true">_</span>
+  <div class="part"><span id="date-l">拍摄日期，点击开关</span><button class="big" id="date" aria-pressed="true" aria-describedby="date-l"></button></div><span class="fix" aria-hidden="true">_</span>
+  <div class="part"><span><label for="from">编号从</label><select id="digits" aria-label="编号位数"><option value="2">2 位</option><option value="3" selected>3 位</option><option value="4">4 位</option></select></span><input class="big" type="number" id="from" value="001" min="0" max="9999"></div><span class="fix" id="ext"></span>
+  <p class="err" id="err" role="alert" hidden></p>
+</section>
+<main id="drop" aria-label="照片">
+  <div id="rolls" role="listbox" aria-label="照片，按拍摄时间排列"></div>
+  <div class="empty" id="empty" hidden><p>把照片拖到这里</p><button class="btn main" id="pick2">选择照片</button></div>
+</main>
+<div class="dock" id="dock">
+  <p id="status" role="status"></p>
+  <select id="same" aria-label="遇到同名文件时"><option value="skip">同名的跳过</option><option value="add">同名的加 -1</option></select>
+  <button class="btn" id="clear">清空</button><button class="btn" id="pick">添加照片</button><button class="btn" id="undo" hidden>撤销 Ctrl+Z</button><button class="btn main" id="go"></button>
+</div>
+<dialog id="zoom" aria-label="查看大图"><canvas id="zoomed"></canvas><p id="zoom-name"></p></dialog>
+<input type="file" id="file" multiple accept="image/*" hidden>
+<script>
+const $ = (id) => document.getElementById(id);
+const pad = (n, l = 2) => String(n).padStart(l, "0");
+const day = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/* 示例照片：按拍摄时刻的天光画出来的湖面，不是真实照片。[时刻, 天顶, 地平线, 山] */
+const LIGHT = [[6.8, "#2b3f6b", "#f2a27a", "#33405c"], [7.3, "#6f92c0", "#fbd3a4", "#4a5a70"], [8.2, "#5d9ad0", "#e2eef0", "#5b7384"], [11, "#2b7bc4", "#cfe7f3", "#4d6f86"], [17, "#5c89b8", "#f7cd90", "#6a5f5c"], [19, "#3a3e70", "#ee7f5c", "#3a3350"], [19.5, "#0b1430", "#3e4f80", "#11182c"]];
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const css = (c, a = 1) => `rgba(${c.map(Math.round)},${a})`;
+function paint(cv, f, w) {
+  const h = Math.round(w / f.r), c = cv.getContext("2d");
+  cv.width = w; cv.height = h;
+  let s = f.seed * 7919 + 13;
+  const R = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const hr = f.at.getHours() + f.at.getMinutes() / 60, found = LIGHT.findIndex((l) => l[0] >= hr), k = found < 0 ? LIGHT.length - 1 : Math.max(1, found);
+  const A = LIGHT[k - 1], B = LIGHT[k], t = Math.min(1, Math.max(0, (hr - A[0]) / (B[0] - A[0])));
+  const [top, low, land] = [1, 2, 3].map((i) => blend(rgb(A[i]), rgb(B[i]), t)), night = hr > 19.3;
+  const hz = h * (0.42 + R() * 0.2), sx = w * (0.2 + R() * 0.6);
+  const sky = c.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, css(top)); sky.addColorStop(1, css(low)); c.fillStyle = sky; c.fillRect(0, 0, w, hz + 1);
+  if (night) {
+    for (let i = 0; i < 130; i++) { c.fillStyle = `rgba(255,255,255,${R() * 0.9})`; const z = w * (0.0012 + R() * 0.002); c.fillRect(R() * w, R() * hz * 0.95, z, z); }
+  } else {
+    const y = hz * (hr < 8 || hr > 17 ? 0.86 : 0.25), q = c.createRadialGradient(sx, y, 0, sx, y, w * 0.45);
+    q.addColorStop(0, "rgba(255,246,220,.95)"); q.addColorStop(0.07, "rgba(255,236,196,.55)"); q.addColorStop(1, "rgba(255,226,180,0)");
+    c.fillStyle = q; c.fillRect(0, 0, w, hz);
+    for (let i = 0; i < 7; i++) {
+      const l = w * (0.12 + R() * 0.3), m = c.createRadialGradient(0, 0, 0, 0, 0, l);
+      m.addColorStop(0, css(blend(low, [255, 255, 255], 0.6), 0.55)); m.addColorStop(1, css(low, 0));
+      c.save(); c.translate(R() * w, hz * (0.12 + R() * 0.55)); c.scale(1, 0.09); c.fillStyle = m; c.beginPath(); c.arc(0, 0, l, 0, 7); c.fill(); c.restore();
+    }
+  }
+  const ridge = (amp, color, snow) => {
+    let pts = [0.3 + R() * 0.7, 0.3 + R() * 0.7], a = 0.5;
+    for (let n = 0; n < 7; n++) { const o = []; pts.forEach((v, i) => { o.push(v); if (i < pts.length - 1) o.push((v + pts[i + 1]) / 2 + (R() - 0.5) * a); }); pts = o; a *= 0.52; }
+    const Y = (v) => hz - Math.max(0, v) * amp, X = (i) => (i / (pts.length - 1)) * w;
+    c.save(); c.beginPath(); c.moveTo(0, hz + 1); pts.forEach((v, i) => c.lineTo(X(i), Y(v))); c.lineTo(w, hz + 1); c.fillStyle = css(color); c.fill();
+    if (snow) { c.clip(); c.fillStyle = css(blend(low, [255, 255, 255], night ? 0.1 : 0.7), 0.8); c.beginPath(); c.moveTo(0, 0); pts.forEach((v, i) => c.lineTo(X(i), Y(v) + Math.max(0, v - 0.5) * amp * (0.35 + R() * 0.35))); c.lineTo(w, 0); c.fill(); }
+    c.restore();
+  };
+  ridge(h * 0.2, blend(land, low, 0.55), true); ridge(h * 0.1, blend(land, low, 0.25));
+  const water = c.createLinearGradient(0, hz, 0, h);
+  water.addColorStop(0, css(blend(low, top, 0.25))); water.addColorStop(1, css(blend(top, [8, 40, 60], 0.45))); c.fillStyle = water; c.fillRect(0, hz, w, h - hz);
+  for (let i = 0; i < 420; i++) {
+    const d = R() ** 1.6, near = (R() - R()) * w * (0.05 + d * 0.3), glow = !night && i % 2, l = w * (0.01 + d * 0.07);
+    c.fillStyle = css(glow ? blend(low, [255, 250, 230], 0.5) : top, glow ? 0.3 * (1 - d * 0.6) : 0.16);
+    c.fillRect((glow ? sx + near : R() * w) - l / 2, hz + d * (h - hz), l, Math.max(0.6, h * 0.003 * (0.4 + d * 2)));
+  }
+  if (f.seed % 3 !== 1) {
+    const y0 = h * (0.84 + R() * 0.06), gr = blend(night ? [18, 22, 30] : [150, 116, 58], land, hr < 7.4 || hr > 18 ? 0.65 : 0.2), edge = (x) => y0 + Math.sin(x / w * 5 + f.seed) * h * 0.03;
+    c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 1; x += w / 40) c.lineTo(x, edge(x)); c.lineTo(w, h); c.fillStyle = css(gr); c.fill();
+    c.lineWidth = Math.max(0.6, w / 700);
+    for (let i = 0; i < 620; i++) { const x = R() * w, y = edge(x) + R() * (h - y0), l = h * (0.02 + R() * 0.05); c.strokeStyle = css(blend(gr, R() > 0.5 ? low : [20, 20, 16], R() * 0.5), 0.8); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x, y - l * 0.6, x + l * 0.35, y - l); c.stroke(); }
+  }
+}
+
+const P = 3 / 4, W = 3 / 2;
+const sample = [["DSC_0481.JPG", 3, 6, 52, W], ["DSC_0482.JPG", 3, 6, 53, W], ["DSC_0490.JPG", 3, 7, 20, W], ["IMG_20261003_081422.jpg", 3, 8, 14, P], ["DSC_0517.JPG", 3, 11, 5, W], ["微信图片_20261003193012.jpg", 3, 19, 30, W], ["DSC_0533.JPG", 4, 6, 48, W], ["DSC_0534.JPG", 4, 6, 48, W], ["DSC_0561.JPG", 4, 9, 31, W], ["IMG_20261004_170655.jpg", 4, 17, 6, P], ["DSC_0602.JPG", 4, 18, 57, W]];
+let files = sample.map(([name, d, h, m, r], i) => ({ name, r, seed: i + 2, at: new Date(2026, 9, d, h, m) }));
+const taken = new Set(["青海湖_2026-10-03_004.jpg"]);
+let plan = [], done = null, current = files[0].name, error = "";
+const cards = new Map();
+
+function build() {
+  const v = $("name").value, base = v.trim(), bad = base.match(/[\\/:*?"<>|]/);
+  error = !base ? "请填写名称" : bad ? `Windows 文件名里不能有 ${bad[0]}` : /[. ]$/.test(v) ? "名称不能以句点或空格结尾" : "";
+  const dated = $("date").getAttribute("aria-pressed") === "true", used = new Set([...taken].map((s) => s.toLowerCase()));
+  let n = Math.max(0, parseInt($("from").value) || 0);
+  plan = [...files].sort((a, b) => a.at - b.at).map((f) => {
+    const ext = f.name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? "";
+    const stem = [base, dated && day(f.at), pad(n++, +$("digits").value)].filter(Boolean).join("_");
+    let to = stem + ext, clash = used.has(to.toLowerCase());
+    if (clash && $("same").value === "add") { let k = 1; while (used.has(`${stem}-${k}${ext}`.toLowerCase())) k++; to = `${stem}-${k}${ext}`; clash = false; }
+    if (!clash) used.add(to.toLowerCase());
+    return { ...f, to, clash, ext };
+  });
+}
+function draw(cv, f, w) {
+  if (!f.url) return paint(cv, f, w);
+  const im = new Image();
+  im.onload = () => { cv.width = w; cv.height = w / f.r; cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); };
+  im.src = f.url;
+}
+function layout() {
+  const keys = plan.map((p) => p.name).join("|");
+  if ($("rolls").dataset.keys === keys) return;
+  $("rolls").dataset.keys = keys; cards.clear();
+  const make = (tag, cls, text = "") => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+  const time = (t) => `${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  $("rolls").replaceChildren(...Object.entries(Object.groupBy(plan, (p) => day(p.at))).map(([d, list]) => {
+    const group = make("section", ""), head = make("div", "day"), roll = make("div", "roll"), at = list[0].at;
+    group.setAttribute("role", "group"); group.setAttribute("aria-label", d);
+    head.append(make("h2", "", `${at.getMonth() + 1} 月 ${at.getDate()} 日`), make("p", "", `${time(at)} 到 ${time(list.at(-1).at)}，${list.length} 张`));
+    list.forEach((p) => {
+      const e = make("div", "shot"); e.setAttribute("role", "option"); e.style.setProperty("--r", p.r);
+      e.append(document.createElement("canvas"), make("strong", ""), make("small", "", p.name)); draw(e.firstChild, p, 520);
+      e.onclick = () => pick(p.name); e.ondblclick = zoom; cards.set(p.name, e); roll.append(e);
+    });
+    group.append(head, roll); return group;
+  }));
+}
+function render() {
+  if (!done) build();
+  const ok = plan.filter((p) => !p.clash).length, skip = plan.length - ok;
+  if (!plan.some((p) => p.name === current)) current = plan[0]?.name;
+  layout();
+  plan.forEach((p, i) => {
+    const e = cards.get(p.name), on = p.name === current;
+    e.style.setProperty("--i", i); e.classList.toggle("skip", p.clash && !error); e.setAttribute("aria-selected", on); e.tabIndex = on ? 0 : -1;
+    e.children[1].textContent = error ? "等待名称" : p.clash ? "跳过，已有同名文件" : p.to; e.children[1].title = p.to;
+  });
+  const sel = plan.find((p) => p.name === current);
+  $("date").textContent = $("date").getAttribute("aria-pressed") !== "true" ? "不加日期" : sel ? day(sel.at) : "日期";
+  $("ext").textContent = sel?.ext ?? ".jpg";
+  document.body.classList.toggle("done", !!done); $("namer").classList.toggle("bad", !!error); $("namer").inert = !!done;
+  $("err").textContent = error; $("err").hidden = !error; $("name").setAttribute("aria-invalid", !!error);
+  $("empty").hidden = !!plan.length; $("dock").hidden = !plan.length;
+  $("undo").hidden = !done; $("pick").hidden = $("clear").hidden = !!done; $("same").hidden = !!done || !(skip || $("same").value === "add");
+  $("go").textContent = done ? "整理下一批" : error ? "改名" : `改名 ${ok} 张`;
+  $("status").textContent = done ? `已改名 ${ok} 张${skip ? `，跳过 ${skip} 张` : ""}` : error || `共 ${plan.length} 张${skip ? `，${skip} 张同名` : ""}`;
+}
+function pick(name) { current = name; render(); const e = cards.get(name); e.focus({ preventScroll: true }); e.scrollIntoView({ block: "nearest" }); }
+function zoom() { const p = plan.find((x) => x.name === current); draw($("zoomed"), p, 1500); $("zoom-name").textContent = p.clash ? p.name : p.to; $("zoom").showModal(); }
+function undo() { if (!done) return; done = null; render(); $("status").textContent = "已恢复原来的文件名"; $("go").focus(); }
+$("zoom").onclick = () => $("zoom").close();
+$("go").onclick = () => {
+  if (done) { done = null; files = []; render(); $("pick2").focus(); return; }
+  render();
+  if (error) { $("name").focus(); return; }
+  if (!plan.some((p) => !p.clash)) { $("status").textContent = "全部同名，换个名称或编号再试"; return; }
+  done = plan; render(); $("undo").focus();
+};
+$("undo").onclick = undo;
+$("clear").onclick = () => { files = []; render(); $("pick2").focus(); };
+$("pick").onclick = $("pick2").onclick = () => $("file").click();
+async function add(list) {
+  const have = new Set(files.map((f) => f.name)), failed = [];
+  for (const f of list) {
+    if (!f.type.startsWith("image/") || have.has(f.name)) continue;
+    const url = URL.createObjectURL(f), im = new Image(); im.src = url;
+    try { await im.decode(); files.push({ name: f.name, url, r: im.width / im.height, at: new Date(f.lastModified) }); } catch { failed.push(f.name); }
+  }
+  render(); if (failed.length) $("status").textContent = `${failed.join("、")} 打不开，没有添加`;
+}
+$("file").onchange = (e) => { add([...e.target.files]); e.target.value = ""; };
+$("drop").ondragover = (e) => { e.preventDefault(); if (!done) $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); if (!done) add([...e.dataTransfer.files]); };
+$("date").onclick = () => { $("date").setAttribute("aria-pressed", $("date").getAttribute("aria-pressed") !== "true"); render(); };
+["name", "from", "digits", "same"].forEach((i) => $(i).addEventListener("input", render));
+$("from").onblur = $("digits").onchange = () => { const l = +$("digits").value; $("from").value = pad(parseInt($("from").value) || 0, l); $("from").style.width = `${l + 0.1}ch`; };
+document.addEventListener("keydown", (e) => {
+  if (e.isComposing) return;
+  const k = e.key.toLowerCase();
+  if (e.ctrlKey && k === "z" && done) { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey && k === "o" && !done) { e.preventDefault(); $("file").click(); return; }
+  if (!e.target.classList?.contains("shot")) return;
+  const step = { arrowright: 1, arrowdown: 1, arrowleft: -1, arrowup: -1 }[k], next = plan[plan.findIndex((p) => p.name === current) + step];
+  if (step) { e.preventDefault(); if (next) pick(next.name); }
+  if (k === " " || k === "enter") { e.preventDefault(); zoom(); }
+});
+render();
+</script>
+</body>
+</html>

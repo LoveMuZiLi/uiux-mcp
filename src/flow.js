@@ -60,7 +60,8 @@ export async function testFlow({ url, platform, steps, allowRemote }) {
           focus: !a || a === document.body ? "没有焦点" : `${a.tagName.toLowerCase()}「${(a.getAttribute("aria-label") || a.innerText || "").trim().slice(0, 20)}」` };
       });
       r.focus = m.focus;
-      if (page.url() !== before) r.notes.push(`页面地址变为 ${page.url()}`);
+      // 只改 # 后面的部分还在同一页，照常测反馈
+      if (page.url().split("#")[0] !== before.split("#")[0]) r.notes.push(`页面地址变为 ${page.url()}`);
       else if (["click", "press"].includes(step.action) && !r.failed) {
         if (!m.first) r.notes.push("没有检测到页面内容变化，确认用户能看到反馈（纯 CSS 效果测不到）");
         else {

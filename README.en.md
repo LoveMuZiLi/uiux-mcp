@@ -6,66 +6,142 @@ MCP servers that help AI coding assistants design and check the interface and in
 
 There are two: `uiux-toc` for consumer products and `uiux-tob` for business products.
 
-With them installed, the AI works in this order:
+Both include the working methods of two experts (in Chinese), which the AI follows throughout:
 
-1. Write a functional spec: flow, fields, states, errors, permissions and acceptance criteria (`ue_spec`, `check_ue_spec`)
-2. Choose colors, type and component behavior that fit your product (`design_direction`, `interaction_spec`)
+- **[UX expert](skills/ux-expert/SKILL.md)**: what people need to decide, whether the evidence is on screen, and where the flow gets stuck
+- **[UI designer](skills/ui-designer/SKILL.md)**: layout, hierarchy and detail based on real content and comparable products, without the usual AI look
+
+The order of work:
+
+1. List the key decisions and the evidence behind them (`expert_method`), then write a functional spec: flow, fields, states, errors, permissions and acceptance criteria (`ue_spec`, `check_ue_spec`)
+2. Decide what the screen is about, compare 3 layouts, then choose colors, type and component behavior (`design_direction`, `interaction_spec`)
 3. Build the screen
-4. Open it and measure what is hard to read, hard to tap or off the screen, then look for signs of AI templates (`audit_page`, `check_ai_look`)
+4. Open it and measure what is hard to read, hard to tap or off the screen, then look for signs of AI templates and for screens that feel bare (`audit_page`, `check_ai_look`, `check_design_presence`)
 5. Click and type like a user, and check that every step responds (`test_flow`)
-6. Score it against the acceptance criteria, and go back if it fails (`quality_gate`)
+6. Have both experts review it, then score it against the acceptance criteria, and go back if it fails (`expert_review`, `quality_gate`)
+
+The design rules draw on public material from Linear, Microsoft, Apple, Google, Ant Design and others ([sources](docs/design-sources.md), in Chinese).
 
 The guidance and reports are written in Chinese. You can prompt in English and ask your assistant to translate.
 
 ## Examples
 
-An AI made these screens and revised them over several rounds. They are in Chinese, and all companies, people and data are fictional. The quoted text shows how you might ask. Results will differ each time.
+Eight examples in three groups: a showcase site, consumer products and business products.
 
-### Desktop web: refund approvals
+An AI made them using this project's design directions, automatic checks and click-through tests, and revised them over several rounds. Not every one went through the full expert review. They are in Chinese. Companies, people and data are fictional. All photos are CC0 or public domain and free to use ([sources](examples/img/CREDITS.md)). The quoted text shows how you might ask. Results will differ each time.
 
-> Use uiux-tob to build a refund approval page for desktop web. Managers go through refunds one by one all day and should not need the mouse
+The links open source code. Download the repository and open the files in a browser to try them.
 
-![Refund approval console: pending list on the left, amount details and approval buttons on the right](docs/tob-light.png)
+### Showcase site
 
-- Press A to approve or R to reject, and the next refund opens by itself
-- The right side shows how the amount was calculated and how often this customer asked for refunds
-- Mistakes can be undone for 8 seconds, and rejecting without a reason shows an error
+#### When to go: a place to see each month
 
-[Page](examples/tob-refunds.html) · [Functional spec](examples/tob-refunds.ue.md)
+> Use uiux-toc to build a desktop website about where in the world to go in each of the twelve months. People should want to go as soon as it opens
 
-### Desktop app: batch photo renaming
+![A full-screen sunrise photo of Moraine Lake, with the place name at the bottom left and a January to December bar along the bottom](docs/scenery.jpg)
 
-> Use uiux-toc to build a Windows app that renames photos in bulk. They come from cameras, phones and WeChat. Number them by the time they were taken, and let people undo mistakes
+![Further down, a wall of twelve photos of different sizes, one place for each month](docs/scenery-year.jpg)
 
-![Photo renaming app: naming options on the left, old and new file names side by side on the right](docs/windows-light.png)
+**UX**: It opens on the current month, so there is nothing to choose first. It also says what time of day to go and what could make the trip a waste.
 
-- Every new name is shown before anything changes, and name clashes are marked and skipped
-- Characters Windows does not allow, such as `?`, are pointed out right away
-- Ctrl+Z restores all the old names
+**UI**: The photo fills the screen and text stays in the bottom left corner. The twelve photos come from twelve places, and the whole picture changes with the month.
+
+[Page](examples/toc-scenery.html), which also works on phones.
+
+### Consumer products
+
+#### Renaming travel photos, Windows app
+
+> Use uiux-toc to build a Windows app that renames photos from a trip around the world in bulk. They come from cameras, phones and WeChat. Number them by place and time taken, and let people undo mistakes
+
+![Photo renaming app: seven places and photos that need attention on the left, a wall of photos filling the window, each with its new file name](docs/photos.jpg)
+
+**UX**: Cameras often stay on home time while travelling, which puts photos on the wrong day, so times are converted to local time and the camera's original date is shown. Photos from WeChat have no capture time and are flagged. Ctrl+Z restores all the old names.
+
+**UI**: Photos fill the window, with each new name written on its photo. The settings fit in two rows at the top instead of a whole panel.
 
 [Screen file](examples/windows-rename.html). This is a screen for Electron-style apps. It is not packaged as an installer and does not touch real files.
 
-To check your own Electron app, start it with `--remote-debugging-port=9222`, then ask:
+#### Reading notes, Mac app
 
-> Use uiux-toc to check the Windows app, cdp_url is `http://127.0.0.1:9222`
+> Use uiux-toc to build a Mac app for collecting sentences I underline in books, with my own thoughts beside them, so I can find them later by what I thought
 
-For native apps such as WPF, WinUI or SwiftUI, send the AI a screenshot:
+![Reading notes app: a list of excerpts in the middle, and on the right a classical Chinese passage with underlining and the reader's own thoughts in red below](docs/notes.png)
 
-> Review this screenshot with the uiux-tob Windows checklist
+**UX**: Months later, a sentence alone does not tell you why you marked it, so the surrounding text, page number and your thoughts are kept. Search covers both the book's words and yours.
 
-### Mobile web: sleep app paywall
+**UI**: The book is set in a serif face and your words are red, like notes in a margin. Only your words have color. That is deliberate, and the automatic check does point out the lack of color.
 
-> Use uiux-toc to build a membership page for mobile web. The free version stops after 30 minutes, and members can listen until the morning alarm
+[Screen file](examples/mac-notes.html)
+
+#### Ordering coffee, mobile web
+
+> Use uiux-toc to build a mobile web page where regulars of a corner coffee shop order for pickup. Most are on the way to work with one hand free
 
 <p>
-  <img src="docs/toc-light.png" width="260" alt="Sleep app paywall, light">
-  <img src="docs/toc-dark.png" width="260" alt="Sleep app paywall, dark">
+  <img src="docs/coffee-menu.jpg" width="250" alt="Home page: “The usual?” on yellow with a button to reorder an iced americano, and the menu below">
+  <img src="docs/coffee-pick.jpg" width="250" alt="Choosing size, milk and sugar for an iced latte, with extra costs on the options and the total on the button">
+  <img src="docs/coffee-check.jpg" width="250" alt="Checking each drink, the quantity and the total before paying, with the amount and pickup time on the button">
 </p>
 
-- The bars are drawn to real time: gray is the free 30 minutes, and the rest is what members can hear
-- The price, renewal date and how to cancel are right above the pay button
+**UX**: Regulars mostly order the same drink, so the first button is "one more". Extra costs are written on the options. If payment fails, the order is still there to pay again.
 
-[Page](examples/toc-paywall.html)
+**UI**: Large blocks of yellow and an oversized cup make the shop easy to remember. The main button is within reach of the thumb.
+
+[Page](examples/toc-coffee.html). The example has no real payment.
+
+#### Sleep app paywall, mobile web
+
+> Use uiux-toc to build a membership page for mobile web. The free version stops after 30 minutes, and members can listen until the morning alarm. People mostly see it lying in bed
+
+<p>
+  <img src="docs/sleep-paywall.jpg" width="250" alt="Paywall: over a photo of northern lights in Iceland it says the sound stops at 23:30, with four places to choose from, two plans and a pay button">
+  <img src="docs/sleep-paid.jpg" width="250" alt="Payment success: a photo of Lake Kawaguchi, playing until 6:40, with the amount paid and renewal date">
+</p>
+
+**UX**: A white page is harsh at bedtime, so it is always dark. The price, renewal date and how to cancel are right above the pay button.
+
+**UI**: The place being played fills the screen, and tapping another place changes the picture. The main color comes from the northern lights.
+
+[Page](examples/toc-paywall.html). The example has no real audio or payment.
+
+### Business products
+
+#### Refund approvals, desktop web
+
+> Use uiux-tob to build a refund approval page for desktop web. Managers go through refunds one by one all day and should not need the mouse
+
+![Refund approvals: pending list on the left, the warehouse packing photo beside the customer's opened box in the middle, checks and approval buttons on the right](docs/refunds.png)
+
+**UX**: Managers are deciding whether a refund is justified, so each kind shows its own evidence: packing and unboxing photos for an empty box, a temperature log for cold chain, shipping weight for missing items. When unsure, they can ask the customer for more.
+
+**UI**: The evidence gets the most space. Checks and buttons stay on the right, next to it.
+
+[Page](examples/tob-refunds.html) · [Functional spec](examples/tob-refunds.ue.md)
+
+#### Yesterday's stores, desktop web
+
+> Use uiux-tob to build a performance page for a coffee chain, desktop web. An area manager runs 12 stores and wants to know each morning which one is off, why, and whether to contact the store manager
+
+![Store performance: 12 stores ranked by difference from usual on the left, hourly sales of one store on the right with the grinder outage marked](docs/stores.png)
+
+**UX**: The manager needs to know which stores need attention, so the title says three sold less than usual. "Usual" is the average of the last four Sundays, so a Sunday is never compared with a Saturday. Clues from equipment, delivery and refunds sit together, with a message to the store manager right below.
+
+**UI**: There is no row of big numbers. One column of bars shows the difference, and one chart shows what time it went wrong.
+
+[Page](examples/tob-stores.html)
+
+#### Delivery scheduling, desktop web
+
+> Use uiux-tob to build a delivery scheduling page for desktop web. Dispatchers watch it all day, fit late orders into 8 trucks and deal with delays
+
+![Delivery scheduling: a day's timeline for 8 trucks. With one order selected, green marks where it fits and the extra distance](docs/dispatch.png)
+
+**UX**: Selecting an order marks only the gaps where it fits, with the extra distance. The shortest detour is filled in. Trucks that cannot take it say why, such as no freezer or arriving too late. Mistakes can be undone.
+
+**UI**: It is dark because people watch it for hours. Everything else dims when an order is selected, and green only ever means "fits here".
+
+[Page](examples/tob-dispatch.html)
 
 ## Install
 
@@ -101,6 +177,14 @@ Name the server and say what you want.
 
 > Use uiux-tob to check `http://localhost:3000/orders` as a desktop web app, and rank the issues
 
+To check an Electron app, start it with `--remote-debugging-port=9222`, then ask:
+
+> Use uiux-toc to check the Windows app, cdp_url is `http://127.0.0.1:9222`
+
+For native apps such as WPF, WinUI or SwiftUI, send the AI a screenshot:
+
+> Review this screenshot with the uiux-tob Windows checklist
+
 To design a whole product, run one of these in Claude Code:
 
 ```text
@@ -115,6 +199,7 @@ It asks for three things that are true only of your product. Be specific, such a
 - Contrast, text size, tap targets, labels, keyboard focus, and overflow at several screen widths
 - Response time, layout shift, focus and errors while clicking through a flow
 - Signs of AI-made design, such as purple gradients, rows of equal icon cards and buzzwords
+- Screens that feel bare: no clear subject, flat type sizes or large empty areas
 - Missing states, missing error handling and vague wording in functional specs
 
 ## Platforms
@@ -141,4 +226,4 @@ Screenshots taken during checks are sent to the AI you use, so remove sensitive 
 
 ## License
 
-[AGPL-3.0](LICENSE). Commercial use is allowed. If you distribute a modified version or run one as an online service, you must publish its source. Designing your own product with it is not affected.
+[AGPL-3.0](LICENSE). Commercial use is allowed. The example photos are CC0 or public domain. If you distribute a modified version or run one as an online service, you must publish its source. Designing your own product with it is not affected.

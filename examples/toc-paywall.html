@@ -6,19 +6,19 @@
 <title>整夜播放 · 夜声</title>
 <style>
 :root {
-  color-scheme: light dark;
-  --bg: #FFFFFF;
-  --surface: #F3F4F5;
-  --text: #1B2A31;
-  --muted: #50626B;
-  --line: #D3DEE2;
+  color-scheme: dark;
+  --bg: #0F181D;
+  --surface: #172329;
+  --text: #E3ECEF;
+  --muted: #9DB0B8;
+  --line: #27363E;
   --control: #708590;
-  --accent: #23576B;
-  --on-accent: #FFFFFF;
-  --tint: #DAE9EF;
-  --success: #176B3A;
-  --warning: #8A5200;
-  --danger: #B3211B;
+  --accent: #10A896;
+  --on-accent: #101010;
+  --tint: #163336;
+  --success: #74D498;
+  --warning: #F2BC66;
+  --danger: #FF938A;
   --font-heading: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
   --font-body: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
   --text-caption: 0.8125rem; /* 13px */
@@ -40,128 +40,118 @@
   --fast: 120ms;
   --normal: 200ms;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0F181D;
-    --surface: #172329;
-    --text: #E3ECEF;
-    --muted: #9DB0B8;
-    --line: #27363E;
-    --control: #708590;
-    --accent: #8CC7DC;
-    --on-accent: #06222D;
-    --tint: #1B3743;
-    --success: #74D498;
-    --warning: #F2BC66;
-    --danger: #FF938A;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+/* 睡前躺着看，所以只有深色，照片也压暗。颜色取自冰岛极光那张照片 */
+:root { --bg: #0C1517; --surface: #142124; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--bg); }
-body { font: 400 var(--text-body)/1.6 var(--font-body); color: var(--text); background: var(--bg); }
+body { font: 400 16px/24px var(--font-body); color: var(--text); background: var(--bg); font-variant-numeric: tabular-nums; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: var(--radius-s); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .app { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
-header { display: flex; justify-content: space-between; align-items: center; padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2) 0 var(--space-4); }
-.now { font-size: var(--text-caption); color: var(--muted); }
-.close { width: 48px; height: 48px; display: grid; place-items: center; }
-main { flex: 1; padding: var(--space-3) var(--space-4) var(--space-4); }
-h1 { font-size: var(--text-headline); line-height: 1.25; font-weight: 600; text-wrap: balance; }
-.lead { margin-top: var(--space-2); color: var(--muted); text-wrap: pretty; }
-
-/* 今晚的声音：每根竖条代表 10 分钟，按真实比例画 */
-.night { margin-top: var(--space-4); }
-.keys { display: flex; justify-content: space-between; font-size: var(--text-caption); color: var(--muted); }
-.keys b { display: block; font-size: var(--text-lead); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.keys span:last-child { text-align: right; }
-.keys span:last-child b { color: var(--accent); }
-.bars { display: flex; align-items: center; justify-content: space-between; height: 128px; margin: var(--space-2) 0; }
-.bars i { width: 4px; height: var(--h); border-radius: 2px; background: var(--accent); transform-origin: center; animation: rise 360ms calc(var(--n) * 14ms) var(--ease-out) backwards; }
-.bars i.free { background: var(--control); }
-@keyframes rise { from { transform: scaleY(.06); opacity: .35; } }
-.times { display: flex; justify-content: space-between; font-size: var(--text-caption); color: var(--muted); font-variant-numeric: tabular-nums; }
-
-fieldset { border: 0; padding: 0; margin-top: var(--space-4); }
-legend { padding: 0; font-weight: 600; margin-bottom: var(--space-2); }
-.plan { position: relative; display: grid; grid-template-columns: 24px 1fr auto; gap: 0 12px; align-items: center; padding: 14px 0; cursor: pointer; border-top: 1px solid var(--line); }
-.plan:last-child { border-bottom: 1px solid var(--line); }
-.plan input { appearance: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--control); border-radius: 50%; cursor: pointer; transition: border-width var(--fast) var(--ease-out), border-color var(--fast); }
-.plan input:checked { border: 8px solid var(--accent); }
-.plan strong { font-weight: 600; }
-.plan small { grid-column: 2 / 4; font-size: var(--text-caption); color: var(--muted); }
-.price { font-size: var(--text-title); font-weight: 600; font-variant-numeric: tabular-nums; }
-
-.pay { position: sticky; bottom: 0; background: var(--surface); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); border-radius: var(--radius-l) var(--radius-l) 0 0; }
-.terms { font-size: var(--text-caption); color: var(--muted); min-height: 3.2em; font-variant-numeric: tabular-nums; }
-.error { color: var(--danger); font-size: 14px; margin-bottom: var(--space-2); }
-.cta { width: 100%; min-height: 52px; margin-top: var(--space-2); border-radius: var(--radius-m); background: var(--accent); color: var(--on-accent); font-weight: 600; transition: transform var(--fast) var(--ease-out), opacity var(--fast); }
-.cta:active { transform: scale(.98); }
+.scene { position: relative; min-height: 372px; flex: 1; display: flex; flex-direction: column; background: var(--bg); }
+.scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; filter: brightness(var(--dim, 1)); }
+.scene > img.in { animation: show 400ms ease-out; }
+@keyframes show { from { opacity: 0; } }
+/* 只为了让字看得清 */
+.scene::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, var(--bg) 92%); }
+.scene > :not(img) { position: relative; z-index: 1; }
+header { display: flex; justify-content: space-between; align-items: center; padding: calc(8px + env(safe-area-inset-top)) 8px 0 20px; }
+header p { font-size: 14px; line-height: 20px; text-shadow: 0 1px 4px #000c; }
+.close { width: 44px; height: 44px; display: grid; place-items: center; }
+.close svg { filter: drop-shadow(0 1px 3px #000c); }
+.say { margin-top: auto; padding: 0 20px 14px; }
+h1 { font-size: 26px; line-height: 34px; font-weight: 600; text-wrap: balance; }
+.lead { margin-top: 4px; text-wrap: balance; }
+.places { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 20px; border: 0; }
+.places legend { font-size: 14px; line-height: 20px; color: var(--muted); padding: 0 0 8px; }
+.places label { cursor: pointer; font-size: 13px; line-height: 18px; text-align: center; color: var(--muted); }
+.places input { position: absolute; opacity: 0; }
+.places img { display: block; width: 100%; height: 52px; object-fit: cover; border-radius: 6px; margin-bottom: 4px; filter: brightness(.7); }
+.places :checked + img { outline: 2px solid var(--accent); outline-offset: 2px; filter: none; }
+.places :checked ~ span { color: var(--text); font-weight: 600; }
+.places :focus-visible + img { outline: 3px solid var(--text); outline-offset: 2px; }
+.plans { border: 0; padding: 0; margin: 20px 20px 0; display: grid; gap: 8px; }
+.plans legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.plan { display: grid; grid-template-columns: 22px 1fr auto; gap: 0 12px; align-items: center; padding: 10px 14px; min-height: 60px; border-radius: 8px; background: var(--surface); border: 1px solid transparent; cursor: pointer; }
+.plan:has(:checked) { border-color: var(--accent); }
+.plan input { appearance: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--control); border-radius: 50%; cursor: pointer; transition: border-width var(--fast); }
+.plan input:checked { border: 7px solid var(--accent); }
+.plan strong { display: block; font-weight: 600; }
+.plan small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.price { font-size: 18px; font-weight: 600; }
+.pay { position: sticky; bottom: 0; z-index: 2; background: var(--bg); padding: 12px 20px calc(4px + env(safe-area-inset-bottom)); }
+.terms { font-size: 13px; line-height: 19px; color: var(--muted); }
+.error { color: var(--danger); font-size: 14px; margin-bottom: 8px; }
+.cta { width: 100%; min-height: 48px; margin-top: 10px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; transition: opacity var(--fast); }
+.cta:active { opacity: .85; }
 .cta[aria-disabled=true] { opacity: .75; cursor: progress; }
-.links { display: flex; justify-content: space-between; margin-top: var(--space-1); }
-.links button { min-height: 44px; font-size: 14px; color: var(--accent); }
-.done { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: var(--space-4); }
-.done dl { margin: var(--space-4) 0; border-top: 1px solid var(--line); }
-.done dl div { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.links { display: flex; justify-content: space-between; }
+.links button { min-height: 44px; padding: 0; font-size: 14px; color: var(--text); }
+.links #restore { color: var(--muted); }
+.done { flex: 1; display: flex; flex-direction: column; }
+.done > .receipt { padding: 0 20px 20px; }
+.done dl { margin: 12px 0 14px; }
+.done dl div { display: flex; justify-content: space-between; padding: 6px 0; }
 .done dt { color: var(--muted); }
-.done dd { font-variant-numeric: tabular-nums; }
+[tabindex="-1"]:focus-visible { outline: none; } /* 焦点移到标题只是给读屏用 */
 </style>
 </head>
 <body>
 <div class="app">
   <div id="offer" style="display:contents">
-    <header>
-      <p class="now">正在播放：海边的雨</p>
-      <button class="close" id="close" aria-label="关闭，继续播放 30 分钟"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
-    </header>
-    <main>
-      <h1>整夜播放需要会员</h1>
-      <p class="lead">“海边的雨”会在 23:30 停止。</p>
-      <div class="night" role="img" aria-label="今晚 23:00 到 6:40：免费版响 30 分钟，会员响 7 小时 40 分钟">
-        <div class="keys" aria-hidden="true"><span><b>30 分钟</b>免费版</span><span><b>7 小时 40 分</b>会员</span></div>
-        <div class="bars" id="bars" aria-hidden="true"></div>
-        <div class="times" aria-hidden="true"><span>23:00 入睡</span><span>6:40 闹钟</span></div>
-      </div>
-      <fieldset>
-        <legend>选择方案</legend>
-        <label class="plan"><input type="radio" name="plan" value="year" checked><strong>一年</strong><span class="price">¥88</span><small>比按月买 12 个月少付 ¥92</small></label>
-        <label class="plan"><input type="radio" name="plan" value="month"><strong>一个月</strong><span class="price">¥15</span><small>每月同一天续费</small></label>
-      </fieldset>
-    </main>
+    <div class="scene"><img id="photo" alt="">
+      <header><p id="now"></p>
+        <button class="close" id="close" aria-label="关闭，继续播放 30 分钟"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header>
+      <div class="say"><h1 id="title"></h1><p class="lead">开通会员，一直响到 6:40 的闹钟。</p></div>
+      <fieldset class="places" id="places"><legend>今晚想听哪里</legend></fieldset>
+    </div>
+    <fieldset class="plans"><legend>选择方案</legend>
+      <label class="plan"><input type="radio" name="plan" value="year" checked><span><strong>一年</strong><small>平均每月 ¥7.33</small></span><span class="price">¥88</span></label>
+      <label class="plan"><input type="radio" name="plan" value="month"><span><strong>一个月</strong><small>每月同一天续费</small></span><span class="price">¥15</span></label>
+    </fieldset>
     <div class="pay">
       <p class="error" id="error" role="alert" hidden></p>
       <p class="terms" id="terms" aria-live="polite"></p>
       <button class="cta" id="buy"></button>
-      <div class="links"><button id="restore">恢复购买</button><button id="skip">今晚先听 30 分钟</button></div>
+      <div class="links"><button id="skip">先听 30 分钟</button><button id="restore">恢复购买</button></div>
     </div>
   </div>
   <section class="done" id="done" hidden>
-    <h1 id="done-title" tabindex="-1"></h1>
-    <p class="lead" id="done-text"></p>
-    <dl id="receipt"></dl>
-    <button class="cta" id="back">回到播放</button>
+    <div class="scene"><img id="photo2" alt=""><div class="say"><h1 id="done-title" tabindex="-1"></h1><p class="lead" id="done-text"></p></div></div>
+    <div class="receipt"><dl id="receipt"></dl><button class="cta" id="back">回到播放</button></div>
   </section>
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
-// 雨声入睡后渐弱，天亮前略微回升
-$("bars").replaceChildren(...Array.from({ length: 46 }, (_, n) => {
-  const t = n / 45, level = 0.26 + 0.6 * Math.exp(-4.5 * t) + 0.2 * t ** 4;
-  const bar = document.createElement("i");
-  bar.style.cssText = `--n:${n};--h:${Math.round(100 * level * (0.72 + 0.28 * Math.sin(n * 1.9) * Math.cos(n * 0.7)))}%`;
-  if (n < 3) bar.className = "free";
-  return bar;
+// 照片来源见 img/CREDITS.md。dim 把白天的照片压暗，避免晃眼
+const places = [
+  { name: "冰岛", full: "冰岛，雪地上的风", photo: "iceland-aurora", alt: "雪地上空的绿色极光", dim: .92 },
+  { name: "梦莲湖", full: "加拿大梦莲湖，清早的湖水", photo: "moraine-sunrise", alt: "日出时的山峰和湖面", dim: .6 },
+  { name: "河口湖", full: "日本河口湖，岸边的浪", photo: "fuji-lake", alt: "富士山和清早的湖面", dim: .5 },
+  { name: "漓江", full: "桂林漓江，夜里的虫鸣", photo: "guilin-mist", alt: "漓江晨雾", dim: .45 },
+];
+let place = places[0];
+function go(p) {
+  place = p;
+  for (const id of ["photo", "photo2"]) { const m = $(id); m.src = `img/${p.photo}.jpg`; m.alt = p.alt; m.style.setProperty("--dim", p.dim); m.classList.remove("in"); void m.offsetWidth; m.classList.add("in"); }
+  $("now").textContent = `正在播放：${p.full}`; $("title").textContent = `${p.name}的声音 23:30 会停`;
+}
+$("places").append(...places.map((p, i) => {
+  const l = document.createElement("label"), r = Object.assign(document.createElement("input"), { type: "radio", name: "place", checked: !i, onchange: () => go(p) });
+  l.append(r, Object.assign(document.createElement("img"), { src: `img/${p.photo}.jpg`, alt: "" }), Object.assign(document.createElement("span"), { textContent: p.name })); return l;
 }));
+go(place);
 const plans = { year: { name: "一年", price: 88, months: 12 }, month: { name: "一个月", price: 15, months: 1 } };
 const chosen = () => plans[document.querySelector("[name=plan]:checked").value];
 const renewal = (p) => { const d = new Date(); d.setMonth(d.getMonth() + p.months); return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`; };
 let failNext = new URLSearchParams(location.search).has("fail"), busy = false;
 function update() {
   const p = chosen();
-  $("terms").textContent = `今天支付 ¥${p.price}，${renewal(p)}按同价续费。到期前可随时在“设置 › 会员”里取消。`;
+  $("terms").textContent = `今天支付 ¥${p.price}，${renewal(p)}按同价续费，到期前可在“设置 › 会员”里取消。`;
   $("buy").textContent = `开通${p.name}，支付 ¥${p.price}`;
   $("error").hidden = true;
 }
@@ -180,10 +170,10 @@ $("buy").onclick = () => {
   setTimeout(() => {
     busy = false; $("buy").removeAttribute("aria-disabled");
     if (failNext) { failNext = false; update(); $("error").textContent = "支付没有完成，没有扣款。可以再试一次。"; $("error").hidden = false; return; }
-    finish("今晚会响到 6:40", "“海边的雨”继续播放，可以锁屏。", [["方案", p.name], ["已支付", `¥${p.price}`], ["下次续费", renewal(p)]]);
+    finish("今晚会响到 6:40", `${place.full}。放心锁屏，声音不会断。`, [["方案", p.name], ["已支付", `¥${p.price}`], ["下次续费", renewal(p)]]);
   }, 900);
 };
-const free = () => finish("好，播放 30 分钟", "海边的雨会在 23:30 停止。", []);
+const free = () => finish("好，播放到 23:30", `${place.full}。最后 1 分钟会慢慢变轻。`, []);
 $("close").onclick = free; $("skip").onclick = free;
 $("restore").onclick = () => { $("error").textContent = "这个账号没有可恢复的购买记录。"; $("error").hidden = false; };
 $("back").onclick = () => { $("done").hidden = true; $("offer").hidden = false; update(); };

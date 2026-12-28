@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配送排班</title>
+<style>
+/* 调度屏整天开着，默认用深色。蓝灰是排好的，亮绿只表示“这里能放”，红只表示会迟到 */
+:root { color-scheme: dark; --bg: #14191E; --surface: #1C2329; --raise: #27303A; --text: #EEF2F5; --muted: #A9B5C0; --line: #2C363F; --control: #75838F; --done: #2A333C; --plan: #3D5468; --go: #4FD39A; --on-go: #06231A; --late: #E5564A; --late-text: #FF9C92; --ice: #8CCBF2; }
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 13px/18px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--bg); min-width: 1180px; height: 100vh; display: grid; grid-template: 52px minmax(0, 1fr) / 268px minmax(0, 1fr); overflow: hidden; font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+header { grid-column: 1 / 3; display: flex; align-items: center; gap: 24px; padding: 0 20px 0 16px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 20px; font-weight: 600; } header p { color: var(--muted); } header #status { margin-left: auto; color: var(--text); }
+.btn { height: 30px; padding: 0 12px; border: 1px solid var(--control); border-radius: 4px; white-space: nowrap; } .btn:hover { background: var(--raise); } .btn.main { background: var(--go); color: var(--on-go); border-color: transparent; font-weight: 600; } .btn.main:hover { background: #79E2B4; }
+.wait { background: var(--surface); border-right: 1px solid var(--line); overflow: auto; padding: 14px 10px; } .wait h2 { font-size: 14px; line-height: 20px; padding: 0 8px; } .wait > p { color: var(--muted); padding: 2px 8px 10px; }
+.job { width: 100%; padding: 10px 10px 11px; border-radius: 5px; margin-bottom: 4px; background: var(--raise); border-left: 0; transition: background-color .12s; } .job:hover { background: #303B46; } .job strong { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; } .job span { display: block; color: var(--muted); } .job em { font-style: normal; color: var(--ice); }
+.job[aria-pressed=true] { background: var(--go); color: var(--on-go); } .job[aria-pressed=true] span, .job[aria-pressed=true] em { color: inherit; }
+.empty { padding: 24px 8px !important; }
+.board { overflow: auto; display: grid; grid-template-columns: 178px minmax(0, 1fr); grid-template-rows: 34px; grid-auto-rows: minmax(64px, 1fr); position: relative; }
+.hours, .corner { position: sticky; top: 0; z-index: 4; background: var(--bg); border-bottom: 1px solid var(--line); } .hours { display: block; } .hours span { position: absolute; top: 9px; transform: translateX(-50%); color: var(--muted); font-size: 12px; }
+.truck { padding: 0 12px 0 16px; display: grid; align-content: center; } .truck strong { font-size: 14px; line-height: 20px; } .truck strong small { font-weight: 400; font-size: 12px; color: var(--ice); margin-left: 8px; } .truck span { font-size: 12px; color: var(--muted); }
+.load { height: 4px; background: var(--raise); border-radius: 2px; margin-top: 5px; overflow: hidden; } .load i { display: block; height: 100%; background: #7F93A5; }
+.odd { background-color: #1A2027 !important; }
+.lane { position: relative; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / 14)); }
+.lane .why { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3; background: var(--bg); color: var(--muted); padding: 4px 10px; border-radius: 3px; }
+.stop { position: absolute; top: 8px; bottom: 8px; border-radius: 4px; background: var(--plan); padding: 5px 4px 4px 8px; overflow: hidden; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; } .stop b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 600; font-size: 12px; line-height: 16px; overflow: hidden; } .stop span { font-size: 12px; line-height: 16px; color: #D3DEE7; white-space: nowrap; }
+.stop.done { background: var(--done); } .stop.done b { font-weight: 400; } .stop.done b, .stop.done span { color: var(--muted); } .stop.rest { background: var(--bg); border: 1px solid var(--line); padding: 0; align-items: center; justify-content: center; } .stop.rest b { writing-mode: vertical-rl; display: block; } .stop.rest b { color: var(--muted); font-weight: 400; }
+button.stop.late { background: var(--late); color: #1D0502; } button.stop.late span { color: inherit; } .stop.new { box-shadow: 0 0 0 2px var(--go); }
+.dim .stop, .dim button.stop.late { background: var(--done); } .dim .stop b, .dim .stop span, .dim button.stop.late span { color: var(--muted); font-weight: 400; } .dim button.stop.late { box-shadow: inset 0 0 0 1px var(--late); } .dim .stop.rest { background: var(--bg); }
+.slot { position: absolute; top: 5px; bottom: 5px; z-index: 3; border-radius: 4px; background: #4FD39A2E; border: 2px solid var(--go); padding: 5px 8px; white-space: nowrap; overflow: hidden; } .slot b, .slot span { display: block; } .slot span { font-size: 12px; line-height: 16px; } .slot.best, .slot:hover, .slot:focus-visible { background: var(--go); color: var(--on-go); }
+.now { position: absolute; z-index: 1; top: 34px; bottom: 0; width: 2px; background: #fff; pointer-events: none; } .hours .at { top: 7px; background: #fff; color: #14191E; padding: 1px 7px; border-radius: 3px; font-weight: 600; }
+.fix { position: absolute; z-index: 5; width: 316px; background: var(--raise); border: 1px solid var(--control); border-radius: 6px; padding: 14px; box-shadow: 0 10px 28px #0008; } .fix h3 { font-size: 14px; line-height: 20px; } .fix p { margin: 4px 0 12px; } .fix div { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<header><h1>配送排班</h1><p>12 月 28 日，星期一。8 辆车，早上 6 点从城北仓出发</p><p id="status" role="status"></p><button class="btn" id="undo" hidden>撤销</button></header>
+<aside class="wait" aria-label="还没排的单"><h2 id="left"></h2><p id="hint">点一单，右边会标出能放的位置</p><div id="jobs"></div></aside>
+<main class="board" id="board" aria-label="车辆时间表"></main>
+<script>
+const $ = (id) => document.getElementById(id), E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+/* 示例数据，客户、司机和车辆都是虚构的。时间用小时表示，10.5 就是 10:30。
+   stops：[开始, 结束, 客户, 公斤, 最晚几点到]；rest 是法定休息，不能占用 */
+const NOW = 10.4, FROM = 6, SPAN = 14, hm = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+const trucks = [
+  { no: 1, who: "王磊", cold: true, cap: 1500, stops: [[6.6, 7.7, "万家隆庆安店", 420], [8.1, 9, "蓝湾小学食堂", 260], [9.4, 10.6, "鲜渡日料", 180], [11, 11.8, "湖畔广场 B1", 240], [12, 12.4, "", 0], [15.5, 16.6, "城西冷库", 300]] },
+  { no: 2, who: "陈建国", cold: false, cap: 2000, stops: [[6.5, 8, "鲜小站东一店", 780], [8.5, 9.6, "到家前置仓 03", 520], [10, 11.2, "北岸便利人民路店", 260], [11.6, 12, "", 0], [12.4, 13.4, "北关菜场", 310]] },
+  { no: 3, who: "刘芳", cold: true, cap: 1500, stops: [[6.7, 7.8, "东港海鲜批发", 510], [8.2, 9.4, "青禾幼儿园", 90], [10.1, 11.4, "丰禾酒店", 380, 11], [11.9, 12.6, "望潮宾馆", 220, 12.1], [13, 13.4, "", 0], [14, 15, "东湖大学城食堂", 210]] },
+  { no: 4, who: "赵海涛", cold: false, cap: 1200, stops: [[6.4, 7.4, "转角咖啡滨江店", 140], [7.7, 8.6, "转角咖啡奥体店", 120], [8.9, 9.9, "西兴老街茶铺", 80], [10.2, 10.6, "", 0], [13.2, 14.4, "机场配餐中心", 430], [16.4, 17.5, "桥头农贸", 280]] },
+  { no: 5, who: "孙伟", cold: true, cap: 1800, stops: [[6.6, 8.2, "惠邻超市翠园店", 640], [8.6, 9.8, "阿婆小馆东二店", 330], [10.2, 11.1, "理工学院食堂", 410], [11.4, 11.8, "", 0], [12.2, 13.2, "青松饭店", 190]] },
+  { no: 6, who: "吴秀英", cold: false, cap: 1200, stops: [[7, 8.2, "三棵树民宿", 60], [8.8, 10, "茶山农家乐", 150], [10.5, 11.6, "云栖茶园", 170], [12, 12.4, "", 0], [16, 17.2, "双塘水果店", 320]] },
+  { no: 7, who: "周强", cold: true, cap: 1500, stops: [[6.5, 7.9, "城北医院", 350], [8.3, 9.3, "北苑中学食堂", 420], [9.8, 10.8, "窑口超市", 280], [11.2, 11.6, "", 0], [12, 13.1, "竹径酒店", 160]] },
+  { no: 8, who: "何敏", cold: false, cap: 2000, stops: [[7.4, 9, "东线中转仓", 1100], [9.6, 10, "", 0], [11.8, 13, "东关商城餐厅", 260], [14.6, 15.8, "梧桐超市", 340]] },
+];
+// need：公斤；cold：要冷冻车；open、close：客户收货的时间；len：路上加卸货；bad：这辆车去不了的原因
+let jobs = [
+  { id: 1, name: "湖畔宾馆", what: "三文鱼、甜虾", need: 160, cold: true, open: 13, close: 15.5, len: 1.1, near: [5, 1] },
+  { id: 2, name: "禾木咖啡", what: "牛奶、奶油", need: 120, cold: false, open: 14, close: 17, len: .9, near: [6, 4] },
+  { id: 3, name: "滨江第二小学", what: "明早的早餐面点", need: 520, cold: false, open: 15, close: 18, len: 1.2, near: [4, 2] },
+  { id: 4, name: "山里人核桃合作社", what: "回程取货", need: 640, cold: false, open: 13, close: 18, len: 1.8, near: [2, 6] },
+  { id: 5, name: "老灶头虾馆", what: "冻虾仁", need: 240, cold: true, open: 14.5, close: 16.5, len: 1, near: [7, 5] },
+];
+let picked = null, past = null, told = false;
+const pos = (h) => (h - FROM) / SPAN * 100 + "%", wide = (n) => n / SPAN * 100 + "%", load = (t) => t.stops.reduce((s, x) => s + (x[0] > NOW || x[5] ? x[3] : 0), 0);
+const full = (t) => t.stops.reduce((s, x) => s + x[3], 0);
+// 找能放的空当：在收货时间内，前后都不撞车，重量和温度也合适
+function fit(t, j) {
+  if (j.cold && !t.cold) return { why: "没有冷冻" };
+  if (load(t) + j.need > t.cap - 0) return { why: `会超重 ${load(t) + j.need - t.cap} 公斤` };
+  const busy = [...t.stops].sort((a, b) => a[0] - b[0]); let at = Math.max(NOW + .2, j.open - j.len * .4);
+  for (const s of busy) { if (s[1] <= at) continue; if (s[0] >= at + j.len + .1) break; at = s[1] + .15; }
+  at = Math.ceil(at * 12) / 12; if (at + j.len > Math.min(20, j.close + .3)) return { why: `${hm(j.close)} 前到不了` };
+  const k = j.near.indexOf(t.no); return { at, km: k < 0 ? 14 + (t.no * 7 + j.id * 5) % 17 : 3 + k * 4 };
+}
+function draw(fresh) {
+  const j = jobs.find((x) => x.id === picked), b = $("board"); b.classList.toggle("dim", !!j);
+  const hours = E("div", { className: "hours" }, ...Array.from({ length: 13 }, (_, i) => { const s = E("span", {}, `${i + 7}:00`); s.style.left = pos(i + 7); return s; }).filter((s, i) => Math.abs(i + 7 - NOW) > .7), E("span", { className: "at" }, hm(NOW)));
+  hours.lastChild.style.left = pos(NOW);
+  const fits = new Map(j ? trucks.map((t) => [t, fit(t, j)]) : []), near = Math.min(...[...fits.values()].map((f) => f.km ?? Infinity));
+  const rows = trucks.flatMap((t) => {
+    const f = fits.get(t), lane = E("div", { className: `lane${f?.why ? " no" : ""}${t.no % 2 ? " odd" : ""}` });
+    for (const s of t.stops) {
+      const [a, z, name, kg, by] = s, late = by && z > by && !told ? Math.round((z - by - .1) * 60) : 0, rest = !name;
+      const e = E(late ? "button" : "div", { className: `stop${rest ? " rest" : z <= NOW ? " done" : ""}${late ? " late" : ""}${s[5] && fresh === s ? " new" : ""}` }, E("b", {}, rest ? "休息" : name), ...(rest ? [] : [E("span", {}, late ? `晚${late}分` : z <= NOW ? `${hm(z)} 到` : hm(a))]));
+      e.style.left = pos(a); e.style.width = `calc(${wide(z - a)} - 2px)`; e.title = rest ? `休息，${hm(a)} 到 ${hm(z)}` : `${name}，${hm(a)} 到 ${hm(z)}，${kg} 公斤`; if (late) e.onclick = () => fix(e); lane.append(e);
+    }
+    if (f?.why) lane.append(E("span", { className: "why" }, f.why));
+    if (f?.at) { const s = E("button", { className: `slot${f.km === near ? " best" : ""}`, onclick: () => place(t, j, f.at) }, E("b", {}, `${hm(f.at)} 走`), E("span", {}, `绕 ${f.km} 公里`)); s.setAttribute("aria-label", `放到 ${t.no} 号车，${hm(f.at)} 出发，绕 ${f.km} 公里`); s.style.left = pos(f.at); s.style.width = wide(j.len); lane.append(s); }
+    const bar = E("i"); bar.style.width = Math.min(100, load(t) / t.cap * 100) + "%";
+    return [E("div", { className: `truck${t.no % 2 ? " odd" : ""}` }, E("strong", {}, `${t.no} 号车`, ...(t.cold ? [E("small", {}, "冷冻")] : [])), E("span", {}, `${t.who}，还能装 ${t.cap - load(t)} 公斤`), E("div", { className: "load" }, bar)), lane];
+  });
+  const now = E("div", { className: "now" }); now.style.left = `calc(178px + (100% - 178px) * ${(NOW - FROM) / SPAN})`;
+  b.replaceChildren(E("div", { className: "corner" }), hours, ...rows, now);
+  $("left").textContent = jobs.length ? `还有 ${jobs.length} 单没排` : "都排好了"; $("hint").textContent = j ? "绿框都能放，实心的绕路最少" : jobs.length ? "点一单，右边会标出能放的位置" : "新的单子会出现在这里";
+  $("jobs").replaceChildren(...jobs.map((x) => { const e = E("button", { className: "job", onclick: () => { picked = picked === x.id ? null : x.id; draw(); document.querySelector(`[data-j="${x.id}"]`).focus(); } }, E("strong", {}, x.name, E("span", {}, `${x.need} 公斤`)), E("span", {}, x.what, ...(x.cold ? [E("em", {}, "，要冷冻")] : [])), E("span", {}, `${hm(x.open)} 到 ${hm(x.close)} 收货`)); e.setAttribute("aria-pressed", picked === x.id); e.dataset.j = x.id; return e; }));
+  $("undo").hidden = !past;
+}
+function place(t, j, at) {
+  const s = [at, at + j.len, j.name, j.need, 0, true], i = jobs.indexOf(j); t.stops.push(s); jobs.splice(i, 1); past = () => { t.stops.splice(t.stops.indexOf(s), 1); jobs.splice(i, 0, j); picked = j.id; };
+  picked = null; draw(s); $("status").textContent = `${j.name}排给了 ${t.no} 号车，${hm(at)} 出发`; (document.querySelector(".job") ?? $("undo")).focus();
+}
+function fix(e) {
+  document.querySelector(".fix")?.remove(); const close = () => { box.remove(); }, tell = () => { told = true; past = () => { told = false; }; draw(); $("status").textContent = "已发短信给 2 家客户，说明新的到达时间"; $("undo").focus(); };
+  const box = E("div", { className: "fix" }, E("h3", {}, "3 号车晚了 24 分钟"), E("p", {}, "青禾幼儿园门口修路，刘芳 9:58 才离开。后面丰禾酒店和望潮宾馆都会受影响，两家都接受晚到半小时以内。"), E("div", {}, E("button", { className: "btn main", onclick: tell }, "发短信告诉两家"), E("button", { className: "btn", onclick: () => { close(); $("status").textContent = "正在拨打刘芳的电话"; } }, "打给刘芳"), E("button", { className: "btn", onclick: () => { close(); document.querySelector(".late")?.focus(); } }, "先不管")));
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "处理迟到"); $("board").append(box); const r = e.getBoundingClientRect(), b = $("board").getBoundingClientRect(); box.style.left = `${Math.min(r.left - b.left, b.width - 336)}px`; box.style.top = `${r.bottom - b.top + $("board").scrollTop + 6}px`; box.querySelector("button").focus();
+  box.onkeydown = (k) => { if (k.key === "Escape") { k.stopPropagation(); close(); document.querySelector(".late")?.focus(); } };
+}
+$("undo").onclick = () => { past(); past = null; draw(); $("status").textContent = "已撤销"; (document.querySelector("[aria-pressed=true], .late") ?? $("jobs")).focus(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && picked) { const id = picked; picked = null; draw(); document.querySelector(`[data-j="${id}"]`)?.focus(); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && past) { e.preventDefault(); $("undo").click(); } });
+draw();
+</script>
+</body>
+</html>

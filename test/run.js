@@ -11,6 +11,8 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { PLATFORM_IDS } from "../src/platforms.js";
 import { COMPONENTS, DIRECTIONS, RUBRIC, themeOf } from "../src/craft.js";
 import { contrast, parseHex } from "../src/color.js";
+import { EXPERTS } from "../src/experts.js";
+import { SCENES } from "../src/scenes.js";
 import toc from "../src/toc.js";
 import tob from "../src/tob.js";
 
@@ -32,8 +34,8 @@ for (const pack of [toc, tob]) {
     return r;
   };
   try {
-    assert.equal((await client.listTools()).tools.length, 14);
-    ok("14 个工具");
+    assert.equal((await client.listTools()).tools.length, 17);
+    ok("17 个工具");
     const pr = async (a) => (await client.getPrompt({ name: "design_product", arguments: { product: "记账", platforms: "手机网页", ...a } })).messages[0].content.text;
     assert((await pr({})).includes("请先问我") && !(await pr({})).includes("undefined"));
     assert((await pr({ facts: "按箱签收", brand_color: "#0B6B41" })).includes("#0B6B41"));
@@ -67,16 +69,31 @@ for (const pack of [toc, tob]) {
       assert((await raw("design_direction", { direction: id })).isError);
     }
     assert.deepEqual(low, []);
+    for (const scene of Object.keys(SCENES)) assert((await call("design_direction", { direction: Object.keys(DIRECTIONS[pack.id])[0], facts, scene })).content[0].text.includes(`色彩来源：${SCENES[scene].name}`));
+    assert(!(await call("design_direction", { direction: Object.keys(DIRECTIONS[pack.id])[0], facts, scene: "aurora", brand_color: "#7C3AED" })).content[0].text.includes("色彩来源"));
     await call("design_direction", {});
     await call("interaction_spec", { components: Object.keys(COMPONENTS) });
     ok("视觉方向：全部配色达到对比度要求，任意品牌色可用");
 
     const rate = (n) => Object.fromEntries(Object.keys(RUBRIC).map((k) => [k, { score: n, evidence: "首屏截图中主按钮清晰可见", improve: "缩短标题" }]));
-    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, ai_look_issues: 0, unmet_acceptance: 0, scores: rate(4), ...a })).content[0].text;
+    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, ai_look_issues: 0, presence_issues: 0, expert_failures: 0, unmet_acceptance: 0, scores: rate(4), ...a })).content[0].text;
     assert(/轮：通过/.test(await gate({})));
-    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }, { ai_look_issues: 1 }, { unmet_acceptance: 1 }]) assert((await gate(a)).includes("未通过"));
+    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }, { ai_look_issues: 1 }, { presence_issues: 1 }, { expert_failures: 1 }, { unmet_acceptance: 1 }]) assert((await gate(a)).includes("未通过"));
     assert((await gate({ scores: rate(5) })).includes("最弱的三处"));
     ok("质量关卡");
+
+    for (const role of ["ux", "ui"]) {
+      const e = EXPERTS[role];
+      assert(e.review.length === 8 && (await call("expert_method", { role })).content[0].text.includes(e.part["方法"]));
+      assert((await call("expert_review", { role })).content[0].text.includes(e.review[7].question));
+      const say = async (answers) => (await call("expert_review", { role, answers })).content[0].text;
+      const all = e.review.map((q) => ({ key: q.key, pass: true, evidence: "右侧面板第二行能看到依据" }));
+      assert((await say(all)).includes("评审：通过"));
+      assert((await say(all.slice(1))).includes("没有通过，1 条"));
+      assert((await raw("expert_review", { role, answers: [{ ...all[0], key: "乱写" }] })).isError);
+    }
+    assert((await call("design_brief", { product: "测试", user_goal: "登录", platforms: ["pc-web"] })).content[0].text.includes("列依据表"));
+    ok("体验师和 UI 设计师的方法与评审");
 
     const lint = async (markdown) => (await call("check_ue_spec", { markdown })).content[0].text;
     for (const flow of [undefined, ...Object.keys(pack.flows)]) {
@@ -127,24 +144,63 @@ for (const pack of [toc, tob]) {
     const dark = (await call("audit_page", { platform: "pc-web", url: page("good.html"), dark: true })).content[0].text;
     assert(dark.includes("没有发现问题"));
 
+    const shown = pack.id === "toc"
+      ? [["toc-scenery", "pc-site"], ["toc-scenery", "mobile-web"], ["windows-rename", "pc-web"], ["mac-notes", "pc-web"], ["toc-coffee", "mobile-web"], ["toc-paywall", "mobile-web"]]
+      : [["tob-refunds", "pc-web"], ["tob-stores", "pc-web"], ["tob-dispatch", "pc-web"]];
+    const examples = shown.map(([f, p]) => [`../examples/${f}.html`, p]);
+    for (const [f, platform] of examples) for (const dark of [false, true]) {
+      const t = (await call("audit_page", { platform, url: page(f), dark })).content[0].text;
+      assert(t.includes("没有发现问题"), `${f} ${platform}\n${t}`);
+    }
+    ok(`${shown.length} 个示例画面没有检出问题`);
+
     const look = async (a) => (await call("check_ai_look", a)).content[0].text;
     const ai = await look({ url: page("ai.html"), platform: "pc-site" });
     for (const s of ["紫蓝", "到处是彩色渐变", "毛玻璃", "等分的图标卡片", "带底色方块", "彩色竖条", "小标签", "全大写", "两个并排按钮", "一排大数字", "大圆角加阴影", "都居中", "文案空话", "万能句式", "抒情", "套话按钮", "像编的数据"]) assert(ai.includes(s), `AI 味漏报：${s}\n${ai}`);
-    for (const [f, p] of [["good.html", "pc-web"], ["../examples/tob-refunds.html", "pc-web"], ["../examples/toc-paywall.html", "mobile-web"], ["../examples/windows-rename.html", "pc-web"]]) {
+    for (const [f, p] of [["good.html", "pc-web"], ...examples]) {
       const t = await look({ url: page(f), platform: p });
       assert(t.includes("没有发现常见线索"), `${f}\n${t}`);
     }
+    const s1 = await look({ url: page("showy-web.html") }), s2 = await look({ url: page("showy-client.html") });
+    for (const s of ["超大文字", "大圆角悬浮白面板", "深色实心胶囊"]) assert(s1.includes(s), `漏报 ${s}\n${s1}`);
+    for (const s of ["超大文字", "底部悬浮工具条"]) assert(s2.includes(s), `漏报 ${s}\n${s2}`);
+    const run = async (f, platform, steps) => { const t = (await raw("test_flow", { platform, url: page("../examples/" + f.split("?")[0]) + (f.includes("?") ? "?" + f.split("?")[1] : ""), steps })).content[0].text; assert(t.includes("走通了") && !t.includes("需要注意"), `${f}\n${t}`); };
+    if (pack.id === "toc") {
+      await run("toc-scenery.html", "pc-site", [{ action: "click", target: "#year button:nth-child(2)", expect: "h1:has-text('乌尤尼盐沼')" }, { action: "press", value: "ArrowRight", expect: "h1:has-text('冰岛')" }, { action: "click", target: "#save", expect: "text=收藏 1" }]);
+      await run("toc-coffee.html?fail", "mobile-web", [{ action: "click", target: "#again" }, { action: "click", target: "#pay", expect: "text=没有付成功" }, { action: "click", target: "#pay", expect: "text=A137" }]);
+      await run("mac-notes.html", "pc-web", [{ action: "fill", target: "#q", value: "影子", expect: "mark" }, { action: "fill", target: "#q", value: "" }, { action: "click", target: "#del", expect: "text=已删除" }, { action: "click", target: "#undo", expect: "text=已恢复" }]);
+    } else {
+      await run("tob-stores.html", "pc-web", [{ action: "click", target: "#rows tr:nth-child(2)", expect: "#name:has-text('滨康')" }, { action: "press", value: "ArrowDown", expect: "#name:has-text('文涛')" }, { action: "click", target: "#send", expect: "text=已发给丁一鸣" }, { action: "click", target: "#undo", expect: "#msg:focus" }]);
+      await run("tob-dispatch.html", "pc-web", [{ action: "click", target: ".job >> nth=0", expect: ".slot.best" }, { action: "click", target: ".slot.best", expect: "text=排给了 5 号车" }, { action: "click", target: "#undo", expect: "text=已撤销" }]);
+    }
+    ok("新示例能走通主要操作");
+
     if (pack.id === "tob") {
       // 按示例规格的验收标准实际操作
       const ue = async (steps) => { const t = (await raw("test_flow", { platform: "pc-web", url: page("../examples/tob-refunds.html"), steps })).content[0].text; assert(t.includes("走通了") && !t.includes("需要注意"), t); };
       await ue([{ action: "press", value: "j" }, { action: "press", value: "a", expect: "text=已通过 SO-20431" }, { action: "click", target: "#undo", expect: "[aria-selected=true]:has-text('SO-20431')" }]);
       await ue([{ action: "press", value: "r" }, { action: "press", value: "Control+Enter", expect: "text=请写明原因" }, { action: "fill", target: "#reason:focus", value: "请补充照片" }, { action: "press", value: "Control+Enter", expect: "text=已驳回 SO-20418" }, { action: "press", value: "/" }, { action: "fill", target: "#q:focus", value: "不存在", expect: "text=清除搜索" }]);
+      await ue([{ action: "press", value: "s", expect: "#reason:focus" }, { action: "press", value: "Control+Enter", expect: "text=已请客户补充 SO-20418" }, { action: "click", target: "[data-f=ask]", expect: "text=等客户补充" }]);
       ok("示例规格的验收标准");
     }
     assert((await look({ text: "一站式平台，让管理更简单" })).includes("发现 2 类"));
+    assert((await look({ text: "浦沿店 8,992\t+1%" })).includes("没有发现"), "相邻两格数字被当成编的数据");
+    assert((await look({ text: "已有 10,000+ 用户" })).includes("像编的数据"));
     assert((await look({ text: "订单已发货，预计周三送到。电量 80%，共 12 件。" })).includes("没有发现"));
     assert((await raw("check_ai_look", {})).isError);
     ok("AI 味检查：典型页面全部检出，正常页面没有误报");
+
+    // 单薄的旧设计要被指出来，重新设计过的不能误报
+    const presence = async (f, p, dark) => (await call("check_design_presence", { url: page(f), platform: p, dark })).content[0].text;
+    for (const f of ["plain-web.html", "plain-client.html"]) { const t = await presence(f, "pc-web", false); assert(/单薄，缺 [3-7] 样/.test(t) && t.includes("没有主体"), `${f}\n${t}`); }
+    for (const [f, p] of examples) for (const dark of [false, true]) {
+      const t = await presence(f, p, dark);
+      // 摘录只给自己写的话用红色，是有意的，只允许这一条提示
+      if (f.includes("mac-notes")) assert(t.includes("几乎没有颜色") && !t.includes("没有主体"), t);
+      else assert(t.includes("没有发现单薄"), `${f}\n${t}`);
+    }
+    assert((await raw("check_design_presence", { platform: "windows" })).isError);
+    ok("设计感检查：单薄的界面检出，示例没有误报");
 
     const flow = (steps, extra) => raw("test_flow", { platform: "pc-web", url: page("flow.html"), steps, ...extra });
     const f1 = await flow([
@@ -195,6 +251,7 @@ for (const pack of [toc, tob]) {
       await p2.goto(page("../examples/windows-rename.html"));
       const w2 = (await call("audit_page", { platform: "windows", cdp_url: `http://127.0.0.1:${port + 10}`, url: "windows-rename" })).content[0].text;
       assert(w2.includes("没有发现问题"), w2);
+      assert((await call("check_design_presence", { platform: "windows", cdp_url: `http://127.0.0.1:${port + 10}`, url: "windows-rename" })).content[0].text.includes("没有发现单薄"));
       ok("深色客户端按深色检测，Windows 示例没有问题");
     } finally {
       await app2.close();
@@ -202,8 +259,8 @@ for (const pack of [toc, tob]) {
     }
     if (pack.id === "toc") {
       const win = async (steps) => { const t = (await raw("test_flow", { platform: "pc-web", url: page("../examples/windows-rename.html"), steps })).content[0].text; assert(t.includes("走通了") && !t.includes("需要注意"), t); };
-      await win([{ action: "click", target: "#go", expect: "text=已改名 10 个文件，跳过 1 个" }, { action: "press", value: "Control+z", expect: "text=已恢复原来的文件名" }]);
-      await win([{ action: "fill", target: "#name", value: "青海湖?", expect: "text=不能有" }, { action: "fill", target: "#name", value: "青海湖" }, { action: "click", target: "#clear", expect: "text=把照片拖到这里" }]);
+      await win([{ action: "click", target: "#go", expect: "text=已改名 18 张，跳过 1 张" }, { action: "press", value: "Control+z", expect: "text=已恢复原来的文件名" }]);
+      await win([{ action: "fill", target: "#name", value: "环球?", expect: "#err:has-text('不能有')" }, { action: "fill", target: "#name", value: "环球" }, { action: "click", target: "#clear", expect: "text=把照片拖到这里" }]);
       ok("Windows 示例操作");
     }
   } finally {

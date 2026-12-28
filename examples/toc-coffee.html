@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>转角咖啡</title>
+<style>
+/* 大块明黄配黑字，在太阳底下也看得清。照片里的咖啡是最深的颜色 */
+:root { color-scheme: light; --sun: #FFCB2E; --ink: #1D1710; --muted: #655A4B; --paper: #FFFFFF; --soft: #F6F3EC; --line: #E4DED2; --bad: #A82A16; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--soft); }
+body { font: 400 16px/1.5 "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; color: var(--ink); background: var(--paper); max-width: 480px; min-height: 100vh; margin: 0 auto; padding-bottom: 112px; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img { display: block; object-fit: cover; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.top { position: relative; background: var(--sun); overflow: hidden; padding: 16px 20px 24px; }
+.shop { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.usual { position: relative; min-height: 236px; margin-top: 4px; display: grid; align-content: end; justify-items: start; }
+.usual img { position: absolute; right: -92px; top: -6px; width: 262px; height: 262px; border-radius: 50%; }
+.usual h1 { position: relative; font-size: 40px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; max-width: 5em; }
+.usual p { position: relative; margin: 8px 0 16px; line-height: 1.45; }
+.btn { min-height: 52px; padding: 0 24px; border-radius: 26px; background: var(--ink); color: #fff; font-weight: 700; font-size: 17px; transition: transform .12s, background-color .12s; }
+.btn:hover { background: #3A3022; } .btn:active { transform: scale(.97); }
+.btn.plain { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+nav { position: sticky; top: 0; z-index: 2; background: var(--paper); display: flex; gap: 28px; padding: 0 20px; }
+nav button { min-height: 56px; min-width: 44px; font-size: 17px; color: var(--muted); position: relative; }
+nav [aria-current] { color: var(--ink); font-weight: 700; }
+nav [aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 4px; background: var(--sun); }
+section { padding: 8px 20px 20px; scroll-margin-top: 56px; }
+h2 { font-size: 22px; line-height: 1.3; font-weight: 800; padding: 8px 0 12px; }
+.item { width: 100%; display: grid; grid-template-columns: 108px 1fr auto; gap: 16px; align-items: center; text-align: left; margin-bottom: 16px; }
+.item img { width: 108px; height: 108px; border-radius: 16px; transition: border-radius .2s; }
+.item:hover img, .item:active img { border-radius: 54px; }
+.item strong { display: block; font-size: 18px; font-weight: 700; }
+.item small { display: block; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.item b { display: block; margin-top: 4px; font-size: 17px; }
+.item i { width: 44px; height: 44px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; }
+.item svg { width: 20px; height: 20px; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.item[disabled] { cursor: default; } .item[disabled] img { filter: grayscale(1); opacity: .55; border-radius: 16px; } .item[disabled] i { visibility: hidden; }
+.cart { position: fixed; z-index: 3; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); width: min(448px, calc(100% - 32px)); height: 64px; padding: 0 8px 0 24px; border-radius: 32px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; transform: translate(-50%, 110px); visibility: hidden; transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s; }
+.cart.on { transform: translate(-50%, 0); visibility: visible; transition-delay: 0s; }
+.cart span { text-align: left; line-height: 1.3; } .cart small { display: block; font-size: 13px; }
+.cart b { background: var(--sun); color: var(--ink); height: 48px; padding: 0 22px; border-radius: 24px; display: grid; place-items: center; }
+dialog { border: 0; padding: 0; width: 100%; max-width: 480px; max-height: 92vh; margin: auto auto 0; background: var(--paper); color: var(--ink); border-radius: 24px 24px 0 0; overflow: auto; }
+dialog[open] { animation: up .26s cubic-bezier(.2, .8, .2, 1); }
+dialog::backdrop { background: #1d17108c; }
+@keyframes up { from { transform: translateY(60px); opacity: 0; } }
+.hero { position: relative; height: 212px; background: var(--sun); overflow: hidden; }
+.hero img { position: absolute; left: 50%; top: 18px; width: 270px; height: 270px; margin-left: -135px; border-radius: 50%; }
+.x { position: absolute; right: 12px; top: 12px; width: 44px; height: 44px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; z-index: 1; }
+.x svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.in { padding: 20px; } .in h2 { padding: 0; font-size: 26px; }
+fieldset { border: 0; padding: 0; margin-top: 16px; } legend { font-weight: 700; padding: 0 0 8px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts label { position: relative; flex: 1 1 0; min-width: 72px; min-height: 48px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; text-align: center; padding: 4px 8px; white-space: nowrap; cursor: pointer; }
+.opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opts label:has(:checked) { background: var(--sun); font-weight: 700; }
+.opts label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.note { font-size: 14px; color: var(--muted); margin-top: 10px; }
+.end { display: flex; align-items: center; gap: 12px; margin-top: 22px; } .end .btn { flex: 1; }
+.num { display: flex; align-items: center; gap: 2px; } .num button { width: 44px; height: 44px; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; } .num button:disabled { color: #8A7E6C; } .num output { min-width: 32px; text-align: center; font-weight: 700; font-size: 18px; }
+.line { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.line strong { font-size: 18px; }
+.sum { display: flex; justify-content: space-between; font-size: 22px; font-weight: 800; padding: 18px 0 4px; }
+.err { color: var(--bad); font-weight: 600; margin-top: 12px; }
+.code { background: var(--sun); padding: 56px 20px 28px; } .code p { font-size: 18px; }
+.code h2 { outline: none; font-size: 92px; line-height: 1.1; letter-spacing: -.03em; padding: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="shop"><b>转角咖啡，滨江店</b><span id="ready"></span></div>
+  <div class="usual"><img src="img/cafe-coldbrew.jpg" alt="一杯加冰的黑咖啡"><h1>还是<br>老样子？</h1><p>冰美式，大杯<br>不加糖</p><button class="btn" id="again">再来一杯，¥18</button></div>
+</header>
+<nav id="nav" aria-label="分类"></nav>
+<main id="menu"></main>
+<button class="cart" id="cart"><span><span id="count"></span><small id="sum"></small></span><b>核对</b></button>
+<dialog id="pick" aria-labelledby="p-name"><button class="x" data-close aria-label="关闭"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="hero"><img id="p-img" alt=""></div>
+  <form class="in" method="dialog" id="form"><h2 id="p-name"></h2><p id="p-note"></p><div id="p-opts"></div><div class="end"><div class="num"><button type="button" id="less" aria-label="减少">−</button><output id="n">1</output><button type="button" id="more" aria-label="增加">+</button></div><button class="btn" id="add"></button></div></form></dialog>
+<dialog id="check" aria-labelledby="c-title"><button class="x" data-close aria-label="关闭"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="in"><h2 id="c-title">核对一下</h2><p class="note" style="margin-top:4px">付款后马上开始做，冷热和糖就改不了了</p><div id="lines"></div><div class="sum"><span>合计</span><span id="total"></span></div><p class="err" id="err" role="alert" hidden></p><button class="btn" id="pay" style="width:100%;margin-top:16px"></button></div></dialog>
+<dialog id="done" aria-labelledby="code"><div class="code"><p>取餐码</p><h2 id="code" tabindex="-1">A137</h2><p id="when"></p></div><div class="in"><div id="made"></div><p class="note">叫号屏显示 A137 就可以取。30 分钟内没取，会放到柜台左边的架子上。</p><button class="btn plain" id="back" style="width:100%;margin-top:18px">回到菜单</button></div></dialog>
+<script>
+const $ = (id) => document.getElementById(id), E = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+// 示例店铺和价格是虚构的。can 只列这一款真正能选的做法，选不了的不出现
+const SIZE = ["中杯", "大杯 +¥3"], SUGAR = ["不加糖", "少糖", "正常糖"], MILK = ["牛奶", "燕麦奶 +¥4"];
+const MENU = {
+  咖啡: [
+    { id: "coldbrew", name: "冰美式", note: "有坚果味，苦得干净", price: 15, can: { 杯型: SIZE, 糖: SUGAR }, tip: "这款只有冰的" },
+    { id: "iced", name: "冰拿铁", note: "双份浓缩，喝完不淡", price: 20, can: { 杯型: SIZE, 奶: MILK, 糖: SUGAR }, tip: "想喝热的，请选热拿铁" },
+    { id: "latte", name: "热拿铁", note: "奶泡很细，拿到就能喝", price: 20, can: { 杯型: SIZE, 奶: MILK, 糖: SUGAR } },
+    { id: "mocha", name: "摩卡", note: "黑巧克力酱，自带甜味", price: 23, can: { 杯型: SIZE, 奶: MILK }, tip: "巧克力酱含糖，不能做无糖" },
+  ],
+  抹茶: [{ id: "matcha", name: "热抹茶拿铁", note: "没有咖啡，但有咖啡因", price: 22, can: { 杯型: SIZE, 奶: MILK, 糖: SUGAR } }],
+  现烤: [
+    { id: "blueberry", name: "蓝莓奶油松饼", note: "现做，要多等 5 分钟", price: 26, can: {} },
+    { id: "croissant", name: "黄油可颂", note: "今天卖完了，明早 7:30 出炉", price: 14, can: {}, out: true },
+  ],
+};
+const all = Object.values(MENU).flat(), extra = (o) => +(o.match(/¥(\d+)/)?.[1] ?? 0), plain = (o) => o.replace(/ \+.*/, "");
+let cart = [], now, qty = 1, busy = false, fail = new URLSearchParams(location.search).has("fail");
+const time = (m) => { const d = new Date(Date.now() + m * 6e4); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const wait = () => 6 + (cart.some((c) => c.id === "blueberry") ? 5 : 0);
+$("ready").textContent = `现在点，${time(6)} 取`;
+$("menu").append(...Object.entries(MENU).map(([k, list]) => E("section", { id: k }, E("h2", {}, k), ...list.map((p) => {
+  const i = E("i"); i.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
+  return E("button", { className: "item", disabled: !!p.out, onclick: () => open(p) }, E("img", { src: `img/cafe-${p.id}.jpg`, alt: "" }), E("span", {}, E("strong", {}, p.name), E("small", {}, p.note), E("b", {}, `¥${p.price}`)), i);
+}))));
+$("nav").append(...Object.keys(MENU).map((k) => E("button", { onclick: () => $(k).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) }, k)));
+const spy = () => { const s = [...document.querySelectorAll("section")], end = scrollY > 0 && innerHeight + scrollY >= document.body.scrollHeight - 4, i = end ? s.length - 1 : Math.max(0, s.findLastIndex((x) => x.getBoundingClientRect().top < 120)); [...$("nav").children].forEach((b, k) => k === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")); };
+addEventListener("scroll", spy, { passive: true }); spy();
+
+function open(p) {
+  now = p; qty = 1; $("p-img").src = `img/cafe-${p.id}.jpg`; $("p-name").textContent = p.name; $("p-note").textContent = p.note;
+  $("p-opts").replaceChildren(...Object.entries(p.can).map(([k, list]) => E("fieldset", {}, E("legend", {}, k), E("div", { className: "opts" }, ...list.map((o, i) => E("label", {}, E("input", { type: "radio", name: k, value: o, checked: !i, onchange: price }), o))))), ...(p.tip ? [E("p", { className: "note" }, p.tip)] : []));
+  price(); $("pick").showModal();
+}
+const chosen = () => [...$("form").querySelectorAll(":checked")].map((i) => i.value);
+function price() { $("n").textContent = qty; $("less").disabled = qty < 2; $("add").textContent = `加入，¥${(now.price + chosen().reduce((s, o) => s + extra(o), 0)) * qty}`; }
+$("more").onclick = () => { qty++; price(); }; $("less").onclick = () => { if (qty > 1) qty--; price(); };
+function add(p, opts, n) { const how = opts.map(plain).join("，"), each = p.price + opts.reduce((s, o) => s + extra(o), 0), same = cart.find((c) => c.id === p.id && c.how === how); same ? same.n += n : cart.push({ id: p.id, name: p.name, how, each, n }); draw(); }
+$("form").onsubmit = () => add(now, chosen(), qty);
+$("again").onclick = () => { const how = "大杯，不加糖"; if (!cart.some((c) => c.id === "coldbrew" && c.how === how)) add(all[0], ["大杯 +¥3", "不加糖"], 1); review(); };
+const total = () => cart.reduce((s, c) => s + c.each * c.n, 0);
+function draw() {
+  const n = cart.reduce((s, c) => s + c.n, 0); $("cart").classList.toggle("on", !!n); $("count").textContent = `${n} 件，¥${total()}`; $("sum").textContent = `${time(wait())} 可以取`;
+  $("lines").replaceChildren(...cart.map((c) => E("div", { className: "line" }, E("div", {}, E("strong", {}, c.name), E("p", {}, c.how || "现做"), E("b", {}, `¥${c.each * c.n}`)),
+    E("div", { className: "num" }, E("button", { ariaLabel: `${c.name}减少一份`, onclick: () => { if (busy) return; if (!--c.n) cart = cart.filter((x) => x !== c); draw(); if (!cart.length) $("check").close(); } }, "−"), E("output", {}, c.n), E("button", { ariaLabel: `${c.name}增加一份`, onclick: () => { if (!busy) { c.n++; draw(); } } }, "+")))));
+  $("total").textContent = `¥${total()}`; $("pay").textContent = `付 ¥${total()}，${time(wait())} 取`;
+}
+function review() { $("err").hidden = true; draw(); $("check").showModal(); }
+$("cart").onclick = review;
+$("pay").onclick = () => {
+  if (busy) return; busy = true; $("err").hidden = true; $("pay").textContent = "正在付款";
+  setTimeout(() => {
+    busy = false;
+    if (fail) { fail = false; $("err").textContent = "没有付成功，也没有扣款。再点一次试试。"; $("err").hidden = false; draw(); return; }
+    $("when").textContent = `${time(wait())} 到滨江店取`; $("made").replaceChildren(...cart.map((c) => E("p", {}, `${c.n} 份${c.name}${c.how ? `，${c.how}` : ""}`)));
+    cart = []; draw(); $("check").close(); $("done").showModal(); $("code").focus();
+  }, 700);
+};
+$("back").onclick = () => { $("done").close(); scrollTo(0, 0); };
+document.querySelectorAll("[data-close]").forEach((b) => { b.onclick = () => { if (!busy) b.closest("dialog").close(); }; });
+document.querySelectorAll("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d && d !== $("done") && !busy) d.close(); }));
+$("check").addEventListener("cancel", (e) => { if (busy) e.preventDefault(); });
+</script>
+</body>
+</html>

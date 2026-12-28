@@ -62,18 +62,18 @@ export const DIRECTIONS = {
   tob: {
     dense: {
       name: "高密度操作台", fit: "ERP、仓储、客服、交易、运维", avoid: "低频使用、面向新手的产品",
-      feel: "一屏看完、少滚动、少弹窗；靠对齐和细线组织信息，几乎没有装饰",
-      heading: LATIN_UI, body: LATIN_UI, scale: [12, 13, 14, 16, 20, 28], radius: [3, 4, 6], space: [4, 8, 12, 16, 24, 32],
+      feel: "一屏看完、少滚动、少弹窗；靠对齐、分组和明度层次组织信息，正在处理的那一条最突出",
+      heading: LATIN_UI, body: LATIN_UI, scale: [12, 13, 14, 16, 20, 24], radius: [3, 4, 6], space: [4, 8, 12, 16, 24, 32],
       light: { bg: "#FFFFFF", surface: "#F4F6F8", text: "#17202B", muted: "#55616F", line: "#DDE2E8", control: "#7A8695", accent: "#0F5FAE", onAccent: "#FFFFFF", tint: "#E4EFFA" },
       dark: { bg: "#12171D", surface: "#1A2129", text: "#E8EDF2", muted: "#A0ACB9", line: "#2D3741", control: "#778493", accent: "#7DBAF5", onAccent: "#04203B", tint: "#18324B" },
-      layout: "列表与详情左右并排，处理完自动到下一条；行高 32px，筛选常驻",
+      layout: "列表与详情左右并排，处理完自动到下一条；队列比主体暗一档，正在处理的对象占最大面积；列多的表格行高 32px，筛选常驻",
       signature: "键盘可以完成整条处理流程，快捷键就近标出",
-      motion: "几乎不动，状态变化 100 毫秒以内",
+      motion: "浏览和切换不加动画；处理完一条，下一条滑上来接替，200 毫秒左右",
     },
     clear: {
       name: "清爽协作", fit: "协作、CRM、人事、项目管理", avoid: "单屏需要几十列数据的场景",
       feel: "轻、清楚、有人的痕迹：头像、时间、评论与数据放在一起",
-      heading: LATIN_UI, body: LATIN_UI, scale: [12, 14, 16, 18, 24, 32], radius: [6, 8, 12], space: [4, 8, 12, 20, 32, 48],
+      heading: LATIN_UI, body: LATIN_UI, scale: [12, 14, 16, 18, 22, 28], radius: [6, 8, 12], space: [4, 8, 12, 20, 32, 48],
       light: { bg: "#FFFFFF", surface: "#F4F5F5", text: "#1A2424", muted: "#556262", line: "#DFE5E4", control: "#7A8886", accent: "#0B6A62", onAccent: "#FFFFFF", tint: "#DFF1EE" },
       dark: { bg: "#111716", surface: "#19211F", text: "#E9F0EE", muted: "#A1B0AD", line: "#2B3634", control: "#758581", accent: "#70D0C3", onAccent: "#03231F", tint: "#173934" },
       layout: "左侧导航，中间主内容，右侧按需展开详情；页面标题与主操作同一行",
@@ -83,7 +83,7 @@ export const DIRECTIONS = {
     trust: {
       name: "稳重可信", fit: "金融、医疗、政务、法务、合规", avoid: "追求轻松氛围的产品",
       feel: "庄重、克制、证据充分；重要数字和结论旁边总有来源",
-      heading: SANS, body: SANS, scale: [12, 14, 16, 20, 26, 36], radius: [2, 4, 4], space: [4, 8, 16, 24, 32, 48],
+      heading: SANS, body: SANS, scale: [12, 14, 16, 18, 22, 28], radius: [2, 4, 4], space: [4, 8, 16, 24, 32, 48],
       light: { bg: "#F5F6F8", surface: "#FFFFFF", text: "#141C2E", muted: "#515B70", line: "#D9DDE5", control: "#768095", accent: "#1F3F7A", onAccent: "#FFFFFF", tint: "#E5EBF6" },
       dark: { bg: "#0F1420", surface: "#182032", text: "#E9EDF6", muted: "#A3AEC4", line: "#2B3650", control: "#76829C", accent: "#9DBBF2", onAccent: "#07193A", tint: "#1D3158" },
       layout: "先结论、再依据、后明细；关键操作前有核对页",
@@ -93,7 +93,7 @@ export const DIRECTIONS = {
     studio: {
       name: "专业创作", fit: "编辑器、数据分析、设计与开发工具、监控", avoid: "表单为主的业务系统",
       feel: "界面退到后面，用户的内容最亮；工具安静但伸手就到",
-      heading: LATIN_UI, body: LATIN_UI, scale: [12, 13, 14, 16, 20, 28], radius: [4, 6, 10], space: [4, 8, 12, 16, 24, 40],
+      heading: LATIN_UI, body: LATIN_UI, scale: [12, 13, 14, 16, 20, 24], radius: [4, 6, 8], space: [4, 8, 12, 16, 24, 40],
       light: { bg: "#ECEDEF", surface: "#FAFAFB", text: "#1B1C20", muted: "#55575F", line: "#D2D4D9", control: "#777A84", accent: "#8A3A0A", onAccent: "#FFFFFF", tint: "#F6E6DC" },
       dark: { bg: "#17181B", surface: "#212226", text: "#ECEDEF", muted: "#A9ABB3", line: "#34363C", control: "#7E818B", accent: "#FFAA73", onAccent: "#2F1200", tint: "#43291A" },
       layout: "画布居中占满，工具栏和属性面板可收起，位置可记住",
@@ -167,6 +167,8 @@ export const GENERIC = [
   "用“赋能、一站式、轻松高效”之类换到任何产品都成立的文案",
   "编造的用户评价、客户标志和漂亮整数的数据",
   "每个元素滚动时都淡入上移",
+  "把展示稿的手法用在工具上：超大数字、悬浮的大圆角白面板、底部悬浮工具条、深色胶囊标签",
+  "用代码画的插图、色块和没人问过的图表填满版面",
 ];
 
 export const POLISH = [
@@ -176,7 +178,7 @@ export const POLISH = [
   "对齐：图标与文字按视觉中心对齐；同列内容共用一条左边线",
   "间距：相关的靠近，不相关的拉开，组间距至少是组内距的 2 倍",
   "圆角：内层圆角 = 外层圆角 − 内边距，避免内外同值",
-  "颜色：中性色占绝大部分，强调色只给主操作和当前状态",
+  "颜色：强调色只给主操作和当前状态；大面积颜色来自内容或底色的明度层次，不来自装饰",
   "阴影：只给真正浮在上层的东西，同一套光源方向",
   "文案：标题说结论，按钮说动作，错误说怎么办；用真实长度的内容测试",
   "图形：数据和时间按真实比例画，标注对准它说明的位置；示意图不能夸大差别",
@@ -269,7 +271,7 @@ export const RUBRIC = {
   flow: ["流程与效率", "完成任务没有多余的步骤、选择和输入；中断后能接着做"],
   feedback: ["反馈与状态", "每个操作立即有回应；空、加载、错误、部分成功都认真设计过"],
   recovery: ["防错与恢复", "错误难以发生，发生后容易撤销；内容不会丢"],
-  visual: ["视觉完成度", "字体、间距、颜色、对齐统一而精确，放大看细节仍然成立"],
+  visual: ["视觉完成度", "主体一眼看到，轻重和层次分明，像真实在用的产品；字体、间距、颜色、对齐精确，放大看细节仍然成立"],
   identity: ["辨识度", "内容和版式来自这个产品自己；换成别家的名字就不成立；没有模板感和多余装饰"],
   content: ["文案与内容", "具体、简短、真实；换到别的产品就不成立"],
   inclusive: ["可用与适配", "键盘、读屏、放大、深色、窄屏和减弱动画下同样好用"],
