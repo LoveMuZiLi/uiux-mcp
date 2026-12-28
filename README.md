@@ -24,6 +24,8 @@
 需要 Node.js 20 以上，以及 Edge 或 Chrome。
 
 ```sh
+git clone https://github.com/LoveMuZiLi/uiux-mcp.git
+cd uiux-mcp
 npm install
 npm test
 ```
@@ -84,3 +86,11 @@ your-app --remote-debugging-port=9222
 - 背景是图片、渐变或半透明时不判断对比度，数量会写在统计里。
 - 规范是对各平台设计指南和 WCAG 的归纳，正式发布前请以官方文档为准。
 - 截图会返回给所连接的 AI，检测含敏感数据的页面前请留意。
+
+## 参与贡献
+
+欢迎提交 Issue 和 Pull Request。平台规范在 `src/platforms.js`，业务流程在 `src/toc.js` 和 `src/tob.js`，自动检测在 `src/audit.js`。提交前请运行 `npm test`。
+
+## 许可证
+
+[MIT](LICENSE)
