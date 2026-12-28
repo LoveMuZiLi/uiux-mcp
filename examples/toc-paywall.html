@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>整夜播放 · 夜声</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #EEF3F5;
+  --surface: #FBFDFD;
+  --text: #1B2A31;
+  --muted: #50626B;
+  --line: #D3DEE2;
+  --control: #708590;
+  --accent: #23576B;
+  --on-accent: #FFFFFF;
+  --tint: #DAE9EF;
+  --success: #176B3A;
+  --warning: #8A5200;
+  --danger: #B3211B;
+  --font-heading: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --font-body: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --text-caption: 0.8125rem; /* 13px */
+  --text-body: 1rem; /* 16px */
+  --text-lead: 1.125rem; /* 18px */
+  --text-title: 1.375rem; /* 22px */
+  --text-headline: 1.875rem; /* 30px */
+  --text-display: 2.5rem; /* 40px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 72px;
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --fast: 120ms;
+  --normal: 200ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F181D;
+    --surface: #172329;
+    --text: #E3ECEF;
+    --muted: #9DB0B8;
+    --line: #27363E;
+    --control: #708590;
+    --accent: #8CC7DC;
+    --on-accent: #06222D;
+    --tint: #1B3743;
+    --success: #74D498;
+    --warning: #F2BC66;
+    --danger: #FF938A;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--bg); }
+body { font: 400 var(--text-body)/1.6 var(--font-body); color: var(--text); background: var(--bg); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: var(--radius-s); }
+[hidden] { display: none !important; }
+.app { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+header { display: flex; justify-content: space-between; align-items: center; padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2) 0 var(--space-4); }
+.now { font-size: var(--text-caption); color: var(--muted); }
+.close { width: 48px; height: 48px; display: grid; place-items: center; }
+main { flex: 1; padding: var(--space-3) var(--space-4) var(--space-4); }
+h1 { font-size: var(--text-headline); line-height: 1.25; font-weight: 600; text-wrap: balance; }
+.lead { margin-top: var(--space-2); color: var(--muted); text-wrap: pretty; }
+
+/* 今晚的声音：每根竖条代表 10 分钟，按真实比例画 */
+.night { margin-top: var(--space-4); }
+.keys { display: flex; justify-content: space-between; font-size: var(--text-caption); color: var(--muted); }
+.keys b { display: block; font-size: var(--text-lead); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.keys span:last-child { text-align: right; }
+.keys span:last-child b { color: var(--accent); }
+.bars { display: flex; align-items: center; justify-content: space-between; height: 128px; margin: var(--space-2) 0; }
+.bars i { width: 4px; height: var(--h); border-radius: 2px; background: var(--accent); transform-origin: center; animation: rise 360ms calc(var(--n) * 14ms) var(--ease-out) backwards; }
+.bars i.free { background: var(--control); }
+@keyframes rise { from { transform: scaleY(.06); opacity: .35; } }
+.times { display: flex; justify-content: space-between; font-size: var(--text-caption); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+fieldset { border: 0; padding: 0; margin-top: var(--space-4); }
+legend { padding: 0; font-weight: 600; margin-bottom: var(--space-2); }
+.plan { position: relative; display: grid; grid-template-columns: 24px 1fr auto; gap: 0 12px; align-items: center; padding: 14px 0; cursor: pointer; border-top: 1px solid var(--line); }
+.plan:last-child { border-bottom: 1px solid var(--line); }
+.plan input { appearance: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--control); border-radius: 50%; cursor: pointer; transition: border-width var(--fast) var(--ease-out), border-color var(--fast); }
+.plan input:checked { border: 8px solid var(--accent); }
+.plan strong { font-weight: 600; }
+.plan small { grid-column: 2 / 4; font-size: var(--text-caption); color: var(--muted); }
+.price { font-size: var(--text-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.pay { position: sticky; bottom: 0; background: var(--surface); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); border-radius: var(--radius-l) var(--radius-l) 0 0; }
+.terms { font-size: var(--text-caption); color: var(--muted); min-height: 3.2em; font-variant-numeric: tabular-nums; }
+.error { color: var(--danger); font-size: 14px; margin-bottom: var(--space-2); }
+.cta { width: 100%; min-height: 52px; margin-top: var(--space-2); border-radius: var(--radius-m); background: var(--accent); color: var(--on-accent); font-weight: 600; transition: transform var(--fast) var(--ease-out), opacity var(--fast); }
+.cta:active { transform: scale(.98); }
+.cta[aria-disabled=true] { opacity: .75; cursor: progress; }
+.links { display: flex; justify-content: space-between; margin-top: var(--space-1); }
+.links button { min-height: 44px; font-size: 14px; color: var(--accent); }
+.done { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: var(--space-4); }
+.done dl { margin: var(--space-4) 0; border-top: 1px solid var(--line); }
+.done dl div { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.done dt { color: var(--muted); }
+.done dd { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="offer" style="display:contents">
+    <header>
+      <p class="now">正在播放：海边的雨</p>
+      <button class="close" id="close" aria-label="关闭，继续播放 30 分钟"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+    </header>
+    <main>
+      <h1>让雨声陪你到天亮</h1>
+      <p class="lead">免费版 30 分钟后停止，会员能响到闹钟前。</p>
+      <div class="night" role="img" aria-label="今晚 23:00 到 6:40：免费版响 30 分钟，会员响 7 小时 40 分钟">
+        <div class="keys" aria-hidden="true"><span><b>30 分钟</b>免费版</span><span><b>7 小时 40 分</b>会员</span></div>
+        <div class="bars" id="bars" aria-hidden="true"></div>
+        <div class="times" aria-hidden="true"><span>23:00 入睡</span><span>6:40 闹钟</span></div>
+      </div>
+      <fieldset>
+        <legend>选择方案</legend>
+        <label class="plan"><input type="radio" name="plan" value="year" checked><strong>一年</strong><span class="price">¥88</span><small>比按月买 12 个月少付 ¥92</small></label>
+        <label class="plan"><input type="radio" name="plan" value="month"><strong>一个月</strong><span class="price">¥15</span><small>先试一个月也可以</small></label>
+      </fieldset>
+    </main>
+    <div class="pay">
+      <p class="error" id="error" role="alert" hidden></p>
+      <p class="terms" id="terms" aria-live="polite"></p>
+      <button class="cta" id="buy"></button>
+      <div class="links"><button id="restore">恢复购买</button><button id="skip">今晚先听 30 分钟</button></div>
+    </div>
+  </div>
+  <section class="done" id="done" hidden>
+    <h1 id="done-title" tabindex="-1"></h1>
+    <p class="lead" id="done-text"></p>
+    <dl id="receipt"></dl>
+    <button class="cta" id="back">回到播放</button>
+  </section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+// 雨声入睡后渐弱，天亮前略微回升
+$("bars").replaceChildren(...Array.from({ length: 46 }, (_, n) => {
+  const t = n / 45, level = 0.26 + 0.6 * Math.exp(-4.5 * t) + 0.2 * t ** 4;
+  const bar = document.createElement("i");
+  bar.style.cssText = `--n:${n};--h:${Math.round(100 * level * (0.72 + 0.28 * Math.sin(n * 1.9) * Math.cos(n * 0.7)))}%`;
+  if (n < 3) bar.className = "free";
+  return bar;
+}));
+const plans = { year: { name: "一年", price: 88, months: 12 }, month: { name: "一个月", price: 15, months: 1 } };
+const chosen = () => plans[document.querySelector("[name=plan]:checked").value];
+const renewal = (p) => { const d = new Date(); d.setMonth(d.getMonth() + p.months); return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`; };
+let failNext = new URLSearchParams(location.search).has("fail"), busy = false;
+function update() {
+  const p = chosen();
+  $("terms").textContent = `今天支付 ¥${p.price}，${renewal(p)}按同价续费。到期前可随时在“设置 › 会员”里取消。`;
+  $("buy").textContent = `开通${p.name}，支付 ¥${p.price}`;
+  $("error").hidden = true;
+}
+function finish(title, text, rows) {
+  $("offer").hidden = true; $("done").hidden = false;
+  $("done-title").textContent = title; $("done-text").textContent = text;
+  $("receipt").replaceChildren(...rows.map(([k, v]) => { const d = document.createElement("div"), t = document.createElement("dt"), x = document.createElement("dd"); t.textContent = k; x.textContent = v; d.append(t, x); return d; }));
+  $("receipt").hidden = !rows.length;
+  $("done-title").focus({ preventScroll: true }); scrollTo(0, 0);
+}
+document.querySelectorAll("[name=plan]").forEach((r) => r.addEventListener("change", update));
+$("buy").onclick = () => {
+  if (busy) return;
+  busy = true; const p = chosen();
+  $("error").hidden = true; $("buy").setAttribute("aria-disabled", "true"); $("buy").textContent = "正在支付…";
+  setTimeout(() => {
+    busy = false; $("buy").removeAttribute("aria-disabled");
+    if (failNext) { failNext = false; update(); $("error").textContent = "支付没有完成，没有扣款。可以再试一次。"; $("error").hidden = false; return; }
+    finish("今晚会响到 6:40", "已经接着刚才的雨声继续播放，可以锁屏了。", [["方案", p.name], ["已支付", `¥${p.price}`], ["下次续费", renewal(p)]]);
+  }, 900);
+};
+const free = () => finish("好，播放 30 分钟", "海边的雨会在 23:30 慢慢变轻，然后停止。", []);
+$("close").onclick = free; $("skip").onclick = free;
+$("restore").onclick = () => { $("error").textContent = "这个账号没有可恢复的购买记录。"; $("error").hidden = false; };
+$("back").onclick = () => { $("done").hidden = true; $("offer").hidden = false; update(); };
+update();
+</script>
+</body>
+</html>

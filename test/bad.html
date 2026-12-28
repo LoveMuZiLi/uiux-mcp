@@ -9,10 +9,14 @@
   #dot { width: 16px; height: 16px; padding: 0; border: 0; background: #06c; }
   #nofocus { outline: none; height: 48px; width: 120px; }
   input { font-size: 13px; height: 32px; }
+  .grad { background: linear-gradient(90deg, #60f, #f0a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .all { transition: all .3s; }
 </style></head>
 <body>
   <p class="pale">这段文字太浅</p>
   <p class="tiny">这段文字太小</p>
+  <p class="grad">渐变文字</p>
+  <span class="all">🚀</span>
   <div class="wide"></div>
   <button id="dot"></button>
   <button id="nofocus">没有焦点</button>

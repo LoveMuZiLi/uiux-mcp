@@ -8,12 +8,15 @@ import { chromium } from "playwright-core";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { PLATFORM_IDS } from "../src/platforms.js";
+import { COMPONENTS, DIRECTIONS, RUBRIC, themeOf } from "../src/craft.js";
+import { contrast, parseHex } from "../src/color.js";
 import toc from "../src/toc.js";
 import tob from "../src/tob.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const page = (n) => pathToFileURL(path.join(here, n)).href;
 let passed = 0;
+const BRANDS = [undefined, "#FFD400", "#7C3AED", "#00C853", "#000000", "#FFFFFF"];
 const ok = (name) => { passed++; console.log("  通过 " + name); };
 
 for (const pack of [toc, tob]) {
@@ -28,8 +31,8 @@ for (const pack of [toc, tob]) {
     return r;
   };
   try {
-    assert.equal((await client.listTools()).tools.length, 7);
-    ok("7 个工具");
+    assert.equal((await client.listTools()).tools.length, 11);
+    ok("11 个工具");
 
     for (const platform of PLATFORM_IDS) {
       await call("platform_rules", { platform });
@@ -39,6 +42,35 @@ for (const pack of [toc, tob]) {
     await call("design_brief", { product: "测试", user_goal: "登录", platforms: PLATFORM_IDS, flow: "login" });
     await call("design_brief", { product: "测试", user_goal: "登录", platforms: ["windows"] });
     ok("全部平台 × 全部流程");
+
+    const low = [];
+    for (const [id, d] of Object.entries(DIRECTIONS[pack.id])) {
+      for (const brand of BRANDS) for (const mode of ["light", "dark"]) {
+        const t = themeOf(d, mode, brand);
+        const need = (a, b, n) => { const r = contrast(parseHex(t[a]), parseHex(t[b])); if (r < n) low.push(`${id} ${mode} ${brand ?? ""} ${a}/${b} ${r.toFixed(2)} < ${n}`); };
+        for (const b of ["bg", "surface"]) {
+          need("text", b, 7);
+          for (const a of ["muted", "accent", "success", "warning", "danger"]) need(a, b, 4.5);
+          need("control", b, 3);
+        }
+        need("onAccent", "accent", 4.5);
+        need("text", "tint", 4.5);
+        need("accent", "tint", 4.5);
+      }
+      await call("design_direction", { direction: id, brand_color: "#FFD400" });
+      await call("design_direction", { direction: id });
+    }
+    assert.deepEqual(low, []);
+    await call("design_direction", {});
+    await call("interaction_spec", { components: Object.keys(COMPONENTS) });
+    ok("视觉方向：全部配色达到对比度要求，任意品牌色可用");
+
+    const rate = (n) => Object.fromEntries(Object.keys(RUBRIC).map((k) => [k, { score: n, evidence: "首屏截图中主按钮清晰可见", improve: "缩短标题" }]));
+    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, scores: rate(4), ...a })).content[0].text;
+    assert(/轮：通过/.test(await gate({})));
+    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }]) assert((await gate(a)).includes("未通过"));
+    assert((await gate({ scores: rate(5) })).includes("最弱的三处"));
+    ok("质量关卡");
 
     const c = (await call("check_contrast", { foreground: "#777777", background: "#fff" })).content[0].text;
     assert.match(c, /4\.47:1[\s\S]*正文（4\.5:1）：不达标[\s\S]*3:1）：达标/);
@@ -52,7 +84,7 @@ for (const pack of [toc, tob]) {
 
     const bad = await call("audit_page", { platform: "pc-web", url: page("bad.html") });
     const t = bad.content[0].text;
-    for (const s of ["文字对比度不足", "小于 12px", "横向滚动", "小于 24×24", "没有名称", "没有标签", "假按钮", "没有真实地址", "没有 alt", "没有可见的 h1", "没有声明页面语言", "看不出焦点位置"]) assert(t.includes(s), `PC 漏报：${s}\n${t}`);
+    for (const s of ["文字对比度不足", "小于 12px", "横向滚动", "小于 24×24", "没有名称", "没有标签", "假按钮", "没有真实地址", "没有 alt", "没有可见的 h1", "没有声明页面语言", "看不出焦点位置", "换屏幕宽度", "渐变文字", "表情符号", "transition: all"]) assert(t.includes(s), `PC 漏报：${s}\n${t}`);
     assert.equal(t.includes("数字列没有右对齐"), pack.id === "tob");
     assert.equal(bad.content[1].type, "image");
     ok("PC 问题页全部检出");
@@ -66,6 +98,26 @@ for (const pack of [toc, tob]) {
       assert(g.includes("没有发现问题"), `误报：\n${g}`);
     }
     ok("正常页没有误报");
+
+    const dark = (await call("audit_page", { platform: "pc-web", url: page("good.html"), dark: true })).content[0].text;
+    assert(dark.includes("没有发现问题"));
+
+    const flow = (steps, extra) => raw("test_flow", { platform: "pc-web", url: page("flow.html"), steps, ...extra });
+    const f1 = await flow([
+      { action: "click", target: "#fast", expect: "text=已保存" },
+      { action: "click", target: "#slow" },
+      { action: "click", target: "#dead" },
+      { action: "click", target: "#native" },
+      { action: "click", target: "#broken" },
+    ]);
+    const ft = f1.content[0].text;
+    for (const s of ["走通了", "反馈偏慢", "没有检测到页面内容变化", "原生对话框", "页面报错"]) assert(ft.includes(s), `操作测试漏报：${s}\n${ft}`);
+    assert(/1\. 正常/.test(ft), ft);
+    assert.equal(f1.content.length, 6);
+    const f2 = (await flow([{ action: "click", target: "#none" }, { action: "press", value: "Enter" }])).content[0].text;
+    assert(f2.includes("没有走通") && f2.includes("后面 1 步没有执行"));
+    assert((await flow([{ action: "wait" }], { url: "https://example.com" })).isError);
+    ok("真实操作测试");
 
     assert((await raw("audit_page", { platform: "windows" })).isError);
     assert((await raw("audit_page", { platform: "windows", cdp_url: "http://example.com:9222" })).isError);

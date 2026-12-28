@@ -2,7 +2,15 @@
 
 [简体中文](README.md) | **English**
 
-Helps AI coding assistants think through the interaction before building a screen, then open the real page and check it afterwards.
+Helps AI coding assistants think through the interaction before building a screen, then open the real page, use it, and keep improving until it is good enough.
+
+<p>
+  <img src="docs/tob-light.png" width="66%" alt="ToB example: refund approval console">
+  <img src="docs/toc-light.png" width="16%" alt="ToC example: sleep app paywall, light">
+  <img src="docs/toc-dark.png" width="16%" alt="ToC example: sleep app paywall, dark">
+</p>
+
+Both examples were made by an AI using this project's visual directions, page audit and flow testing. Download and open them to try the interactions: [refund console](examples/tob-refunds.html), [sleep app paywall](examples/toc-paywall.html). All companies, people and data in them are fictional.
 
 Many design MCP servers focus on how a screen looks. uiux-mcp covers **UI and UX** together, and splits into two servers because consumer and business users need different things:
 
@@ -74,21 +82,39 @@ The first start is slower because it downloads dependencies. Restart your sessio
 
 > Use uiux-tob to check http://localhost:3000/orders as a desktop web app, and rank the issues
 
+## Workflow
+
+```text
+Define the task → pick a visual direction → look up interaction specs → build → audit and look → use it → quality gate
+                                                                          ↑                              │
+                                                                          └──── not good enough yet ─────┘
+```
+
+The quality gate scores eight areas: hierarchy, flow, feedback, recovery, visual finish, identity, content and inclusiveness. Each score needs evidence. A screen passes only when **every area scores at least 4 out of 5, no severe issues remain, and it was audited and used again after the last change**.
+
 ## Tools
 
 Both servers have the same tools with different content.
 
 | Stage | Tool | What it does |
 |---|---|---|
-| **Before** | `design_brief` | Principles, flow, required states and acceptance criteria |
+| **Before** | `design_brief` | Principles, flow, required states and quality bar |
+| | `design_direction` | A visual direction with light and dark colors, type, spacing, radius and motion tokens; accepts a brand color |
+| | `interaction_spec` | States, timing, keyboard and edge cases for 12 component types |
 | | `platform_rules` | UI and interaction rules for one platform |
 | | `flow_pattern` | Steps, must-haves and common mistakes for one flow |
 | **Checking** | `audit_page` | Measures the page in a real browser and returns issues with a screenshot |
+| | `test_flow` | Clicks and types through real steps, measuring response time, layout shift, focus and errors |
 | | `review_checklist` | A walkthrough checklist for what cannot be measured |
 | | `check_contrast` | Contrast ratio of two colors |
-| **After** | `prioritize_issues` | Ranks issues by severity and reach, and says whether to ship |
+| **Delivery** | `prioritize_issues` | Ranks issues by severity and reach, and says whether to ship |
+| | `quality_gate` | Scores with evidence and decides whether another round is needed |
 
-`audit_page` checks contrast, text size, line length, horizontal overflow, target size, input labels, button names, image alt text, keyboard focus and mobile zoom. The ToB server also checks table headers and number alignment. It never clicks page content or submits forms.
+There are five ToC directions and four ToB directions. Every palette is contrast-tested, and brand colors are adjusted to stay readable.
+
+`audit_page` checks contrast, text size, line length, horizontal overflow, target size, input labels, button names, image alt text, keyboard focus, mobile zoom, several screen widths and visual consistency, in light or dark mode. The ToB server also checks table headers and number alignment. It never clicks page content or submits forms.
+
+`test_flow` **really triggers page features**. It only allows local addresses by default, so use it in development or test environments.
 
 ## Platforms
 
@@ -120,6 +146,7 @@ While the port is open, other programs on your computer can control the app, so 
 ## Good to know
 
 - **It does not replace testing with real users.** The audit only finds what can be measured.
+- **The quality gate is the AI grading itself.** It pushes for more checking and revision, but it is not user feedback. Your judgment comes first.
 - **Pages behind a login are not supported yet.** Each audit uses a fresh browser with no session.
 - **One page state at a time.** Check dialogs and error states separately.
 - **Contrast is skipped on complex backgrounds** such as images, gradients and transparency. The report says how many were skipped.
@@ -136,7 +163,9 @@ The rules summarize platform conventions and WCAG. They are not official documen
 |---|---|
 | Platform rules and screen states | `src/platforms.js` |
 | ToC / ToB principles and flows | `src/toc.js`, `src/tob.js` |
+| Visual directions, component specs and scoring | `src/craft.js` |
 | Audit checks | `src/audit.js` |
+| Flow testing | `src/flow.js` |
 | Tool inputs and output | `src/server.js` |
 
 Run `npm test` before submitting (requires Edge). For a new check, add an example that triggers it to `test/bad.html` and make sure `test/good.html` stays clean.

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>操作测试</title></head>
+<body>
+  <h1>操作测试</h1>
+  <button id="fast" onclick="out.textContent = '已保存'">快</button>
+  <button id="slow" onclick="setTimeout(() => out.textContent = '终于好了', 400)">慢</button>
+  <button id="dead">没反应</button>
+  <button id="native" onclick="confirm('确定吗')">原生弹窗</button>
+  <button id="broken" onclick="missing()">报错</button>
+  <p id="out" role="status"></p>
+</body>
+</html>

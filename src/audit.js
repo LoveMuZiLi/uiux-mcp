@@ -1,25 +1,6 @@
 import { chromium } from "playwright-core";
 import { PLATFORMS } from "./platforms.js";
 
-// ---------- 对比度 ----------
-export function parseHex(input) {
-  let h = input.trim().replace(/^#/, "");
-  if (/^[0-9a-f]{3}$/i.test(h)) h = [...h].map((c) => c + c).join("");
-  if (!/^[0-9a-f]{6}$/i.test(h)) throw new Error(`颜色要写成 #RGB 或 #RRGGBB：${input}`);
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-}
-const lum = (rgb) => {
-  const [r, g, b] = rgb.map((v) => {
-    v /= 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-export function contrast(a, b) {
-  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
-  return (x + 0.05) / (y + 0.05);
-}
-
 // ---------- 在页面里运行的检测，只读取，不点击、不提交 ----------
 function inspect({ mobile, tob, web }) {
   const issues = [];
@@ -135,6 +116,24 @@ function inspect({ mobile, tob, web }) {
   add("bad-link", "UX", 1, "链接没有真实地址，无法新标签打开", "跳转用真实 href，触发动作改用 button", all.filter((el) => el.matches("a[href='#'],a[href^='javascript:']")));
   add("no-alt", "UX", 2, "图片没有 alt 属性", "有含义的图写说明，纯装饰图写 alt=\"\"", all.filter((el) => el.tagName === "IMG" && !el.hasAttribute("alt")));
 
+  // 一致性与模板感
+  const styles = all.map((el) => [el, getComputedStyle(el)]);
+  const radii = new Map();
+  for (const [el, s] of styles) {
+    const r = parseFloat(s.borderTopLeftRadius), h = el.getBoundingClientRect().height;
+    if (r > 0 && !s.borderTopLeftRadius.includes("%") && r < h / 2 - 0.5) radii.set(r, (radii.get(r) || 0) + 1);
+  }
+  if (radii.size > 5) add("radius-scale", "UI", 1, `使用了 ${radii.size} 种圆角，不成体系`, "收敛到小、中、大三档", [[...radii.keys()].sort((a, b) => a - b).join(" / ") + " px"]);
+  const families = new Set(texts.map((el) => getComputedStyle(el).fontFamily.split(",")[0].trim()));
+  if (families.size > 3) add("font-family", "UI", 1, `使用了 ${families.size} 种字体`, "标题和正文各一种，最多再加一种等宽字体", [[...families].join(" / ")]);
+  const biggest = Math.max(...sizes.keys());
+  const common = [...sizes].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (texts.length > 12 && biggest / common < 1.25) add("flat-type", "UI", 2, `标题和正文字号几乎一样（最大 ${biggest}px，常用 ${common}px），层级不清`, "拉开标题与正文的字号或字重", null);
+  add("gradient-text", "UI", 1, "渐变文字，容易显得像模板", "改用纯色，靠字号和字重强调", styles.filter(([, s]) => s.backgroundClip === "text" || s.webkitBackgroundClip === "text").map(([el]) => el));
+  add("emoji-icon", "UI", 1, "用表情符号当图标，各系统显示不一致", "换成同一套线宽的矢量图标", texts.filter((el) => /^\p{Extended_Pictographic}\uFE0F?$/u.test(el.textContent.trim())));
+  add("transition-all", "UX", 1, "使用 transition: all，容易卡顿和意外动画", "只写需要变化的属性，优先 transform 和 opacity", styles.filter(([, s]) => s.transitionProperty === "all" && s.transitionDuration.split(",").some((d) => parseFloat(d) > 0)).map(([el]) => el));
+  add("slow-motion", "UX", 1, "交互动画超过 500 毫秒，显得拖沓", "常用操作控制在 100–300 毫秒", actions.filter((el) => getComputedStyle(el).transitionDuration.split(",").some((d) => parseFloat(d) > 0.5)));
+
   // 页面
   if (web) {
     const h1 = all.filter((el) => el.tagName === "H1").length;
@@ -196,7 +195,7 @@ async function focusCheck(page) {
   return { reached, bad };
 }
 
-async function launch() {
+export async function launch() {
   const errors = [];
   for (const channel of ["msedge", "chrome", undefined]) {
     try { return await chromium.launch({ channel, headless: true }); } catch (e) { errors.push(e.message.split("\n")[0]); }
@@ -204,7 +203,34 @@ async function launch() {
   throw new Error("没有找到可用的浏览器，请安装 Edge 或 Chrome。\n" + errors.join("\n"));
 }
 
-export async function auditPage({ url, platform, audience, cdpUrl, waitMs = 800 }) {
+export async function openPage(browser, { url, platform, waitMs = 800, dark = false }) {
+  if (!["http:", "https:", "file:"].includes(new URL(url).protocol)) throw new Error("url 只支持 http、https 和 file");
+  const mobile = platform === "mobile-web";
+  const ctx = await browser.newContext({
+    viewport: PLATFORMS[platform].viewport, locale: "zh-CN", isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1, colorScheme: dark ? "dark" : "light",
+  });
+  const page = await ctx.newPage();
+  const res = await page.goto(url, { waitUntil: "load", timeout: 30000 });
+  if (res && res.status() >= 400) throw new Error(`页面返回 HTTP ${res.status()}，没有进行检测`);
+  await page.waitForTimeout(waitMs);
+  return page;
+}
+
+// 换几种宽度，看有没有横向滚动
+async function widthCheck(page, platform) {
+  const { width, height } = PLATFORMS[platform].viewport;
+  const bad = [];
+  for (const w of platform === "mobile-web" ? [320, 430] : [1280, 1920]) {
+    await page.setViewportSize({ width: w, height });
+    await page.waitForTimeout(150);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (over > 1) bad.push(`${w}px 宽时超出 ${over}px`);
+  }
+  await page.setViewportSize({ width, height });
+  return bad;
+}
+
+export async function auditPage({ url, platform, audience, cdpUrl, waitMs = 800, dark = false }) {
   const native = platform === "windows" || platform === "macos";
   const mobile = platform === "mobile-web";
   const opts = { mobile, tob: audience === "tob", web: !native };
@@ -216,7 +242,6 @@ export async function auditPage({ url, platform, audience, cdpUrl, waitMs = 800 
     browser = await chromium.connectOverCDP(cdpUrl);
   } else {
     if (!url) throw new Error("网页检测需要提供 url");
-    if (!["http:", "https:", "file:"].includes(new URL(url).protocol)) throw new Error("url 只支持 http、https 和 file");
     browser = await launch();
   }
 
@@ -226,13 +251,7 @@ export async function auditPage({ url, platform, audience, cdpUrl, waitMs = 800 
       page = url ? pages.find((p) => p.url().includes(url)) : pages[0];
       if (!page) throw new Error("没有找到匹配的窗口。当前窗口：\n" + pages.map((p) => p.url()).join("\n"));
     } else {
-      const ctx = await browser.newContext({
-        viewport: PLATFORMS[platform].viewport, locale: "zh-CN", isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1,
-      });
-      page = await ctx.newPage();
-      const res = await page.goto(url, { waitUntil: "load", timeout: 30000 });
-      if (res && res.status() >= 400) throw new Error(`页面返回 HTTP ${res.status()}，没有进行检测`);
-      await page.waitForTimeout(waitMs);
+      page = await openPage(browser, { url, platform, waitMs, dark });
     }
     const result = await page.evaluate(inspect, opts);
     const shot = await page.screenshot({ type: "jpeg", quality: 70, scale: "css" });
@@ -241,6 +260,10 @@ export async function auditPage({ url, platform, audience, cdpUrl, waitMs = 800 
       const f = await focusCheck(page);
       result.stats["Tab 键检查过的元素"] = f.reached;
       if (f.bad.length) result.issues.push({ id: "focus", area: "UX", severity: 3, title: "键盘聚焦时看不出焦点位置", fix: "用 :focus-visible 加上清晰的轮廓", count: f.bad.length, examples: f.bad.slice(0, 5) });
+    }
+    if (!native) {
+      const wide = await widthCheck(page, platform);
+      if (wide.length) result.issues.push({ id: "responsive", area: "UI", severity: 3, title: "换屏幕宽度后出现横向滚动", fix: "检查固定宽度、长文本和不换行的内容", count: wide.length, examples: wide });
     }
     result.issues.sort((a, b) => b.severity - a.severity || b.count - a.count);
     return { ...result, url: page.url(), shot };
