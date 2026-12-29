@@ -31,11 +31,15 @@ function watch() {
   new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) w.shift += e.value; })).observe({ type: "layout-shift" });
 }
 
-export async function testFlow({ url, platform, steps, allowRemote }) {
+export function onlyLocal(url, allowRemote) {
   const u = new URL(url);
   if (u.protocol !== "file:" && !LOCAL.includes(u.hostname) && !allowRemote) {
     throw new Error("这个工具会真实点击和输入。非本机地址需要先征得用户同意，再把 allow_remote 设为 true。");
   }
+}
+
+export async function testFlow({ url, platform, steps, allowRemote }) {
+  onlyLocal(url, allowRemote);
   const browser = await launch();
   try {
     const page = await openPage(browser, { url, platform });

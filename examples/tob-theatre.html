@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剧院票务：在座位图上改价</title>
+<style>
+/* 颜色、字号和禁忌都写在 tob-theatre.DESIGN.md 里，这里只取值 */
+:root { color-scheme: light dark;
+  --frame: light-dark(#efe9e8, #161011); --face: light-dark(#fff, #211a1b); --soft: light-dark(#f5f0ef, #2c2425); --line: light-dark(#e2d9d8, #3b3132);
+  --text: light-dark(#2a1b1d, #f3ebea); --muted: light-dark(#6d5c5e, #b5a4a5); --mark: light-dark(#8e1f36, #f0a0ae); --on: light-dark(#fff, #2b0a12); --tint: light-dark(#f8e8ea, #43222a);
+  --p1: light-dark(#efb3b1, #623239); --p2: light-dark(#dc7f86, #8d4552); --p3: light-dark(#bd4c5d, #b85b6c); --p4: light-dark(#95263c, #df8290); --p5: light-dark(#5f0f22, #fbc3ca); --gone: light-dark(#e6dddc, #362c2d);
+  --good: light-dark(#1c6b4a, #7fd3aa); --edge: light-dark(#8d7d7f, #8b7b7d); }
+* { box-sizing: border-box; } button, input { font: inherit; color: inherit; }
+body { margin: 0; min-width: 1200px; height: 100vh; min-height: 660px; padding: 8px; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 344px; gap: 8px; background: var(--frame); color: var(--text); font: 14px/22px "Segoe UI Variable Text", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+h1, h2, p { margin: 0; } h1 { font-size: 22px; line-height: 30px; font-weight: 700; letter-spacing: -.01em; } h2 { font-size: 16px; line-height: 24px; font-weight: 650; } .muted { color: var(--muted); } :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+header { grid-column: 1 / -1; display: flex; align-items: end; justify-content: space-between; gap: 32px; padding: 6px 8px 4px 16px; }
+.nights { display: flex; gap: 4px; } .nights button { width: 116px; padding: 7px 10px 8px; border: 0; border-radius: 8px; background: none; text-align: left; line-height: 18px; font-size: 13px; cursor: pointer; transition: background-color .07s; } .nights button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); } .nights button:active { background: color-mix(in srgb, var(--text) 11%, transparent); } .nights [aria-pressed=true], .nights [aria-pressed=true]:hover { background: var(--face); font-weight: 600; }
+.nights span { display: flex; justify-content: space-between; } .nights small { font-size: 12px; font-weight: 400; color: var(--muted); } .nights i { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: color-mix(in srgb, var(--text) 13%, transparent); overflow: hidden; } .nights i b { display: block; height: 100%; border-radius: 2px; background: var(--p4); transform-origin: left; }
+.face { background: var(--face); border-radius: 10px; min-width: 0; min-height: 0; }
+/* 座位图 */
+#hall { position: relative; overflow: hidden; touch-action: none; user-select: none; cursor: crosshair; outline-offset: -3px; } #hall svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.seat { fill: var(--c); } .sold { fill: var(--gone); } .held { fill: var(--face); stroke: var(--edge); stroke-width: 1.4; stroke-dasharray: 3 2.4; } #seats rect { transition: opacity .07s; } #seats.picking rect { opacity: .62; } .drawing #seats rect { opacity: .3; } #seats.picking rect.in { opacity: 1; }
+#block { fill: color-mix(in srgb, var(--mark) 9%, transparent); stroke: var(--mark); stroke-width: 2; stroke-linejoin: round; pointer-events: none; } .drawing #block { fill: color-mix(in srgb, var(--mark) 15%, transparent); }
+#stage { fill: var(--soft); } .map-text { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.key { position: absolute; left: 16px; bottom: 14px; display: flex; gap: 14px; align-items: center; font-size: 12px; line-height: 16px; color: var(--muted); pointer-events: none; } .key span { display: flex; align-items: center; gap: 5px; } .key i { width: 12px; height: 12px; border-radius: 4px; }
+.tag { position: absolute; left: 0; top: 0; z-index: 3; padding: 6px 11px; border-radius: 8px; background: var(--text); color: var(--face); font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; pointer-events: none; will-change: transform; }
+/* 价格推杆：一头高价一头低价，位置就是价格 */
+#rail { position: absolute; left: 0; top: 0; z-index: 2; width: 92px; height: 240px; cursor: default; } #rail[hidden], .tag[hidden] { display: none; }
+#rail::after { content: ""; position: absolute; z-index: -1; inset: -44px -4px -28px; border-radius: 16px; background: var(--face); box-shadow: 0 6px 24px color-mix(in srgb, #2a1b1d 18%, transparent), 0 0 0 1px var(--line); }
+#rail::before { content: ""; position: absolute; left: 44px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 20%, var(--face)); }
+#rail u { position: absolute; left: 36px; width: 20px; height: 2px; margin-top: -1px; background: var(--text); text-decoration: none; } #rail u::after { content: attr(data-say); position: absolute; display: none; }
+#rail p { position: absolute; left: 0; right: 0; top: -36px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); }
+#pill { position: absolute; left: 4px; top: -20px; width: 84px; height: 40px; border: 0; border-radius: 20px; background: var(--mark); color: var(--on); font-size: 15px; font-weight: 700; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 0 0 3px var(--face); will-change: transform; transition: border-radius .12s, background-color .07s; }
+#pill:hover { background: color-mix(in srgb, var(--mark) 90%, var(--text)); } #pill.on { cursor: grabbing; border-radius: 11px; background: color-mix(in srgb, var(--mark) 78%, var(--text)); }
+/* 右边 */
+aside { display: flex; flex-direction: column; padding: 16px 18px 18px; gap: 18px; overflow: auto; } .tips { display: grid; gap: 2px; margin: 6px -10px 0; }
+.tips button { display: grid; grid-template-columns: 1fr auto; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; line-height: 20px; transition: background-color .07s; } .tips button:hover { background: var(--soft); } .tips button:active { background: var(--line); } .tips [aria-pressed=true], .tips [aria-pressed=true]:hover { background: var(--tint); } .tips b { font-weight: 600; } .tips small { font-size: 12px; color: var(--muted); } .tips em { font-style: normal; font-weight: 600; color: var(--good); text-align: right; } .tips small + small { text-align: right; } .tips [aria-pressed=true] small { color: var(--text); }
+.curve { position: relative; height: 208px; margin-top: 12px; } .curve svg { width: 100%; height: 100%; display: block; overflow: visible; } .curve path { fill: none; stroke: var(--mark); stroke-width: 2.5; stroke-linecap: round; } .curve .under { fill: var(--tint); stroke: none; } .curve line { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 3 3; } .curve text { font-size: 12px; fill: var(--muted); } .curve circle { fill: var(--mark); stroke: var(--face); stroke-width: 3; }
+.curve input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; } .curve:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 4px; border-radius: 6px; }
+#gain { font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -.02em; margin-top: 10px; } #gain.up { color: var(--good); }
+.foot { position: sticky; bottom: -18px; margin: auto -18px -18px; padding: 10px 18px 18px; background: var(--face); display: grid; grid-template-columns: 1fr auto; gap: 8px; } .foot button { height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--soft); cursor: pointer; font-weight: 500; white-space: nowrap; transition: background-color .07s; } .foot button:hover { background: var(--line); } .foot button:active { background: color-mix(in srgb, var(--text) 20%, var(--face)); } .foot .main { background: var(--mark); color: var(--on); font-weight: 650; } .foot .main:hover { background: color-mix(in srgb, var(--mark) 88%, var(--text)); } .foot .main:active { background: color-mix(in srgb, var(--mark) 72%, var(--text)); }
+.foot p { grid-column: 1 / -1; font-size: 12px; line-height: 18px; color: var(--muted); } kbd { font: inherit; font-size: 12px; opacity: .8; margin-left: 6px; }
+#say { position: fixed; left: calc((100vw - 352px) / 2); bottom: 28px; z-index: 5; translate: -50% 0; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 10px; background: var(--text); color: var(--face); font-weight: 500; transition: opacity .13s, translate .13s; } #say.off { opacity: 0; translate: -50% 8px; pointer-events: none; visibility: hidden; transition: opacity .13s, translate .13s, visibility 0s .13s; } #say button { height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--face) 18%, var(--text)); font-weight: 600; cursor: pointer; } #say button:hover { background: color-mix(in srgb, var(--face) 30%, var(--text)); } #say button:active { background: color-mix(in srgb, var(--face) 42%, var(--text)); }
+@media (max-height: 820px) { aside { gap: 12px; } .curve { height: 142px; } #gain { font-size: 24px; line-height: 30px; margin-top: 6px; } .tips button { padding: 5px 10px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div><h1 id="title"></h1><p class="muted" id="sub"></p></div><div class="nights" role="group" aria-label="场次"></div></header>
+<main class="face" id="hall" tabindex="0" role="group" aria-label="座位图。方向键移动选中的一片，按住 Shift 加方向键改大小，加号和减号调价">
+  <svg aria-hidden="true"><path id="stage"/><text class="map-text" id="stage-t">舞台</text><g id="seats"></g><text class="map-text" id="lv1">池座</text><text class="map-text" id="lv2">楼座</text><path id="block"/></svg>
+  <div id="rail" hidden><p id="best-say"></p><u id="best"></u><button id="pill" aria-label="价格，上下拖动"></button></div>
+  <output class="tag" id="tag" hidden></output>
+  <div class="key"><span>没卖的按票价</span><span><i style="background:var(--p1)"></i>180 以下</span><span><i style="background:var(--p2)"></i>280</span><span><i style="background:var(--p3)"></i>380</span><span><i style="background:var(--p4)"></i>480</span><span><i style="background:var(--p5)"></i>以上</span><span><i style="background:var(--gone)"></i>已卖</span><span><i style="border:1.4px dashed var(--edge)"></i>留座</span></div>
+</main>
+<aside class="face" aria-label="选中的座位">
+  <section><h2>最该改的三片</h2><div class="tips"></div></section>
+  <section><h2 id="name"></h2><p class="muted" id="what"></p>
+    <div class="curve"><svg aria-hidden="true"></svg><input id="price" type="range" min="80" max="680" step="10" aria-label="这一片的票价"></div>
+    <p id="gain" aria-live="polite"></p><p class="muted" id="how"></p></section>
+  <div class="foot"><p id="left"></p><button class="main" id="go"></button><button id="hold"></button></div>
+</aside>
+<div id="say" class="off" role="status"><span></span><button>撤销</button></div>
+<script src="feel.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), NS = "http://www.w3.org/2000/svg", money = (n) => Math.round(n).toLocaleString("zh-CN"), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const LOW = 80, HIGH = 680, RAIL = 240, SPAN = .66, AISLE = .235, ROWS = 19, SPLIT = 13, hall = $("#hall");
+const NIGHTS = [["周三", "12 月 30 日", .2], ["周四", "12 月 31 日", .42], ["周五", "1 月 1 日", .3], ["周六", "1 月 2 日", .08], ["周日", "1 月 3 日", -.02]].map(([day, date, hot], i) => ({ day, date, hot, i }));
+
+/* 座位：位置用“第几排、偏多少角度”记，所以框出来的一片会跟着弧形弯 */
+const radius = (r) => 300 + r * 27 + (r >= SPLIT ? 30 : 0);
+function seatsOf(night) {
+  let seed = 7 + night.i * 97; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, out = [];
+  for (let r = 0; r < ROWS; r++) { const R = radius(r), step = 23.4 / R; let n = 0;
+    for (const [a, b] of [[-SPAN, -AISLE], [-AISLE, AISLE], [AISLE, SPAN]]) { const gap = 13 / R, room = b - a - gap * 2, k = Math.floor(room / step) + 1, off = (room - (k - 1) * step) / 2;
+      for (let i = 0; i < k; i++) { const at = a + gap + off + i * step, side = Math.abs(at) / SPAN, deep = r < SPLIT ? Math.abs(r - 5) / 12 : .55 + (r - SPLIT) * .07, good = clamp(1 - side * .62 - deep * .62, .05, 1);
+        const fair = 150 + 480 * good ** 1.25, price = r < 7 && side < .4 ? 480 : r < SPLIT ? side < .4 ? 380 : 280 : 180, x = { r, a: at, n: ++n, fair: fair * (1 + night.hot), price, was: price };
+        x.sold = rnd() < chance(x, price) * .92 + .05; x.held = !x.sold && r === 3 && Math.abs(at) < .07; out.push(x); } } }
+  return out;
+}
+// 这个价卖得出去的可能。真用的时候换成自己的历史数据
+const chance = (s, price) => clamp(1.12 - .74 * price / s.fair, 0, .97);
+const income = (list, price) => list.reduce((t, s) => t + (price ?? s.price) * chance(s, price ?? s.price), 0);
+const bestOf = (list) => { let top = [0, 0]; for (let p = LOW; p <= HIGH; p += 10) { const v = income(list, p); if (v > top[1]) top = [p, v]; } return top[0]; };
+
+let night = NIGHTS[3], past = [], block, k = 1, cx = 0, top0 = 0, sayOff = 0; for (const n of NIGHTS) n.seats = seatsOf(n);
+const open = (s) => !s.sold && !s.held, within = (b) => night.seats.filter((s) => s.r >= b.r0 && s.r <= b.r1 && s.a >= b.a0 && s.a <= b.a1), free = () => within(block).filter(open), priceOf = (l) => Math.round(l.reduce((t, s) => t + s.price, 0) / (l.length || 1) / 10) * 10;
+const color = (p) => `var(--p${p <= 180 ? 1 : p <= 280 ? 2 : p <= 380 ? 3 : p <= 480 ? 4 : 5})`, paint = (s) => { s.el.setAttribute("class", s.sold ? "sold" : s.held ? "held" : "seat"); s.el.style.setProperty("--c", color(s.price)); };
+const xy = (R, a) => [cx + R * k * Math.sin(a), top0 + R * k * Math.cos(a)];
+
+/* 画 */
+function build() { $("#seats").replaceChildren(...night.seats.map((s) => { s.el = document.createElementNS(NS, "rect"); paint(s); return s.el; })); }
+function lay() {
+  const w = hall.clientWidth, h = hall.clientHeight, far = radius(ROWS - 1) + 14, near = 262 * Math.cos(SPAN); k = Math.min((h - 62) / (far - near), (w - 56) / (2 * far * Math.sin(SPAN))); cx = w / 2; top0 = 14 - near * k + Math.max(0, (h - 62 - (far - near) * k) / 2);
+  for (const s of night.seats) { const [x, y] = xy(radius(s.r), s.a), z = 18.5 * k; for (const [n, v] of [["width", z], ["height", z], ["rx", 5.5 * k], ["x", x - z / 2], ["y", y - z / 2], ["transform", `rotate(${-s.a * 57.3} ${x} ${y})`]]) s.el.setAttribute(n, v); }
+  $("#stage").setAttribute("d", sector(200, 262, -SPAN * .9, SPAN * .9)); const put = (e, R, a) => { const [x, y] = xy(R, a); $(e).setAttribute("x", x); $(e).setAttribute("y", y + 4); }; put("#stage-t", 236, 0); put("#lv1", radius(6), SPAN + 34 / radius(6)); put("#lv2", radius(16), SPAN + 34 / radius(16)); drawBlock(); rail();
+}
+const sector = (R0, R1, a0, a1) => { const p = (R, a) => xy(R, a).map((v) => v.toFixed(1)).join(" "); return `M${p(R0, a0)}A${R0 * k} ${R0 * k} 0 0 0 ${p(R0, a1)}L${p(R1, a1)}A${R1 * k} ${R1 * k} 0 0 1 ${p(R1, a0)}Z`; };
+const edges = (b) => ({ R0: radius(b.r0) - 14, R1: radius(b.r1) + 14, a0: b.a0, a1: b.a1 }), shape = spring({ R0: 300, R1: 400, a0: -.1, a1: .1 }, (v) => $("#block").setAttribute("d", sector(v.R0, v.R1, v.a0, v.a1)), { soft: .7 });
+function drawBlock(go) { shape[go ? "to" : "set"](edges(block)); }
+const mark = (b) => { for (const s of night.seats) s.el.classList.toggle("in", s.r >= b.r0 && s.r <= b.r1 && s.a >= b.a0 && s.a <= b.a1); $("#seats").classList.add("picking"); };
+const nameOf = (b) => { const up = b.r0 >= SPLIT, l = (r) => r >= SPLIT ? r - SPLIT + 1 : r + 1, mid = (b.a0 + b.a1) / 2, wide = b.a1 - b.a0, side = wide > AISLE * 2.6 ? "整排" : mid < -AISLE ? "左侧" : mid > AISLE ? "右侧" : "中间"; return b.r0 < SPLIT && b.r1 >= SPLIT ? `池座 ${l(b.r0)} 排到楼座 ${l(b.r1)} 排，${side}` : `${up ? "楼座" : "池座"} ${b.r0 === b.r1 ? l(b.r0) : `${l(b.r0)}–${l(b.r1)}`} 排，${side}`; };
+
+/* 推杆 */
+const toY = (p) => (HIGH - p) / (HIGH - LOW) * RAIL, toP = (y) => clamp(Math.round((HIGH - y / RAIL * (HIGH - LOW)) / 10) * 10, LOW, HIGH), knob = spring({ y: 0 }, (v) => { $("#pill").style.transform = `translateY(${v.y}px)`; }, { soft: .8 });
+let railAt = [0, 0];
+function rail() {
+  const list = free(), e = edges(block), mid = (e.R0 + e.R1) / 2, xs = [e.R0, e.R1].flatMap((R) => [xy(R, e.a0)[0], xy(R, e.a1)[0]]), rx = Math.max(...xs), lx = Math.min(...xs), [, y] = xy(mid, (e.a0 + e.a1) / 2), right = rx + 124 < hall.clientWidth; $("#rail").hidden = !list.length;
+  railAt = [right ? rx + 24 : Math.max(14, lx - 116), clamp(y - RAIL / 2, 54, hall.clientHeight - RAIL - 40)]; $("#rail").style.transform = `translate(${railAt[0]}px, ${railAt[1]}px)`; if (!list.length) return;
+  const b = bestOf(list); $("#best").style.top = toY(b) + "px"; $("#best-say").textContent = `建议 ${b} 元`;
+}
+
+/* 右边的数字，拖的时候每一下都重算 */
+function tell() {
+  const list = free(), now = priceOf(list), best = bestOf(list), base = list.reduce((t, s) => t + s.was * chance(s, s.was), 0), diff = Math.round((income(list) - base) / 10) * 10, more = Math.round((income(list, best) - income(list)) / 10) * 10, sells = Math.round(list.reduce((t, s) => t + chance(s, s.price), 0));
+  $("#name").textContent = nameOf(block); $("#what").textContent = list.length ? `${within(block).length} 个座，${list.length} 个还没卖` : "这一片没有能改价的座位"; $("#pill").textContent = `${now} 元`; $("#price").value = now; $("#price").setAttribute("aria-valuetext", `${now} 元`);
+  $("#gain").textContent = !list.length ? "都卖完了" : diff ? `${diff > 0 ? "多收" : "少收"} ${money(Math.abs(diff))} 元` : `能收 ${money(income(list))} 元`; $("#gain").className = diff > 0 ? "up" : ""; $("#how").textContent = list.length ? `${now} 元大约能卖 ${sells} 个${diff ? `，原来 ${priceOf(list.map((s) => ({ price: s.was })))} 元` : ""}` : "换一片试试";
+  curve(list, now, best); const changed = night.seats.filter((s) => s.price !== s.was).length, held = list.length ? "留给团体" : within(block).some((s) => s.held) ? "放出来卖" : "";
+  $("#go").innerHTML = changed ? `发布 ${changed} 个座的新价<kbd>Ctrl ↵</kbd>` : best !== now && more > 0 ? `改成 ${best} 元，多收 ${money(more)} 元` : "这一片不用改"; $("#go").dataset.do = changed ? "send" : best !== now && more > 0 ? "best" : ""; $("#go").classList.toggle("main", !!$("#go").dataset.do); $("#hold").hidden = !held; $("#hold").textContent = held; $("#left").textContent = changed ? "还没发布，买票的人看到的仍是原价" : "框一片座位，上下推价格";
+}
+function curve(list, now, best) {
+  const W = 308, tall = $(".curve svg").clientHeight || 208, H = tall - 30, max = income(list, best) * 1.12 || 1, x = (p) => (p - LOW) / (HIGH - LOW) * W, y = (p) => H - income(list, p) / max * H; let d = ""; for (let p = LOW; p <= HIGH; p += 20) d += `${d ? "L" : "M"}${x(p).toFixed(1)} ${y(p).toFixed(1)}`;
+  $(".curve svg").setAttribute("viewBox", `0 0 ${W} ${tall}`); $(".curve svg").innerHTML = `<path class="under" d="${d}L${W} ${H}L0 ${H}Z"/><path d="${d}"/><line x1="${x(best)}" x2="${x(best)}" y1="${y(best)}" y2="${H}"/><text x="0" y="${tall - 6}">${LOW} 元</text><text x="${W}" y="${tall - 6}" text-anchor="end">${HIGH} 元</text>${list.length ? `<text x="${clamp(x(best), 72, W - 72)}" y="${tall - 6}" text-anchor="middle">${best} 元最多</text><circle cx="${x(now)}" cy="${y(now)}" r="8"/>` : ""}`;
+}
+function tips() {
+  const all = []; for (const [r0, r1] of [[0, 6], [7, 12], [13, 18]]) for (const [a0, a1] of [[-SPAN, -AISLE], [-AISLE, AISLE], [AISLE, SPAN]]) { const b = { r0, r1, a0, a1 }, l = within(b).filter(open); if (l.length < 6) continue; const best = bestOf(l); all.push({ b, l, best, now: priceOf(l), gain: income(l, best) - income(l) }); }
+  night.tips = all.sort((p, q) => q.gain - p.gain).slice(0, 3);
+}
+function showTips() { $(".tips").replaceChildren(...night.tips.map((t) => { const e = document.createElement("button"), done = t.l.some((s) => s.price !== t.now && s.price !== s.was) || t.l.every((s) => s.price !== s.was); e.innerHTML = `<b>${nameOf(t.b)}</b><em>${done ? "改好了" : `+${money(Math.round(t.gain / 10) * 10)} 元`}</em><small>${t.l.length} 个没卖</small><small>${t.now} 改到 ${t.best}</small>`; e.setAttribute("aria-pressed", ["r0", "r1", "a0", "a1"].every((x) => t.b[x] === block[x])); e.onclick = () => move(t.b); return e; })); }
+function head() {
+  const all = night.seats, left = all.filter(open).length, got = all.filter((s) => s.sold).reduce((t, s) => t + s.was, 0); $("#title").textContent = `《渡口》${night.day}晚场，还有 ${left} 个座没卖`; $("#sub").textContent = `${night.date} 19:30 开演，已经收了 ${money(got)} 元`;
+  $(".nights").replaceChildren(...NIGHTS.map((n) => { const e = document.createElement("button"), p = n.seats.filter((s) => s.sold).length / n.seats.length; e.innerHTML = `<span>${n.day}<small>卖了 ${Math.round(p * 100)}%</small></span><i><b style="width:${p * 100}%"></b></i>`; e.setAttribute("aria-pressed", n === night); e.onclick = () => { night = n; past = []; start(); $(".nights [aria-pressed=true]").focus(); }; return e; }));
+}
+function pick(b, go = true) { block = { ...b }; mark(block); drawBlock(go); rail(); tell(); knob[go ? "to" : "set"]({ y: toY(priceOf(free())) }); showTips(); }
+
+/* 改价和撤销。一次推到底只记一步；换一片座位也能撤回，用方向键连着走只记开头 */
+const snap = () => ({ block: { ...block }, tips: night.tips, seats: night.seats.map((s) => [s.price, s.held, s.was]) }), keep = (from = snap()) => past.push(from);
+const setPrice = (p) => { for (const s of free()) { if (s.price === p) continue; s.price = p; s.el.style.setProperty("--c", color(p)); } tell(); };
+const same = (a, b) => ["r0", "r1", "a0", "a1"].every((x) => a[x] === b[x]), move = (to, from = block, walk = false) => { if (!same(to, from) && !(walk && past.at(-1)?.walk)) keep({ ...snap(), block: { ...from }, walk }); pick(to); };
+function undo() { const p = past.pop(); if (!p) return say("没有可以撤销的了", false); night.seats.forEach((s, i) => { [s.price, s.held, s.was] = p.seats[i]; paint(s); }); night.tips = p.tips; pick(p.block); head(); say("撤销了", false); }
+function say(t, back = true) { $("#say span").textContent = t; $("#say button").hidden = !back; $("#say").classList.remove("off"); clearTimeout(sayOff); sayOff = setTimeout(() => $("#say").classList.add("off"), back ? 6000 : 1800); }
+
+/* 一、按住划过一片 */
+const where = (e) => { const b = hall.getBoundingClientRect(), x = e.clientX - b.left - cx, y = e.clientY - b.top - top0; return { a: clamp(Math.atan2(x, y), -SPAN, SPAN), R: Math.hypot(x, y) / k, x: e.clientX - b.left, y: e.clientY - b.top }; };
+const rowAt = (R) => { let best = 0; for (let r = 1; r < ROWS; r++) if (Math.abs(radius(r) - R) < Math.abs(radius(best) - R)) best = r; return best; };
+let from = null, old = null; const tag = (p, t) => { $("#tag").hidden = !t; if (!t) return; $("#tag").textContent = t; const w = $("#tag").offsetWidth; $("#tag").style.transform = `translate(${clamp(p.x - w / 2, 8, hall.clientWidth - w - 8)}px, ${Math.max(8, p.y - 50)}px)`; };
+const span = (p, q) => { const pad = 12 / Math.max(p.R, 300); return { r0: Math.min(rowAt(p.R), rowAt(q.R)), r1: Math.max(rowAt(p.R), rowAt(q.R)), a0: Math.min(p.a, q.a) - pad, a1: Math.max(p.a, q.a) + pad }; };
+const fit = (b) => { const l = within(b); if (!l.length) return null; const pad = 12 / radius((b.r0 + b.r1) >> 1); return { ...b, a0: Math.min(...l.map((s) => s.a)) - pad, a1: Math.max(...l.map((s) => s.a)) + pad }; };
+const trace = (e) => { const p = where(e), b = span(from, p), l = within(b); mark(b); shape.set({ R0: Math.min(from.R, p.R, radius(b.r0) - 14), R1: Math.max(from.R, p.R, radius(b.r1) + 14), a0: b.a0, a1: b.a1 }); const f = l.filter(open); block = b; tell(); tag(p, l.length ? `${l.length} 个座，${f.length} 个没卖${f.length ? `，现在 ${priceOf(f)} 元` : ""}` : "这里没有座位"); return b; };
+grab(hall, {
+  down: (e) => { if (e.target.closest("#rail")) return false; from = where(e); old = { ...block }; hall.classList.add("drawing"); $("#rail").hidden = true; trace(e); },
+  move: ({ event }) => trace(event),
+  end: ({ canceled, event }) => { const b = canceled ? old : fit(trace(event)); done(b); },
+  tap: (e) => done(fit(trace(e))),
+});
+const done = (b) => { hall.classList.remove("drawing"); tag(); from = null; move(b || old, old); };
+
+/* 二、上下推价格 */
+let hand = 0, before = null;
+const push = (y) => { const over = y < 0 ? y : y > RAIL ? y - RAIL : 0, at = over ? (y < 0 ? 0 : RAIL) + rubber(over, 60) : y; knob.set({ y: at }); setPrice(toP(clamp(y, 0, RAIL))); tag({ x: railAt[0] + 46, y: railAt[1] + at - 6 }, $("#gain").textContent); };
+grab($("#pill"), {
+  down: (e) => { e.stopPropagation(); hand = knob.value.y; knob.stop(); before = snap(); $("#pill").classList.add("on"); $("#pill").focus({ preventScroll: true }); },
+  move: ({ y }) => push(hand + y),
+  end: ({ canceled }) => { if (canceled) { past.push(before); undo(); } finishPush(); }, tap: () => finishPush(),
+});
+function finishPush() { $("#pill").classList.remove("on"); tag(); const p = priceOf(free()); knob.to({ y: toY(p) }); if (before?.seats.some(([was], i) => was !== night.seats[i].price)) { keep(before); showTips(); } before = null; }
+const nudge = (d) => { const l = free(); if (!l.length) return; keep(); const p = clamp(priceOf(l) + d, LOW, HIGH); setPrice(p); knob.to({ y: toY(p) }); showTips(); };
+const slide = $("#price"); slide.addEventListener("input", () => { const p = +slide.value; before ??= snap(); setPrice(p); knob.set({ y: toY(p) }); }); slide.addEventListener("change", finishPush);
+
+/* 三、按钮和键盘 */
+function send() { const l = night.seats.filter((s) => s.price !== s.was); if (!l.length) return; keep(); for (const s of l) s.was = s.price; tips(); pick(block); say(`${l.length} 个座的新价发布了`); }
+$("#go").onclick = () => { const d = $("#go").dataset.do; if (d === "send") send(); else if (d === "best") { const l = free(), p = bestOf(l); keep(); setPrice(p); knob.to({ y: toY(p) }); showTips(); } };
+$("#hold").onclick = () => { keep(); const l = free(), on = l.length > 0; for (const s of on ? l : within(block)) { if (!s.sold) s.held = on; paint(s); } pick(block); head(); say(on ? `留了 ${l.length} 个座` : "放出来了"); };
+$("#say button").onclick = undo;
+hall.addEventListener("keydown", (e) => {
+  const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]; if (!d || e.target.closest("#pill")) return; e.preventDefault(); const b = { ...block }, step = 23.4 / radius((b.r0 + b.r1) >> 1);
+  if (e.shiftKey) { b.r1 = clamp(b.r1 + d[0], b.r0, ROWS - 1); b.a1 = clamp(b.a1 + d[1] * step, b.a0 + step, SPAN); } else { const r = clamp(d[0], -b.r0, ROWS - 1 - b.r1), a = clamp(d[1] * step, -SPAN - b.a0, SPAN - b.a1); b.r0 += r; b.r1 += r; b.a0 += a; b.a1 += a; } move(b, block, true);
+});
+$("#pill").addEventListener("keydown", (e) => { const d = { ArrowUp: 10, ArrowDown: -10, PageUp: 50, PageDown: -50 }[e.key]; if (d) { e.preventDefault(); nudge(d); } });
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); send(); } else if (!e.ctrlKey && !e.metaKey && (e.key === "=" || e.key === "+")) nudge(10); else if (!e.ctrlKey && !e.metaKey && e.key === "-") nudge(-10); });
+function start() { build(); tips(); block = { ...night.tips[0].b }; head(); lay(); pick(block, false); }
+new ResizeObserver(() => { if (block) { lay(); pick(block, false); } }).observe(hall); start();
+</script>
+</body>
+</html>

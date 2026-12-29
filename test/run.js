@@ -11,6 +11,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { PLATFORM_IDS } from "../src/platforms.js";
 import { COMPONENTS, DIRECTIONS, MOMENTS, RUBRIC, themeOf } from "../src/craft.js";
 import { PARTS } from "../src/components.js";
+import { FEEL_RULES } from "../src/feel.js";
 import { contrast, parseHex } from "../src/color.js";
 import { EXPERTS } from "../src/experts.js";
 import { SCENES } from "../src/scenes.js";
@@ -35,7 +36,7 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
     return r;
   };
   try {
-    assert.equal((await client.listTools()).tools.length, 19);
+    assert.equal((await client.listTools()).tools.length, 20);
     ok("工具数量");
     const pr = async (a) => (await client.getPrompt({ name: "design_product", arguments: { product: "记账", platforms: "手机网页", ...a } })).messages[0].content.text;
     assert((await pr({})).includes("请先问我") && !(await pr({})).includes("undefined"));
@@ -84,19 +85,21 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
 
     const plan = { task: "把临时加的单排到车上", steps_now: ["点击一单", "输入车号", "等待保存"], frequency: "constant" };
     for (const k of Object.keys(MOMENTS)) { const t = (await call("interaction_design", { ...plan, kind: [k] })).content[0].text; assert(t.includes(MOMENTS[k].idea) && t.includes("现在 3 步，其中 1 步要用户填或选") && t.includes("没写完的内容"), t); }
+    const feelTip = (await call("interaction_design", { ...plan, kind: ["brush"] })).content[0].text;
+    assert(FEEL_RULES.every((r) => feelTip.includes(r)) && feelTip.includes("function spring(") && feelTip.includes("function grab("), "交互设计里缺手感规则或代码");
     assert((await raw("interaction_design", { ...plan, kind: [] })).isError);
     ok("交互设计：人性化、方便、惊艳");
 
     const rate = (n) => Object.fromEntries(Object.keys(RUBRIC).map((k) => [k, { score: n, evidence: "首屏截图中主按钮清晰可见", improve: "缩短标题" }]));
-    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, ai_look_issues: 0, presence_issues: 0, workbench_issues: 0, expert_failures: 0, unmet_acceptance: 0, scores: rate(4), ...a })).content[0].text;
+    const gate = async (a) => (await call("quality_gate", { round: 1, audited: true, flow_tested: true, open_severe_issues: 0, ai_look_issues: 0, presence_issues: 0, workbench_issues: 0, feel_issues: 0, expert_failures: 0, unmet_acceptance: 0, scores: rate(4), ...a })).content[0].text;
     assert(/轮：通过/.test(await gate({})));
-    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }, { ai_look_issues: 1 }, { presence_issues: 1 }, { expert_failures: 1 }, { unmet_acceptance: 1 }]) assert((await gate(a)).includes("未通过"));
+    for (const a of [{ scores: rate(3) }, { audited: false }, { flow_tested: false }, { open_severe_issues: 1 }, { ai_look_issues: 1 }, { presence_issues: 1 }, { feel_issues: 1 }, { expert_failures: 1 }, { unmet_acceptance: 1 }]) assert((await gate(a)).includes("未通过"));
     assert((await gate({ scores: rate(5) })).includes("最弱的三处"));
     ok("质量关卡");
 
     for (const role of ["ux", "ui"]) {
       const e = EXPERTS[role];
-      assert(e.review.length === { ux: 10, ui: 8 }[role] && (await call("expert_method", { role })).content[0].text.includes(e.part["方法"]));
+      assert(e.review.length === { ux: 11, ui: 8 }[role] && (await call("expert_method", { role })).content[0].text.includes(e.part["方法"]));
       assert((await call("expert_review", { role })).content[0].text.includes(e.review.at(-1).question));
       const say = async (answers) => (await call("expert_review", { role, answers })).content[0].text;
       const all = e.review.map((q) => ({ key: q.key, pass: true, evidence: "右侧面板第二行能看到依据" }));
@@ -107,7 +110,7 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
     assert((await call("design_brief", { product: "测试", user_goal: "登录", platforms: ["pc-web"] })).content[0].text.includes("列依据表"));
     // 不读 instructions 的客户端，也要能从第一个工具拿到完整顺序
     const brief = (await call("design_brief", { product: "测试", user_goal: "登录", platforms: ["pc-web"] })).content[0].text;
-    for (const n of ["## 交互：人性化、方便、惊艳", "interaction_design", "expert_method", "ue_spec", "design_direction", "audit_page", "check_ai_look", "check_design_presence", "test_flow", "expert_review", "quality_gate"]) assert(brief.includes(n), `design_brief 缺 ${n}`);
+    for (const n of ["## 交互：人性化、方便、惊艳", "interaction_design", "expert_method", "ue_spec", "design_direction", "audit_page", "check_ai_look", "check_design_presence", "test_flow", "check_feel", "expert_review", "quality_gate"]) assert(brief.includes(n), `design_brief 缺 ${n}`);
     ok("体验师和 UI 设计师的方法与评审");
 
     const lint = async (markdown) => (await call("check_ue_spec", { markdown })).content[0].text;
@@ -160,8 +163,8 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
     assert(dark.includes("没有发现问题"));
 
     const shown = pack.id === "toc"
-      ? [["toc-scenery", "pc-site"], ["toc-scenery", "mobile-web"], ["windows-rename", "pc-web"], ["mac-notes", "pc-web"], ["toc-coffee", "mobile-web"], ["toc-paywall", "mobile-web"], ["toc-motion", "pc-site"], ["toc-motion", "mobile-web"], ["toc-components", "pc-site"], ["toc-components", "mobile-web"]]
-      : [["tob-components", "pc-web"], ["tob-refunds", "pc-web"], ["tob-stores", "pc-web"], ["tob-dispatch", "pc-web"]];
+      ? [["toc-water", "pc-site"], ["toc-water", "mobile-web"], ["toc-plants", "mobile-web"], ["toc-scenery", "pc-site"], ["toc-scenery", "mobile-web"], ["windows-rename", "pc-web"], ["mac-notes", "pc-web"], ["toc-coffee", "mobile-web"], ["toc-paywall", "mobile-web"], ["toc-motion", "pc-site"], ["toc-motion", "mobile-web"], ["toc-components", "pc-site"], ["toc-components", "mobile-web"]]
+      : [["tob-theatre", "pc-web"], ["tob-components", "pc-web"], ["tob-refunds", "pc-web"], ["tob-stores", "pc-web"], ["tob-dispatch", "pc-web"]];
     const examples = shown.map(([f, p]) => [`../examples/${f}.html`, p]);
     for (const [f, platform] of examples) for (const dark of [false, true]) {
       const t = (await call("audit_page", { platform, url: page(f), dark })).content[0].text;
@@ -295,6 +298,30 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
     assert((await flow([{ action: "drag", target: "#fast" }])).content[0].text.includes("drag 需要 to"));
     assert((await flow([{ action: "wait" }], { url: "https://example.com" })).isError);
     ok("真实操作测试");
+
+    // 手感：好的例子全部通过，生硬的页面每一条都要查出来
+    const feel = async (f, a) => (await call("check_feel", { url: page(f), platform: "pc-web", action: "drag", ...a })).content[0].text;
+    const stiff = await feel("stiff.html", { target: "#card", by: [-200, 0], result: "#now" });
+    for (const n of ["按下有反应", "跟手", "不会误选文字", "松手不跳", "做错能撤回", "键盘也能做"]) assert(stiff.includes(`没有通过 **${n}**`), `手感漏报：${n}\n${stiff}`);
+    const smooth = async (f, a) => { const t = await feel(`../examples/${f}.html`, a); assert(t.includes("# 手感：顺手"), `${f} ${a.target}\n${t}`); };
+    if (pack.id === "toc") {
+      await smooth("toc-water", { platform: "pc-site", target: "#stage", by: [-300, 0], follow: "#strip", result: "#name", undo: { press: "ArrowLeft" }, keys: ["ArrowRight"] });
+      await smooth("toc-plants", { platform: "mobile-web", action: "hold", hold_ms: 1700, target: "#pot", result: "#why", undo: { click: "#later" }, keys: [" "] });
+      await smooth("toc-plants", { platform: "mobile-web", target: "#pot", by: [-220, 0], follow: "#row", result: "#name", undo: { press: "ArrowLeft" }, keys: ["ArrowRight"] });
+    } else {
+      await smooth("tob-theatre", { target: "#hall", by: [160, 40], follow_kind: "change", result: "#go", undo: { press: "Control+z" }, keys: ["ArrowLeft", "ArrowLeft"] });
+      await smooth("tob-theatre", { target: "#pill", by: [0, 60], result: "#pill", undo: { press: "Control+z" }, keys: ["ArrowDown"] });
+    }
+    assert((await raw("check_feel", { platform: "pc-web", url: page("stiff.html"), action: "drag", target: "#card" })).content[0].text.includes("drag 需要 by"));
+    assert((await raw("check_feel", { platform: "pc-web", url: "https://example.com", action: "hold", target: "body" })).isError);
+    ok("手感：生硬的页面检出，示例全部顺手");
+
+    const go = async (f, platform, steps) => { const t = (await raw("test_flow", { platform, url: page(`../examples/${f}.html`), steps })).content[0].text; assert(t.includes("走通了") && !t.includes("需要注意"), `${f}\n${t}`); };
+    if (pack.id === "toc") {
+      await go("toc-water", "pc-site", [{ action: "press", value: "ArrowRight", expect: "#name:has-text('鸣门')" }, { action: "click", target: "ol button >> nth=1" }, { action: "press", value: "Escape" }, { action: "click", target: "#book", expect: ".book" }, { action: "click", target: ".book .cta", expect: "text=付了 120 元" }, { action: "reload", expect: "text=看我的票" }]);
+      await go("toc-plants", "mobile-web", [{ action: "click", target: "#go", expect: "text=刚喝了 250 毫升" }, { action: "click", target: "#later", expect: "text=土干透了" }, { action: "click", target: "#go" }, { action: "reload", expect: "text=今天还有 3 盆渴了" }]);
+    } else await go("tob-theatre", "pc-web", [{ action: "click", target: "#go", expect: "#go:has-text('发布')" }, { action: "press", value: "Control+Enter", expect: "text=新价发布了" }, { action: "press", value: "Control+z", expect: "text=撤销了" }, { action: "click", target: ".tips button >> nth=1", expect: "#name:has-text('左侧')" }, { action: "press", value: "Control+z", expect: "#name:has-text('右侧')" }]);
+    ok("三个手感示例的操作");
 
     assert((await raw("audit_page", { platform: "windows" })).isError);
     assert((await raw("audit_page", { platform: "windows", cdp_url: "http://example.com:9222" })).isError);

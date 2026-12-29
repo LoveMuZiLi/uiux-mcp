@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>浇花：按住，水就涨上来</title>
+<style>
+/* 颜色、字号和禁忌都写在 toc-plants.DESIGN.md 里，这里只取值。底色每盆不同，跟着手一起变 */
+@font-face { font-family: Leaf; src: url(fonts/serif-900.woff2) format("woff2"); font-display: swap; }
+:root { --bg: #f6c7a1; --ink: #1d2a22; --quiet: color-mix(in srgb, var(--ink) 80%, var(--bg)); --soft: color-mix(in srgb, var(--ink) 11%, var(--bg)); --out: cubic-bezier(.2, .8, .2, 1); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; } h1, h2, p { margin: 0; font-weight: 400; } [hidden] { display: none !important; }
+html { background: var(--bg); } body { margin: 0 auto; max-width: 460px; height: 100dvh; min-height: 560px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg); color: var(--ink); font: 16px/24px "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; overflow: hidden; position: relative; } :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+header { padding: max(18px, env(safe-area-inset-top)) 22px 0; z-index: 2; } .top { display: flex; justify-content: space-between; font-size: 14px; line-height: 22px; color: var(--quiet); } .drops { display: flex; gap: 5px; align-items: center; } .drops i { width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: color-mix(in srgb, var(--ink) 22%, var(--bg)); transition: background-color .3s; } .drops .full { background: #1f6d86; } .drops .now { outline: 2px solid var(--ink); outline-offset: 2px; }
+h1 { font: 900 58px/68px Leaf, serif; margin: 6px 0 2px -3px; } header, footer { transition: opacity .16s; } .swap { opacity: 0; transition-duration: 0s; }
+/* 画和水。水在下面，整排画用正片叠底叠在水上，所以植物泡在水里还看得见，水色也干净 */
+#pot { position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-touch-callout: none; cursor: grab; outline-offset: -4px; } #pot.pour { cursor: grabbing; } #row { position: absolute; inset: 0; will-change: transform; mix-blend-mode: multiply; } .plant { position: absolute; top: 0; bottom: 0; width: 100%; padding: 8px 24px 0; } .plant.edge { padding-right: 0; } .plant.edge img { object-position: 100% 100%; } .plant.full { padding: 10px 0 0; } .plant.full img { object-fit: cover; object-position: 50% 0; } .plant img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; -webkit-user-drag: none; pointer-events: none; will-change: transform; }
+#water { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; pointer-events: none; display: block; } #water path { fill: #7cc0d2; } #water .back { fill: #b2dbe3; }
+#line { position: absolute; right: 0; left: 0; height: 0; pointer-events: none; transition: opacity .2s; } #line::before { content: ""; position: absolute; right: 0; width: 44px; border-top: 3px solid var(--ink); } #line span { position: absolute; right: 12px; bottom: 8px; padding: 0 10px; border-radius: 13px; background: var(--bg); font-size: 14px; line-height: 26px; font-weight: 600; }
+#much { position: absolute; left: 0; top: 0; padding: 0 18px; height: 46px; border-radius: 23px; background: var(--ink); color: var(--bg); font-size: 20px; line-height: 46px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; will-change: transform; transition: opacity .16s, border-radius .16s; } #much.off { opacity: 0; } #much.right { background: #135066; color: #fff; border-radius: 14px; }
+footer { padding: 14px 22px max(22px, env(safe-area-inset-bottom)); z-index: 2; background: var(--bg); } footer p { min-height: 48px; text-wrap: pretty; } .acts { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 12px; } .btn { height: 56px; padding: 0 22px; border-radius: 28px; background: var(--soft); font-weight: 600; touch-action: manipulation; transition: border-radius .14s var(--out), background-color .12s; } .btn:hover { background: color-mix(in srgb, var(--ink) 18%, var(--bg)); } .btn:active { border-radius: 12px; background: color-mix(in srgb, var(--ink) 26%, var(--bg)); } .btn.main { background: var(--ink); color: var(--bg); font-weight: 700; } .btn.main:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); } .btn.main:active { background: color-mix(in srgb, var(--ink) 78%, var(--bg)); }
+/* 都浇完了 */
+#done { position: absolute; inset: 0; z-index: 3; background: var(--bg); display: flex; flex-direction: column; padding: max(18px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); } #done h2 { outline: 0; font: 900 44px/54px Leaf, serif; margin: 26px 0 10px -2px; } #done ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 6px; } #done li { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: center; height: 84px; border-radius: 22px; background: var(--c); padding-right: 6px; overflow: hidden; } #done li img { width: 72px; height: 84px; object-fit: cover; object-position: 50% 30%; mix-blend-mode: multiply; } #done li b { display: block; } #done li small { font-size: 14px; line-height: 20px; color: color-mix(in srgb, var(--ink) 82%, var(--c)); } #done .undo { height: 48px; padding: 0 16px; border-radius: 24px; font-weight: 600; } #done .undo:hover { background: color-mix(in srgb, var(--ink) 10%, var(--c)); } #done .undo:active { background: color-mix(in srgb, var(--ink) 20%, var(--c)); border-radius: 12px; } #done > p:last-child { margin-top: auto; color: var(--quiet); }
+@media (max-height: 700px) { h1 { font-size: 46px; line-height: 54px; } } @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div class="top"><span id="left"></span><span class="drops" aria-hidden="true"></span></div><h1 id="name"></h1><p id="why"></p></header>
+<main id="pot" tabindex="0" role="button" aria-describedby="say"><svg id="water" aria-hidden="true"><path class="back"/><path class="front"/></svg><div id="row"></div><div id="line" aria-hidden="true"><span>刚好</span></div><output id="much" class="off"></output></main>
+<footer><p id="say" role="status"></p><div class="acts"><button class="btn main" id="go"></button><button class="btn" id="later"></button></div></footer>
+<section id="done" hidden aria-label="今天的结果"></section>
+<script src="feel.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), KEY = "uiux-plants", FULL = .6, RATE = 170;
+// need 是这一盆该喝多少毫升，every 是隔几天
+const PLANTS = [
+  { id: "aloe", name: "芦荟", bg: "#f6c7a1", need: 250, every: 20, why: "上次浇是 21 天前，土干透了", ok: "叶子会慢慢鼓起来" },
+  { id: "begonia", fit: "full", name: "秋海棠", bg: "#c5ddd2", need: 300, every: 5, why: "上次浇是 5 天前，叶边有点软", ok: "明早叶子就挺起来了" },
+  { id: "maranta", fit: "edge", name: "竹芋", bg: "#f0ccd2", need: 350, every: 4, why: "上次浇是 4 天前，它最怕干", ok: "放在不晒的地方，叶子才不卷" },
+  { id: "tiger", name: "虎尾兰", bg: "#e9dc9a", need: 200, every: 21, why: "上次浇是 23 天前，可以少浇一点", ok: "三个星期不用管它" },
+];
+let had = JSON.parse(localStorage.getItem(KEY) || "{}"), now = Math.max(0, PLANTS.findIndex((p) => !(p.id in had))), W = 0, H = 0, poured = 0, flow = 0, t0 = 0, fingerX = 0, seen = -1, auto = 0;
+const save = () => localStorage.setItem(KEY, JSON.stringify(had)), pot = $("#pot"), left = () => PLANTS.filter((p) => !(p.id in had));
+$("#row").append(...PLANTS.map((p, i) => { const d = document.createElement("div"); d.className = `plant ${p.fit || ""}`; d.innerHTML = `<img src="img/plant-${p.id}.jpg" alt="${p.name}的植物图谱" draggable="false" ${i > now + 1 ? 'loading="lazy"' : ""}>`; return d; }));
+const imgs = [...document.querySelectorAll(".plant img")];
+
+/* 一、左右推着换一盆 */
+const rail = spring({ x: 0 }, ({ x }) => { $("#row").style.transform = `translateX(${-x}px)`; const at = clamp(x / W, 0, PLANTS.length - 1), i = Math.min(PLANTS.length - 2, Math.floor(at)), t = at - i; document.documentElement.style.setProperty("--bg", t <= 0 ? PLANTS[i].bg : t >= 1 ? PLANTS[i + 1].bg : `color-mix(in oklch, ${PLANTS[i].bg}, ${PLANTS[i + 1].bg} ${(t * 100).toFixed(1)}%)`); $("#water").style.opacity = $("#line").style.opacity = clamp(1 - Math.abs(x - now * W) / W * 3, 0, 1); }, { soft: 1.2 });
+function go(i, speed) { now = clamp(i, 0, PLANTS.length - 1); rail.to({ x: now * W }, speed && { x: speed }); if (seen !== now) { poured = had[PLANTS[now].id] || 0; level.set({ y: poured }); } tell(); }
+
+/* 二、水：高低跟着毫升数，水面有自己的晃动，停下来以后慢慢平 */
+const wave = spring({ a: 0 }, () => {}, { soft: 6 }), level = spring({ y: 0 }, () => paint(), { soft: 1.3, bounce: .25 }), perk = spring({ s: 1 }, ({ s }) => { imgs[now].style.transform = `scale(${2 - s}, ${s})`; }, { soft: 1.6, bounce: .55 });
+const top_ = (ml) => H - Math.min(1.5, ml / PLANTS[now].need) * FULL * H; let ticking = 0;
+function paint(t = performance.now()) {
+  const y = top_(level.value.y), a = calm() ? 0 : wave.value.a, line = (shift, speed, k) => { let d = `M0 ${H}`; for (let x = 0; x <= W + 24; x += 24) d += `L${x} ${(y + shift + Math.sin(x / 58 + t / speed) * a * k + Math.exp(-(((x - fingerX) / 70) ** 2)) * a * -1.3).toFixed(1)}`; return d + `V${H}Z`; }, none = level.value.y <= 0;
+  $("#water .front").setAttribute("d", none ? "" : line(0, 210, 1)); $("#water .back").setAttribute("d", none ? "" : line(-7, -290, 1.25)); $("#much").style.transform = `translate(${clamp(fingerX - 60, 14, W - 150)}px, ${Math.max(4, y - 66)}px)`;
+}
+const run = (t) => { paint(t); ticking = wave.value.a > .15 || wave.moving || flow ? requestAnimationFrame(run) : 0; }, stir = () => { ticking ||= requestAnimationFrame(run); };
+const enough = (ml = poured, p = PLANTS[now]) => ml >= p.need * .9, over = (ml = poured, p = PLANTS[now]) => ml > p.need * 1.18;
+function count() { const p = PLANTS[now], m = $("#much"), ok = enough() && !over(); m.textContent = `${Math.round(poured / 10) * 10} 毫升`; if (ok && !m.classList.contains("right")) navigator.vibrate?.(14); m.classList.toggle("right", ok); m.classList.remove("off"); }
+function begin(x) { if (Math.abs(rail.value.x - now * W) > 30) return false; clearTimeout(auto); fingerX = x; flow = 1; pot.classList.add("pour"); level.stop(); wave.to({ a: 9 }); perk.to({ s: .985 }); count(); stir(); }
+function pour(dt) { poured = Math.min(PLANTS[now].need * 1.5, poured + RATE * dt * (enough() ? .55 : 1)); level.set({ y: Math.max(poured, 6) }); count(); }
+function stop() {
+  flow = 0; pot.classList.remove("pour"); wave.to({ a: 0 }); stir(); perk.to({ s: 1 }); setTimeout(() => flow || $("#much").classList.add("off"), 900); const p = PLANTS[now];
+  if (enough()) finish(); else { tell(); say(poured > 30 ? `还差 ${Math.round((p.need - poured) / 10) * 10} 毫升，接着按住就行` : "多按一会儿，水会一直涨"); }
+}
+function finish() { const p = PLANTS[now]; had[p.id] = Math.round(poured / 10) * 10; save(); perk.to({ s: 1 }, { s: 1.1 }); tell(); clearTimeout(auto); if (left().length) auto = setTimeout(() => { const n = PLANTS.findIndex((q, i) => i > now && !(q.id in had)); go(n < 0 ? PLANTS.findIndex((q) => !(q.id in had)) : n); }, 2600); else auto = setTimeout(end, 1500); }
+function undo(id = PLANTS[now].id) { clearTimeout(auto); delete had[id]; save(); $("#done").hidden = true; const i = PLANTS.findIndex((p) => p.id === id); poured = 0; if (i !== now) { go(i); } level.to({ y: 0 }); wave.set({ a: 6 }); wave.to({ a: 0 }); stir(); tell(); $("#much").classList.add("off"); }
+
+/* 手指：按住 0.12 秒开始浇；往旁边移就是换一盆，刚浇了一点点也算改主意 */
+let press = 0, from = 0, side = false, last = 0, on = 0, had0 = 0;
+const drip = (t) => { pour(Math.min(.05, (t - last) / 1000)); last = t; if (on) on = requestAnimationFrame(drip); }, open = (x) => { if (on || begin(x) === false) return; had0 = poured; last = performance.now(); on = requestAnimationFrame(drip); }, close = () => { clearTimeout(press); if (on) { cancelAnimationFrame(on); on = 0; stop(); } };
+grab(pot, {
+  down: (e) => { const x = e.clientX - pot.getBoundingClientRect().left; fingerX = x; rail.stop(); from = rail.value.x; side = false; perk.to({ s: .985 }); press = setTimeout(() => side || open(x), 120); },
+  start: (e) => {}, slop: 9,
+  move: ({ x, event }) => { if (on && Math.abs(x) > 14 && poured - had0 < 50) { cancelAnimationFrame(on); on = flow = 0; poured = had0; level.to({ y: poured }); wave.to({ a: 0 }); pot.classList.remove("pour"); $("#much").classList.add("off"); } if (on) { fingerX = clamp(event.clientX - pot.getBoundingClientRect().left, 0, W); return; } if (!side) { side = true; clearTimeout(press); clearTimeout(auto); perk.to({ s: 1 }); } const at = from - x, end = (PLANTS.length - 1) * W; rail.set({ x: at < 0 ? rubber(at, W) : at > end ? end + rubber(at - end, W) : at }); },
+  end: ({ vx }) => { if (on) return close(); clearTimeout(press); perk.to({ s: 1 }); if (!side) return go(now); const aim = rail.value.x - landing(vx) - now * W; go(now + (Math.abs(aim) > W * .3 ? Math.sign(aim) : 0), -vx); },
+  tap: () => { if (on) return close(); clearTimeout(press); perk.to({ s: 1 }); if (Math.abs(rail.value.x - now * W) > 1) return go(now); say("按住别松手，水就涨上来"); wave.set({ a: 5 }); wave.to({ a: 0 }); stir(); },
+});
+pot.addEventListener("contextmenu", (e) => e.preventDefault());
+pot.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) open(W / 2); } else if (e.key === "ArrowRight") go(now + 1); else if (e.key === "ArrowLeft") go(now - 1); }); pot.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") close(); }); addEventListener("blur", close);
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "z" && PLANTS[now].id in had) { e.preventDefault(); undo(); } });
+
+/* 按钮：不想按住，点一下也能浇到刚好 */
+$("#go").onclick = () => { const p = PLANTS[now]; if (p.id in had) { clearTimeout(auto); if (!left().length) return end(); return go(PLANTS.findIndex((q) => !(q.id in had))); } fingerX = W / 2; poured = p.need; count(); level.to({ y: poured }); wave.set({ a: 9 }); wave.to({ a: 0 }); stir(); setTimeout(() => $("#much").classList.add("off"), 1100); finish(); };
+$("#later").onclick = () => { const p = PLANTS[now]; if (p.id in had) return undo(); had[p.id] = 0; save(); const n = left(); n.length ? go(PLANTS.indexOf(n.find((q) => PLANTS.indexOf(q) > now) || n[0])) : end(); };
+const say = (t) => { $("#say").textContent = t; };
+function tell() {
+  const p = PLANTS[now], got = had[p.id], n = left().length, changed = seen !== now; seen = now; $("#left").textContent = n ? `今天还有 ${n} 盆渴了` : "今天都浇完了"; $("#name").textContent = p.name; $("#why").textContent = got ? `刚喝了 ${got} 毫升` : p.why; pot.ariaLabel = `按住给${p.name}浇水`; $("#line").style.top = (1 - FULL) * H + "px";
+  say(got > p.need * 1.18 ? `多了 ${got - p.need} 毫升，不要紧，下次晚两天再浇` : got ? p.ok : "按住画面，水就涨上来，到线松手"); $("#go").textContent = got !== undefined ? (n ? "下一盆" : "看今天的结果") : `浇 ${p.need} 毫升`; $("#later").textContent = got !== undefined ? "撤回" : "还不渴";
+  $(".drops").innerHTML = PLANTS.map((q, i) => `<i class="${q.id in had ? "full" : ""} ${i === now ? "now" : ""}"></i>`).join(""); if (changed) for (const e of [$("header"), $("footer")]) { e.classList.add("swap"); e.offsetWidth; e.classList.remove("swap"); }
+}
+function end() {
+  const next = PLANTS.filter((p) => had[p.id]).sort((a, b) => a.every - b.every)[0]; $("#done").hidden = false;
+  $("#done").innerHTML = `<h2 tabindex="-1">今天都喝饱了</h2><p>${next ? `${next.every} 天后轮到${next.name}，那天早上提醒你` : "都还不渴，明天再来看看"}</p><ul>${PLANTS.map((p) => `<li style="--c:${p.bg}"><img src="img/plant-${p.id}.jpg" alt=""><span><b>${p.name}</b><small>${had[p.id] ? `${had[p.id]} 毫升，${p.every + (had[p.id] > p.need * 1.18 ? 2 : 0)} 天后再浇` : "还不渴，明天再看"}</small></span><button class="undo" data-id="${p.id}" aria-label="撤回${p.name}">撤回</button></li>`).join("")}</ul><p>一共浇了 ${PLANTS.reduce((t, p) => t + (had[p.id] || 0), 0)} 毫升</p>`; $("#done h2").focus();
+}
+$("#done").onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) undo(b.dataset.id); };
+new ResizeObserver(() => { const w = pot.clientWidth, h = pot.clientHeight; if (w === W && h === H) return; W = w; H = h; $("#water").setAttribute("viewBox", `0 0 ${W} ${H}`); document.querySelectorAll(".plant").forEach((d, i) => { d.style.left = i * W + "px"; }); rail.set({ x: now * W }); poured = had[PLANTS[now].id] || 0; level.set({ y: poured }); tell(); if (!left().length) end(); }).observe(pot);
+</script>
+</body>
+</html>

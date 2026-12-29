@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>故意做得很生硬</title>
+<style>body { margin: 0; font: 16px/24px sans-serif; } #card { position: absolute; left: 500px; top: 200px; width: 240px; height: 160px; background: #cdd; transition: left .5s; }</style>
+<p id="now">第 1 张</p>
+<div id="card">拖我，慢半拍，松手会跳</div>
+<script>
+let from = null; const card = document.querySelector("#card");
+card.onmousedown = (e) => { from = e.clientX; };
+onmousemove = (e) => { if (from !== null) card.style.left = 500 + e.clientX - from + "px"; };
+onmouseup = () => { if (from === null) return; from = null; card.style.transition = "none"; card.style.left = "20px"; document.querySelector("#now").textContent = "第 2 张"; };
+</script>
+</html>

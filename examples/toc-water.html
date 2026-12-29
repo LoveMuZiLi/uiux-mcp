@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看水：浮世绘里水的六种样子</title>
+<style>
+/* 颜色、字号和禁忌都写在 toc-water.DESIGN.md 里，这里只取值。墙的颜色从每张画里取，跟着手一起变 */
+@font-face { font-family: Water; src: url(fonts/serif-900.woff2) format("woff2"); font-display: swap; }
+:root { --wall: #16324f; --ink: #f5ecdc; --quiet: color-mix(in srgb, var(--ink) 78%, var(--wall)); --touch: color-mix(in srgb, var(--ink) 12%, var(--wall)); --out: cubic-bezier(.2, .8, .2, 1); }
+* { box-sizing: border-box; } button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; } h1, h2, p { margin: 0; font-weight: 400; }
+body { margin: 0; height: 100dvh; min-height: 640px; overflow: hidden; background: var(--wall); color: var(--ink); font: 16px/26px "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr) 440px; } :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#stage { position: relative; overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; outline-offset: -6px; } #stage.near { touch-action: none; } #stage.held { cursor: grabbing; } #stage.held .slide { scale: .985; }
+#strip { position: absolute; left: 50%; top: 50%; width: 0; height: 0; will-change: transform; } .slide { position: absolute; transform: translate(-50%, -50%); transition: opacity .24s, scale .14s cubic-bezier(.2, .8, .2, 1); } .near .slide:not(.on) { opacity: 0; } .slide img { display: block; width: 100%; height: 100%; box-shadow: 0 2px 5px rgb(0 0 0 / .22), 0 26px 60px rgb(0 0 0 / .28); -webkit-user-drag: none; pointer-events: none; will-change: transform; }
+.spot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .2s; } .spot::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgb(255 255 255 / .38), 0 1px 8px rgb(0 0 0 / .5); transition: transform .2s var(--out); } .on .spot { opacity: 1; pointer-events: auto; } .near .spot { opacity: 0; pointer-events: none; } .spot:hover::before, .spot.lit::before { transform: scale(1.5); } .spot:active::before { transform: scale(1.1); }
+#whole { position: absolute; left: 32px; bottom: 32px; height: 48px; padding: 0 22px; border-radius: 24px; background: var(--ink); color: var(--wall); font-weight: 600; transition: opacity .16s, translate .2s var(--out), border-radius .12s; } #whole:hover { background: color-mix(in srgb, var(--ink) 88%, var(--wall)); } #whole:active { border-radius: 12px; } #whole[inert] { opacity: 0; translate: 0 12px; }
+aside { display: flex; flex-direction: column; padding: 32px 40px 32px 48px; min-height: 0; } .show { display: flex; justify-content: space-between; align-items: start; line-height: 22px; font-size: 14px; color: var(--quiet); } .show b { display: block; font: 900 20px/26px Water, serif; color: var(--ink); }
+.talk { margin: auto 0; } .talk > * { transition: opacity .2s, translate .32s var(--out); } .talk.swap > * { opacity: 0; translate: 0 10px; transition-duration: 0s; }
+h1 { font: 900 clamp(120px, 21vh, 190px)/1 Water, serif; margin-left: -8px; } h2 { font: 900 22px/32px Water, serif; margin-top: 14px; } .who { font-size: 14px; line-height: 22px; color: var(--quiet); margin-top: 2px; }
+ol { list-style: none; padding: 0; margin: 22px 0 0 -16px; display: grid; gap: 2px; } ol button { display: block; width: 100%; padding: 11px 16px; border-radius: 22px; text-align: left; text-wrap: pretty; transition: background-color .12s, border-radius .16s var(--out), color .12s; } ol button:hover { background: var(--touch); } ol button:active { border-radius: 10px; background: color-mix(in srgb, var(--ink) 20%, var(--wall)); } ol [aria-pressed=true], ol [aria-pressed=true]:hover { background: var(--ink); color: var(--wall); border-radius: 14px; }
+.end { display: flex; align-items: center; justify-content: space-between; gap: 12px; } nav { display: flex; margin-left: -11px; } nav button { width: 36px; height: 48px; font: 900 21px/48px Water, serif; border-radius: 18px; color: var(--quiet); transition: background-color .12s, color .12s; } nav button:hover { background: var(--touch); color: var(--ink); } nav button:active { background: color-mix(in srgb, var(--ink) 24%, var(--wall)); } nav [aria-current] { color: var(--ink); position: relative; } nav [aria-current]::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--ink); }
+.cta { height: 52px; padding: 0 26px; border-radius: 26px; background: var(--ink); color: var(--wall); font-weight: 700; white-space: nowrap; transition: border-radius .14s var(--out), background-color .12s, padding .14s var(--out); } .cta:hover { background: color-mix(in srgb, var(--ink) 88%, var(--wall)); } .cta:active { border-radius: 10px; padding: 0 30px; }
+/* 订票：换掉右边这一栏，画还在原处 */
+.book { margin: auto 0; } .book h2 { margin: 0 0 14px; } .days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; } .days button { height: 108px; border-radius: 24px; background: var(--touch); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 10px; font-size: 14px; line-height: 19px; position: relative; overflow: hidden; transition: border-radius .16s var(--out), background-color .12s; } .days i { width: 6px; border-radius: 3px; background: currentColor; opacity: .55; margin-bottom: 8px; } .days button:hover { background: color-mix(in srgb, var(--ink) 20%, var(--wall)); } .days button:active { border-radius: 10px; } .days [aria-pressed=true], .days [aria-pressed=true]:hover { background: var(--ink); color: var(--wall); border-radius: 14px; font-weight: 700; }
+.hint { font-size: 14px; line-height: 22px; color: var(--quiet); margin: 10px 0 24px; } .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; } .times { display: flex; gap: 4px; } .times button, .step button { height: 48px; padding: 0 15px; border-radius: 24px; background: var(--touch); transition: border-radius .14s var(--out), background-color .12s; } .times button:hover, .step button:hover { background: color-mix(in srgb, var(--ink) 20%, var(--wall)); } .times button:active, .step button:active { border-radius: 10px; } .times [aria-pressed=true], .times [aria-pressed=true]:hover { background: var(--ink); color: var(--wall); border-radius: 14px; font-weight: 700; } .step { display: flex; align-items: center; gap: 14px; font-weight: 700; } .step button { width: 48px; padding: 0; font-size: 22px; } .pay { display: flex; gap: 8px; } .pay .cta { flex: 1; } .plain { height: 52px; padding: 0 18px; border-radius: 26px; font-weight: 600; } .plain:hover { background: var(--touch); } .plain:active { background: color-mix(in srgb, var(--ink) 24%, var(--wall)); }
+.ticket { background: var(--ink); color: var(--wall); border-radius: 22px; overflow: hidden; margin-bottom: 18px; } .ticket img { display: block; width: 100%; height: 176px; object-fit: cover; } .ticket p { padding: 0 22px 18px; font-size: 14px; line-height: 22px; } .ticket h2 { padding: 16px 22px 4px; margin: 0; font-size: 26px; } [hidden] { display: none !important; }
+@media (max-width: 860px) { body { height: auto; overflow: auto; display: block; } #stage { height: 56dvh; } aside { padding: 20px 20px 24px; } .show { order: 0; } .talk { margin: 22px 0 26px; } h1 { font-size: 104px; margin-left: -4px; } .end { flex-wrap: wrap; } nav { margin: 0; width: 100%; justify-content: space-between; } nav button { width: 48px; } .end .cta { width: 100%; } #whole { left: 20px; bottom: 16px; } .book { margin: 26px 0; } }
+@media (max-width: 1180px) and (min-width: 861px) { body { grid-template-columns: minmax(0, 1fr) 404px; } aside { padding: 24px 24px 24px 36px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="stage" tabindex="0" role="group" aria-label="画。左右键换一张，1 2 3 凑近看，加号减号放大缩小，Esc 看全图"><div id="strip"></div><button id="whole" inert>看全图</button></main>
+<aside>
+  <div class="show"><p><b>看水</b>河岸美术馆，1 月 9 日到 3 月 28 日</p></div>
+  <section class="talk"><h1></h1><h2 id="name"></h2><p class="who"></p><ol></ol></section>
+  <section class="book" hidden aria-label="订票"></section>
+  <div class="end"><nav aria-label="六张画"></nav><button class="cta" id="book"></button></div>
+</aside>
+<script src="feel.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// 每句话对应画上的一处：横向、纵向（占整张画的几分之几）、放大几倍
+const ART = [
+  { id: "lang", sign: "浪", name: "神奈川冲浪里", who: "葛饰北斋，约 1830–1833 年", size: [1638, 1110], wall: "#16324f", ink: "#f5ecdc", says: [["浪尖像一只只伸开的爪子，正要往下扑", .5, .34, 2.6], ["那座小小的雪山是富士山，它比浪低，因为画的人贴着海面看", .635, .7, 3], ["浪里有三条船，划船的人都伏着身子", .76, .915, 2.8]] },
+  { id: "xuan", sign: "漩", name: "阿波 鸣门之风波", who: "歌川广重，1855 年", size: [812, 1230], wall: "#f0c4bd", ink: "#17304d", says: [["一圈一圈往里收，线越到中间越密", .44, .855, 2.1], ["天边那道粉红是手工晕开的，每一张都有一点不一样", .5, .31, 2], ["浪花没有上颜料，露出来的是纸的白", .86, .41, 2.3]] },
+  { id: "yu", sign: "雨", name: "大桥安宅骤雨", who: "歌川广重，1857 年", size: [1435, 2200], wall: "#294a52", ink: "#f0ede1", says: [["雨是一根一根刻出来的直线，分成两个方向", .55, .2, 2.4], ["桥上的人缩着脖子跑，伞压得很低", .42, .64, 2.6], ["河上还有一个人撑着木筏，三十年后梵高把他也画进了油画", .22, .52, 3]] },
+  { id: "pu", sign: "瀑", name: "木曾海道小野瀑布", who: "葛饰北斋，约 1833 年", size: [1516, 2200], wall: "#a93c24", ink: "#fff3e6", says: [["水被画成一根根直条，深蓝和白交替着落下来", .3, .36, 2.1], ["崖边搭着一间红色的小屋，离水只有几步", .5, .585, 2.9], ["过路的人停下来抬头看", .73, .77, 3]] },
+  { id: "xue", sign: "雪", name: "蒲原 夜之雪", who: "歌川广重，约 1833 年", size: [2200, 1406], wall: "#d8d5d0", ink: "#24272d", says: [["伞收得很低，连脸都看不见", .395, .755, 3], ["两个披蓑衣的人往另一边走，谁也没说话", .735, .72, 3], ["天黑了，只剩屋顶和山还亮着", .58, .47, 2.2]] },
+  { id: "wu", sign: "雾", name: "三岛 朝雾", who: "歌川广重，约 1833–1834 年", size: [1592, 1016], wall: "#b4c1c5", ink: "#18283a", says: [["远处的人没有轮廓线，只剩一片影子", .11, .54, 2.7], ["近处的人颜色齐全，两边一比，雾就出来了", .47, .66, 2.2], ["神社的鸟居和石灯笼也淡在雾里", .71, .52, 2.4]] },
+];
+const stage = $("#stage"), strip = $("#strip"); let W = 0, H = 0, pos = [], fit = [], now = 0, near = 0, lit = -1;
+
+strip.append(...ART.map((a, i) => { const d = document.createElement("div"); d.className = "slide"; d.innerHTML = `<img src="img/water-${a.id}.jpg" alt="${a.who.split("，")[0]}《${a.name}》" ${i > 1 ? 'loading="lazy"' : ""} draggable="false">` + a.says.map(([t, x, y], k) => `<button class="spot" style="left:${x * 100}%;top:${y * 100}%" data-k="${k}" aria-label="凑近看：${t}"></button>`).join(""); return d; }));
+$("nav").append(...ART.map((a, i) => { const b = document.createElement("button"); b.textContent = a.sign; b.ariaLabel = `${a.sign}，${a.name}`; b.onclick = () => go(i); return b; }));
+const slides = $$(".slide"), imgs = slides.map((s) => s.firstChild);
+
+/* 一、墙：六张画挂成一排，手往哪边推就往哪边走，墙的颜色跟着变 */
+const rail = spring({ x: 0 }, ({ x }) => {
+  strip.style.transform = `translateX(${-x}px)`; let i = 0; while (i < ART.length - 2 && x > pos[i + 1]) i++; const t = clamp((x - pos[i]) / (pos[i + 1] - pos[i]), 0, 1);
+  document.documentElement.style.setProperty("--wall", t <= 0 ? ART[i].wall : t >= 1 ? ART[i + 1].wall : `color-mix(in oklab, ${ART[i].wall}, ${ART[i + 1].wall} ${(t * 100).toFixed(1)}%)`); tell(t > .5 ? i + 1 : i);
+}, { soft: 1.35 });
+function go(i, speed) { i = clamp(i, 0, ART.length - 1); if (k() > .01) far(); now = i; rail.to({ x: pos[i] }, speed && { x: speed }); }
+
+/* 二、凑近：u、v 是画挪了多少，k 是放大倍数的对数，这样放大缩小快慢一致 */
+const cam = spring({ u: 0, v: 0, k: 0 }, ({ u, v, k }) => { const z = Math.exp(k); imgs[now].style.transform = `scale(${z}) translate(${u}px, ${v}px)`; stage.classList.toggle("near", k > .02); $("#whole").inert = k <= .02; }, { soft: 1.5 }), k = () => cam.goal.k;
+const room = (z) => [Math.max(0, (fit[now][0] - W / z) / 2) + W / z * .16, Math.max(0, (fit[now][1] - H / z) / 2) + H / z * .16];
+function look(n) { const [, x, y, z] = ART[now].says[n]; rail.to({ x: pos[now] }); cam.to({ u: (.5 - x) * fit[now][0], v: (.5 - y) * fit[now][1], k: Math.log(z) }); light(n); }
+function far(speed) { cam.to({ u: 0, v: 0, k: 0 }, speed); light(-1); }
+function zoom(factor, x = W / 2, y = H / 2, jump) { const z0 = Math.exp(cam.goal.k), z = clamp(z0 * factor, 1, 4); if (z === 1) return far(); const dx = x - W / 2, dy = y - H / 2, [mu, mv] = room(z), to = { u: clamp(cam.goal.u + dx / z - dx / z0, -mu, mu), v: clamp(cam.goal.v + dy / z - dy / z0, -mv, mv), k: Math.log(z) }; cam[jump ? "set" : "to"](to); light(-1); }
+const light = (n) => { lit = n; $$("ol button").forEach((b, i) => b.setAttribute("aria-pressed", i === n)); };
+
+function tell(i) {
+  if (near === i && $("h1").textContent) return; near = i; const a = ART[i]; document.documentElement.style.setProperty("--ink", a.ink); $("h1").textContent = a.sign; $("#name").textContent = a.name; $(".who").textContent = a.who; slides.forEach((s, j) => { s.classList.toggle("on", i === j); s.inert = i !== j; });
+  $("ol").replaceChildren(...a.says.map(([t], n) => { const li = document.createElement("li"), b = document.createElement("button"); b.textContent = t; b.setAttribute("aria-pressed", "false"); b.onclick = () => (lit === n ? far() : look(n)); b.onpointerenter = b.onfocus = () => slides[near].children[n + 1].classList.add("lit"); b.onpointerleave = b.onblur = () => slides[near].children[n + 1]?.classList.remove("lit"); li.append(b); return li; }));
+  $$("nav button").forEach((b, j) => (j === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"))); const t = $(".talk"); t.classList.add("swap"); t.offsetWidth; t.classList.remove("swap");
+}
+
+/* 三、手：看全图时推墙，凑近时挪画。松手的速度接着走 */
+let from = null, pinch = 0;
+grab(stage, {
+  down: (e) => { if (e.target.closest("button")) return false; from = { x: rail.value.x, u: cam.value.u, v: cam.value.v, near: cam.value.k > .02, z: Math.exp(cam.value.k) }; if (from.near) cam.set({ ...cam.value }); else rail.stop(); stage.classList.add("held"); },
+  move: ({ x, y }) => {
+    if (pinch) return; if (from.near) { const [mu, mv] = room(from.z), soft = (v, m, s) => (Math.abs(v) > m ? Math.sign(v) * m + rubber(v - Math.sign(v) * m, s) : v); cam.set({ u: soft(from.u + x / from.z, mu, W / from.z / 3), v: soft(from.v + y / from.z, mv, H / from.z / 3), k: cam.value.k }); return; }
+    const at = from.x - x, end = pos.at(-1); rail.set({ x: at < 0 ? rubber(at, W / 2) : at > end ? end + rubber(at - end, W / 2) : at });
+  },
+  end: ({ vx, vy }) => {
+    stage.classList.remove("held"); if (pinch) return;
+    if (from.near) { const z = from.z, [mu, mv] = room(z), g = cam.value; cam.to({ u: clamp(g.u + landing(vx) / z, -mu, mu), v: clamp(g.v + landing(vy) / z, -mv, mv), k: g.k }, { u: vx / z, v: vy / z }); light(-1); return; }
+    const aim = rail.value.x - landing(vx, .22); let i = now; if (aim > pos[now]) while (i < now + 1 && i < ART.length - 1 && aim > pos[i] + (pos[i + 1] - pos[i]) * .3) i++; else while (i > now - 1 && i > 0 && aim < pos[i] - (pos[i] - pos[i - 1]) * .3) i--; go(i, -vx);
+  },
+  tap: (e) => { stage.classList.remove("held"); const b = stage.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, hit = slides.findIndex((s) => { const r = s.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; }); if (cam.goal.k > .02) far(); else if (hit >= 0 && hit !== now) go(hit); else if (hit === now) zoom(2.4, x, y); },
+});
+stage.addEventListener("wheel", (e) => { e.preventDefault(); const b = stage.getBoundingClientRect(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey && k() < .02) { if (!rail.moving && Math.abs(e.deltaX) > 12) go(now + Math.sign(e.deltaX)); return; } zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022)), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
+const two = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+stage.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { e.preventDefault(); pinch = two(e); } }, { passive: false }); stage.addEventListener("touchmove", (e) => { if (!pinch || e.touches.length < 2) return; e.preventDefault(); const b = stage.getBoundingClientRect(), d = two(e); zoom(d / pinch, (e.touches[0].clientX + e.touches[1].clientX) / 2 - b.left, (e.touches[0].clientY + e.touches[1].clientY) / 2 - b.top, true); pinch = d; }, { passive: false }); stage.addEventListener("touchend", (e) => { if (!e.touches.length) setTimeout(() => (pinch = 0), 50); });
+stage.addEventListener("click", (e) => { const s = e.target.closest(".spot"); if (s) look(+s.dataset.k); }); $("#whole").onclick = () => { far(); stage.focus({ preventScroll: true }); };
+addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(now + d); } else if ("123".includes(e.key) && e.key) look(+e.key - 1); else if (e.key === "Escape") cam.goal.k > .02 ? far() : book.hidden || shut(); else if (e.key === "+" || e.key === "=") zoom(1.5); else if (e.key === "-") zoom(1 / 1.5); });
+
+function lay(first) {
+  W = stage.clientWidth; H = stage.clientHeight; const phone = innerWidth < 861; fit = ART.map(({ size: [w, h] }) => { const s = Math.min((W - (phone ? 72 : 176)) / w, (H - (phone ? 40 : 88)) / h); return [w * s, h * s]; }); pos = [0]; fit.forEach((f, i) => { if (i) pos[i] = pos[i - 1] + fit[i - 1][0] / 2 + (phone ? 18 : 44) + f[0] / 2; });
+  slides.forEach((s, i) => { s.style.cssText = `width:${fit[i][0]}px;height:${fit[i][1]}px;left:${pos[i]}px`; }); rail.set({ x: pos[now] }); cam.set({ u: 0, v: 0, k: 0 }); light(-1);
+  // 打开时从浪尖退回到整张画：一眼就知道这里能凑近看
+  if (first && !calm()) imgs[0].decode().then(() => { if (cam.moving || now) return; const [, x, y] = ART[0].says[0]; cam.set({ u: (.5 - x) * fit[0][0], v: (.5 - y) * fit[0][1], k: Math.log(2.6) }); setTimeout(() => cam.goal.k > .9 && lit < 0 && far(), 420); }, () => {});
+}
+
+/* 四、订票：先挑好人最少的那天和两位，改了才要点 */
+const book = $(".book"), DAYS = [["周六", 9, .92], ["周日", 10, .86], ["周二", 12, .3], ["周三", 13, .24], ["周四", 14, .38], ["周五", 15, .55]], TIMES = ["10:30", "13:00", "15:30"], KEY = "uiux-water";
+let pick = JSON.parse(localStorage.getItem(KEY) || "null") || { d: 3, t: 0, n: 2, paid: false }; const save = () => localStorage.setItem(KEY, JSON.stringify(pick));
+function draw() {
+  const [w, d, full] = DAYS[pick.d], b = (t, on, attr) => `<button aria-pressed="${on}" ${attr}>${t}</button>`;
+  book.innerHTML = pick.paid ? `<div class="ticket"><img src="img/water-${ART[now].id}.jpg" alt=""><h2>${w} ${TIMES[pick.t]}</h2><p>1 月 ${d} 日，${pick.n} 位，付了 ${pick.n * 60} 元。到门口报手机号就能进</p></div><div class="pay"><button class="cta" data-do="shut">接着看画</button><button class="plain" data-do="undo">取消这张票</button></div>`
+    : `<h2>哪天来</h2><div class="days">${DAYS.map(([w, d, f], i) => b(`<i style="height:${Math.round(f * 46)}px"></i>${w}<span>${d} 日</span>`, i === pick.d, `data-d="${i}" aria-label="1 月 ${d} 日${w}，${f > .8 ? "人很多" : f > .5 ? "人不少" : "人少"}"`)).join("")}</div><p class="hint">${full > .8 ? "这天人很多，画前面要排一会儿" : full > .5 ? "这天人不少，上午好一些" : pick.d === 3 ? "人最少的一天，能慢慢看" : "人少，能慢慢看"}</p><div class="row"><span>几点到</span><div class="times">${TIMES.map((t, i) => b(t, i === pick.t, `data-t="${i}"`)).join("")}</div></div><div class="row"><span>几位</span><div class="step"><button data-n="-1" aria-label="少一位" ${pick.n < 2 ? "disabled" : ""}>−</button><output>${pick.n}</output><button data-n="1" aria-label="多一位" ${pick.n > 7 ? "disabled" : ""}>+</button></div></div><div class="pay"><button class="cta" data-do="pay">付 ${pick.n * 60} 元</button><button class="plain" data-do="shut">再看看</button></div>`;
+}
+book.addEventListener("click", (e) => { const t = e.target.closest("button"); if (!t) return; const { d, t: at, n, do: act } = t.dataset, sel = d ? `[data-d="${d}"]` : at ? `[data-t="${at}"]` : n ? `[data-n="${n}"]` : ""; if (d) pick.d = +d; if (at) pick.t = +at; if (n) pick.n = clamp(pick.n + +n, 1, 8); if (act === "pay") pick.paid = true; if (act === "undo") pick.paid = false; save(); if (act === "shut") return shut(); draw(); label(); (book.querySelector(sel || ".cta") || book.querySelector(".cta")).focus({ preventScroll: true }); });
+const label = () => { $("#book").textContent = pick.paid ? "看我的票" : "订票 60 元"; };
+function shut() { book.hidden = true; $(".talk").hidden = false; $(".end").hidden = false; $("#book").focus({ preventScroll: true }); }
+$("#book").onclick = () => { draw(); book.hidden = false; $(".talk").hidden = true; $(".end").hidden = true; book.querySelector(".cta").focus({ preventScroll: true }); };
+label(); lay(true); let was = innerWidth + "x" + innerHeight; addEventListener("resize", () => { const s = innerWidth + "x" + innerHeight; if (s !== was) { was = s; lay(); } });
+</script>
+</body>
+</html>

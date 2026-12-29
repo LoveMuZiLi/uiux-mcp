@@ -1,8 +1,8 @@
-# 照片来源
+# 图片来源
 
-示例里的照片都来自 Wikimedia Commons，原图页面标明是 CC0 或公有领域，可以自由使用、修改和商用，不要求署名。这里仍然列出来源，方便核对。
+示例里的照片来自 Wikimedia Commons，浮世绘和植物图谱来自芝加哥艺术博物馆、克利夫兰艺术博物馆和 Wikimedia Commons。原图页面都标明是 CC0 或公有领域，可以自由使用、修改和商用，不要求署名。这里仍然列出来源，方便核对。
 
-照片已缩小、裁切并重新压缩，`docs` 里的截图也包含这些照片。作者没有认可或参与本项目。示例里的公司、人物、订单、拍摄时间和文件名都是虚构的。
+图片已缩小、裁切并重新压缩，植物图谱还去掉了纸色和图注，`docs` 里的截图也包含这些图片。作者和博物馆没有认可或参与本项目。示例里的公司、人物、订单、拍摄时间和文件名都是虚构的。
 
 | 文件 | 原图 | 作者 | 许可 |
 |---|---|---|---|
@@ -39,3 +39,13 @@
 | yosemite-autumn.jpg | [Waterfall in yosemite (Unsplash)](https://commons.wikimedia.org/wiki/File:Waterfall_in_yosemite_%28Unsplash%29.jpg) | Quentin Dr | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | zermatt-snow.jpg | [Zermatt (Unsplash F3ePNdQb Lg)](https://commons.wikimedia.org/wiki/File:Zermatt_%28Unsplash_F3ePNdQb_Lg%29.jpg) | Samuel Zeller | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | zermatt-sunset.jpg | [Matterhorn sunset 2016 (Unsplash)](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg) | Sam Ferrara | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| plant-aloe.jpg | [African Aloe, plate 47 from Phtanthoza Iconographia, 1736](https://www.artic.edu/artworks/22483) | Johann Wilhelm Weinmann | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| plant-begonia.jpg | [Begonia rex](https://commons.wikimedia.org/wiki/File:Begonia_rex.jpg) | W. J. Hooker | 公有领域 |
+| plant-maranta.jpg | [L'Illustration horticole (Plate 007a), 1854](https://commons.wikimedia.org/wiki/File:L%27Illustration_horticole_%28Plate_007a%29.jpg) | Charles Antoine Lemaire | 公有领域 |
+| plant-tiger.jpg | [Sansevieria zeylanica pm290, 1802](https://commons.wikimedia.org/wiki/File:Sansevieria_zeylanica_pm290.jpg) | Pierre-Joseph Redouté，Peter A. Mansfeld 修图 | 公有领域 |
+| water-lang.jpg | [Under the Wave off Kanagawa, 1830/33](https://www.artic.edu/artworks/24645) | 葛饰北斋 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| water-pu.jpg | [Ono Waterfall on the Kiso Road, early 1830s](https://clevelandart.org/art/1916.1137) | 葛饰北斋 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| water-wu.jpg | [Mishima: Morning Mist, c. 1833/34](https://www.artic.edu/artworks/10926) | 歌川广重 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| water-xuan.jpg | [Awa Province: Naruto Whirlpools, 1855](https://www.artic.edu/artworks/130577) | 歌川广重 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| water-xue.jpg | [Evening Snow at Kambara, 1833](https://clevelandart.org/art/1985.317) | 歌川广重 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| water-yu.jpg | [Sudden Shower over Shin-Ōhashi Bridge and Atake, 1857](https://clevelandart.org/art/1921.318) | 歌川广重 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

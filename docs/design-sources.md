@@ -14,12 +14,14 @@
 | Adobe：[Lightroom 文件名模板](https://helpx.adobe.com/lightroom-classic/help/filename-template-editor-text-template.html) | 文件名由字段拼成，并实时显示示例，用在照片改名的例子里 |
 | Ant Design：[设计价值观](https://ant.design/docs/spec/values-cn) | 操作有即时反馈；同类事情用同一种做法 |
 | Ant Design：[组件总览](https://ant.design/components/overview-cn)、[动效](https://ant.design/docs/spec/motion-cn) | 日常组件分哪几类、各自什么时候用；动效自然、收起比出现快、克制。样式和代码是重新写的 |
+| Google Labs：[stitch-skills](https://github.com/google-labs-code/stitch-skills) | DESIGN.md 分哪几节、气氛用几个刻度打分、先写清不许出现的套路、给生成工具的提示词怎么写。这里的文字和三个示例的说明都是自己写的 |
 
 ## 本项目自己定的
 
 - 工具类界面字号 3–4 档，最大 20–24px；展示类页面才用大字
 - 主体是用户做判断要看的依据，占内容区最大的一块
 - 动手前先比较 3 个构图
+- 手感的 10 条规则，和 `check_feel` 的数值：落后手不超过 10 像素，松手后 1100 毫秒内停稳
 - 体验师和 UI 设计师的方法与评审问题
 
 `check_design_presence` 的阈值是用这个项目的几个页面校准的：两个旧设计（[网页](../test/plain-web.html)、[客户端](../test/plain-client.html)）要被指出单薄，现在的示例不能误报。`check_ai_look` 里针对工具界面的几条，用另外两个被否掉的设计校准（[网页](../test/showy-web.html)、[客户端](../test/showy-client.html)）。样本很少，结果只作参考。
