@@ -12,16 +12,20 @@ function watch() {
     w.last = performance.now();
     if (!w.first) w.first = w.last;
   };
-  // 记下操作后出现的过渡有多长，循环动画不算
+  // 倒计时的细线：匀速走 3 秒以上、不到 8 像素粗。它在表示剩下的时间，不是让人等的过渡
+  const timer = (a, t) => { const b = a.effect.target?.getBoundingClientRect(); return t.activeDuration >= 3000 && b && Math.min(a.effect.target.offsetHeight || b.height, a.effect.target.offsetWidth || b.width) <= 8 && a.effect.getKeyframes().every((k) => k.easing === "linear"); };
+  // 记下操作后出现的过渡有多长，循环动画和倒计时不算
   const look = () => {
     if (window.__uiuxFlow !== w) return;
-    if (w.start) for (const a of document.getAnimations()) { const t = a.effect?.getComputedTiming(); if (t && t.iterations !== Infinity && Number.isFinite(t.endTime) && t.activeDuration > 1) w.motion = Math.max(w.motion, t.endTime); }
+    if (w.start) for (const a of document.getAnimations()) { const t = a.effect?.getComputedTiming(); if (t && t.iterations !== Infinity && Number.isFinite(t.endTime) && t.activeDuration > 1 && !timer(a, t)) w.motion = Math.max(w.motion, t.endTime); }
     requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
   // 键盘操作把焦点移到别处，也是用户能看到的反馈；鼠标点按钮自带的聚焦不算
-  let byKey = false;
-  addEventListener("keydown", () => { byKey = true; }, { capture: true });
+  let byKey = false, keyAt = -1e3;
+  addEventListener("keydown", () => { byKey = true; keyAt = performance.now(); }, { capture: true });
+  // 按键后输入框里的字变了，用户看得到；脚本直接填的值不算
+  addEventListener("input", () => { if (performance.now() - keyAt < 100) seen(); }, { capture: true });
   addEventListener("focusin", () => { if (byKey) seen(); }, { capture: true });
   new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
   new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) w.shift += e.value; })).observe({ type: "layout-shift" });

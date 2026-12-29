@@ -1,6 +1,6 @@
 {
   "name": "uiux-mcp",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "repository": {
@@ -9,7 +9,7 @@
   },
   "description": "UI & UX MCP：ToC 与 ToB 两个服务，覆盖 PC 网站、PC 网页应用、手机网页、Windows 客户端、macOS 客户端",
   "type": "module",
-  "files": ["bin", "src", "skills", "examples/motion.js"],
+  "files": ["bin", "src", "skills", "examples/motion.js", "examples/components.js", "examples/components-list.js", "examples/components.css", "examples/components-work.js", "examples/components-work.css", "examples/toc-components.html", "examples/tob-components.html"],
   "bin": {
     "uiux-toc": "bin/toc.js",
     "uiux-tob": "bin/tob.js"

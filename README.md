@@ -15,7 +15,7 @@
 
 1. 体验师列出关键判断和依据（`expert_method`），再写 UE 功能规格：流程、字段、状态、异常、权限和验收标准（`ue_spec`、`check_ue_spec`）
 2. 先定界面的主体，比较 3 种构图，再定配色和字体（`design_direction`）
-3. 数清现在要几步，删掉多余的，定下要替用户记住什么、哪个操作让人记住（`interaction_design`、`interaction_spec`）。面向个人用户的再挑动效并取代码（`motion_effects`），然后写界面
+3. 数清现在要几步，删掉多余的，定下要替用户记住什么、哪个操作让人记住（`interaction_design`）。按钮、开关、标签页、弹窗这些日常组件，连样式、动效和代码一起取（`interaction_spec`）；面向个人用户的再挑一处特别的动效（`motion_effects`），然后写界面
 4. 打开界面测量，找出看不清、点不准、超出屏幕的地方，再查有没有 AI 模板的痕迹、是不是太单薄（`audit_page`、`check_ai_look`、`check_design_presence`）。企业界面还要查能不能连续处理、最醒目的按钮和依据是否矛盾（`check_workbench`）
 5. 像用户一样点击、拖动和输入，看每一步有没有反应、一共花了几次操作，刷新后内容还在不在（`test_flow`）
 6. 两位专家各评一遍，再对照验收标准打分，没通过就回去改（`expert_review`、`quality_gate`）
@@ -117,7 +117,31 @@
 
 [网页](examples/toc-motion.html) · [代码](examples/motion.js)，每个函数都能单独复制走。`motion_effects` 给出的就是这份代码。
 
+#### 组件样片，PC 网站
+
+> 用 uiux-toc 把日常组件都做一遍，样式和动效要齐全，能切换气质，最上面用它们拼一个真的订票页
+
+![组件样片：选日期、加人数后金额换上来，按钮变成进度再变成勾；按住一个按钮它会变方，旁边的让开；菜单从按钮长出来，验证码逐格落下，日期的底色铺开](docs/components-use.webp)
+
+**体验师想到的**：组件不只是样子，还要知道什么时候用哪个。43 种都写明用在哪里、键盘怎么操作、出错怎么办。日期、弹窗、下拉、滑块都能只用键盘完成。
+
+**设计师怎么做**：让形状说话。平时是圆的，按下变方，旁边的跟着让开；选中的换一种形状，再换成实色。没有内阴影、高光和灰边。整套共用一组时长和圆角，能在温和与炫酷之间切换。
+
+[网页](examples/toc-components.html) · [样式](examples/components.css) · [代码](examples/components.js) · [规则](examples/components-list.js)，不依赖任何库。`interaction_spec` 给出的就是这份代码。
+
 ### 面向企业
+
+#### 订货表格，PC 网页
+
+> 用 uiux-tob 做一个门店订货的界面，PC 网页。店长每天傍晚要核对二十多样货，想像用 Excel 一样直接改，做完一次交掉
+
+![订货表格：直接打字改数量，一次填一整列，按条件筛选，勾上几行批量提交，没过的那一样留下来](docs/order-use.webp)
+
+**体验师想到的**：系统先核对一遍，把订多了和不够卖的排在最前面，写出建议的数。方向键走，打字就改，回车存好；能从 Excel 粘贴，能撤销，所以不问“确定吗”。
+
+**设计师怎么做**：控件 32px 高，一屏看得到将近 20 行。“够卖几天”画成一条，红的那段是卖不完要扔的。点了立刻变，只有浮层和“存好了”会动。
+
+[网页](examples/tob-components.html) · [样式](examples/components-work.css) · [代码](examples/components-work.js)。左下角的“组件”里能逐个试，`interaction_spec` 给出的就是这份代码。
 
 #### 退款审批，PC 网页
 

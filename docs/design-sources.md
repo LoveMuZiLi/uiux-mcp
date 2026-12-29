@@ -13,6 +13,7 @@
 | Google：[M3 Expressive 研究](https://design.google/library/expressive-material-design-google-research) | 用大小、颜色、形状突出关键元素；但不要为此拆掉列表和文字标签 |
 | Adobe：[Lightroom 文件名模板](https://helpx.adobe.com/lightroom-classic/help/filename-template-editor-text-template.html) | 文件名由字段拼成，并实时显示示例，用在照片改名的例子里 |
 | Ant Design：[设计价值观](https://ant.design/docs/spec/values-cn) | 操作有即时反馈；同类事情用同一种做法 |
+| Ant Design：[组件总览](https://ant.design/components/overview-cn)、[动效](https://ant.design/docs/spec/motion-cn) | 日常组件分哪几类、各自什么时候用；动效自然、收起比出现快、克制。样式和代码是重新写的 |
 
 ## 本项目自己定的
 

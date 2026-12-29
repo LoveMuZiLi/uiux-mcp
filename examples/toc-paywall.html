@@ -48,7 +48,7 @@
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--bg); }
 body { font: 400 16px/24px var(--font-body); color: var(--text); background: var(--bg); font-variant-numeric: tabular-nums; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; transition: opacity var(--fast), transform var(--fast); } button:active { transform: scale(.98); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .app { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }

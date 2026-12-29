@@ -40,6 +40,8 @@ export function judge(m) {
   add(m.lines >= 8, `靠 ${m.lines} 条长线分隔内容`, "先用间距、对齐和底色分组，只留真正需要的线");
   add(m.colored < 0.01, "几乎没有颜色", "从内容、行业物件或品牌里取主色，用在主操作、当前状态和数据上");
   add(m.moving === 0, "没有任何过渡，操作时生硬", "给悬停、按下和完成这类有意义的时刻加 120–250 毫秒过渡；高频切换可以不加");
+  add(m.plain.length > 0, `${m.plain.length} 个控件还是浏览器默认的样子：${m.plain.slice(0, 3).join("、")}`, "用 interaction_spec 取对应组件的样式；至少改掉外观、大小、选中和聚焦的样子");
+  add(m.moving > 0 && m.controls >= 4 && m.stiff / m.controls > 0.6, `${m.controls} 个能点的控件里有 ${m.stiff} 个没有任何过渡，悬停、按下和选中都是突然变的`, "用 interaction_spec 取组件的动效；悬停和按下 90–140 毫秒，选中的底色或下划线滑过去");
   return out;
 }
 
@@ -71,10 +73,13 @@ function measure({ mobile, site }) {
   if (blocks.length >= 12) for (const e of blocks) { const r = e.getBoundingClientRect(); for (let x = Math.max(0, r.left); x < Math.min(vw, r.right); x += 16) for (let y = Math.max(0, r.top); y < Math.min(vh, r.bottom); y += 16) cells.add(`${x >> 4},${y >> 4}`); }
   const lines = all.filter((e) => { const s = css(e), r = e.getBoundingClientRect(); return r.width > 160 && !e.matches("input,select,textarea,button") && !(parseFloat(s.borderLeftWidth) && parseFloat(s.borderRightWidth)) && ["Top", "Bottom"].some((d) => parseFloat(s[`border${d}Width`]) > 0 && s[`border${d}Style`] !== "none"); });
   const moving = all.filter((e) => { const s = css(e); return s.animationName !== "none" || s.transitionDuration.split(",").some((d) => parseFloat(d) > 0.02); });
+  // 组件：还是浏览器默认样子的，和状态变化没有过渡的
+  const plain = all.filter((e) => { const s = css(e); return parseFloat(s.opacity) > 0.01 && (e.matches("input[type=checkbox],input[type=radio],input[type=range]") ? s.appearance !== "none" && s.accentColor === "auto" : e.matches("button,input[type=submit],input[type=button]") ? s.borderTopStyle === "outset" : e.matches("select") && s.appearance !== "none" && s.borderTopColor === "rgb(118, 118, 118)"); }).map((e) => (e.innerText || e.getAttribute("aria-label") || e.labels?.[0]?.innerText || e.type || e.tagName).trim().split("\n")[0].slice(0, 10));
+  const controls = all.filter((e) => e.matches("button,[role=tab],[role=switch],[role=option],summary") && !e.disabled), smooth = (e) => [e, ...e.children].some((n) => [css(n), getComputedStyle(n, "::before"), getComputedStyle(n, "::after")].some((s) => s.transitionDuration.split(",").some((d) => parseFloat(d) > 0.02))), stiff = controls.filter((e) => !smooth(e)).length;
   // 摘录、阅读、评论这类界面，主体就是一段比周围大的原文
   const quote = all.some((e) => e.innerText?.trim().length >= 40 && e.getBoundingClientRect().height < vh * 0.7 && parseFloat(css(e).fontSize) >= Math.max(18, body * 1.25) && [e, ...e.children].some((n) => [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim().length >= 24)));
   const chars = [...sizes.values()].reduce((a, b) => a + b, 0);
-  return { title: document.title, mobile, site, vw, vh, body, top, chars, quote, visual: Math.min(1, cells.size * 256 / (vw * vh)), lines: lines.length, moving: moving.length };
+  return { title: document.title, mobile, site, vw, vh, body, top, chars, quote, visual: Math.min(1, cells.size * 256 / (vw * vh)), lines: lines.length, moving: moving.length, plain, controls: controls.length, stiff };
 }
 
 // 从截图里看：最大的空白块、有几层底色、有没有颜色

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>组件样片</title>
+<link rel="stylesheet" href="components.css">
+<style>
+/* 这里只有样片页自己的排版。组件的样式全部在 components.css，别的页面拿过去也是这个样子 */
+* { box-sizing: border-box; } html { scroll-padding-top: 24px; }
+body { margin: 0; font: 400 16px/26px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--bg); display: grid; grid-template-columns: 264px minmax(0, 1fr); transition: background-color .3s; }
+h1, h2, h3, p, figure { margin: 0; } [hidden] { display: none !important; }
+.side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 28px 16px 0 28px; } .side h1 { font-size: 24px; line-height: 32px; margin-bottom: 16px; }
+.side .ui-segmented { align-self: start; } .side .set { display: flex; gap: 20px; margin: 8px 0 12px; } .side .set .ui-check { gap: 8px; }
+#toc { overflow-y: auto; flex: 1; padding-bottom: 28px; scrollbar-width: thin; } #toc b { display: block; padding: 14px 14px 4px; font-size: 14px; font-weight: 400; color: var(--muted); } #toc a { padding-block: 3px; }
+main { padding: 28px 48px 160px 40px; max-width: 1240px; min-width: 0; }
+/* 上面这一块，是用下面这些组件拼出来的一个真实页面 */
+#book { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(336px, 1fr); gap: 44px; align-items: start; } #book h2 { font-size: 32px; line-height: 42px; word-break: keep-all; } #book .shots img { aspect-ratio: 4 / 4.5; } #book .lead { margin: 6px 0 18px; color: var(--muted); }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .line + .line { margin-top: 12px; } #book .ui-calendar { width: 100%; margin: 14px 0; } #book .pay { margin-top: 20px; } #book .pay b { font-size: 24px; line-height: 32px; font-variant-numeric: tabular-nums; } #book .pay small { display: block; font-size: 14px; color: var(--muted); } #book .pay .ui-button { height: calc(var(--h) + 8px); padding: 0 30px; }
+main > h2 { font-size: 24px; line-height: 32px; margin: 72px 0 6px; }
+main > section:not(#book) { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 16px 48px; padding: 26px 0; } main > section > div:first-child h3 { font-size: 18px; line-height: 26px; } main > section > div:first-child p { font-size: 14px; line-height: 22px; color: var(--muted); margin-top: 4px; }
+.demo { min-width: 0; } .demo > .row, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; } .stack { display: grid; justify-items: start; gap: 4px; } .cards { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; } .cards .ui-card:first-child .pic { aspect-ratio: 16 / 10; } .cards .ui-card:last-child .pic { aspect-ratio: 1 / 1; }
+.half { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .demo .ui-carousel, .demo .ui-image { max-width: 620px; } .demo .ui-list { max-width: 520px; } .demo .ui-collapse { max-width: 640px; } .demo .ui-steps { max-width: 620px; margin-bottom: 20px; } .demo .ui-float { min-height: 230px; justify-content: flex-start; } .demo .ui-alert { max-width: 620px; } .demo .ui-tabs { max-width: 620px; } .demo .ui-timeline { max-width: 420px; }
+@media (max-width: 1100px) { #book { grid-template-columns: minmax(0, 1fr); } #book .shots img { aspect-ratio: 16 / 10; } main { padding-inline: 24px; } main > section:not(#book) { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { body { display: block; } .side { position: static; height: auto; padding: 20px 20px 8px; background: var(--soft); } #toc { display: none; } main { padding: 20px 20px 120px; } main > h2 { margin-top: 56px; } main > section:not(#book) { padding: 24px 0; } #book { gap: 24px; } .line:has(.ui-segmented) { flex-wrap: wrap; } #book h2 { font-size: 28px; line-height: 38px; } .cards, .half { grid-template-columns: 1fr; } .ui-otp { grid-template-columns: repeat(6, minmax(0, 50px)) !important; } #book .shots img { aspect-ratio: 4 / 3; } }
+</style>
+<script src="motion.js"></script>
+<script src="components.js"></script>
+<script src="components-list.js"></script>
+</head>
+<body>
+<nav class="side" aria-label="样片">
+  <h1>组件样片</h1>
+  <fieldset class="ui-segmented" id="tone" aria-label="气质"><label>温和<input type="radio" name="tone" value="soft" checked></label><label>炫酷<input type="radio" name="tone" value="bold"></label></fieldset>
+  <div class="set"><label class="ui-check"><input type="checkbox" id="slow">慢放</label><label class="ui-check"><input type="checkbox" id="still">关掉动画</label></div>
+  <div class="ui-anchor" id="toc"></div>
+</nav>
+<main>
+<section id="book" aria-label="订票页面">
+  <div class="ui-carousel shots" aria-roledescription="轮播" aria-label="卡帕多奇亚的照片"><ul><li><img src="img/cappadocia-sunrise.jpg" alt="日出时，热气球飘在格雷梅山谷上"></li><li><img src="img/cappadocia-above.jpg" alt="从热气球上往下看山谷"></li><li><img src="img/cappadocia-spire.jpg" alt="热气球从石柱旁边飞过"></li></ul><button class="prev" aria-label="上一张"><svg viewBox="0 0 20 20"><path d="M12.500 4.500L7 10l5.500 5.500"/></svg></button><button class="next" aria-label="下一张"><svg viewBox="0 0 20 20"><path d="M7.500 4.500L13 10l-5.500 5.500"/></svg></button><div class="dots" aria-hidden="true"></div></div>
+  <div>
+    <h2>卡帕多奇亚，坐热气球看日出</h2>
+    <p class="lead">飞 60 分钟，凌晨到酒店接，小雨照常出发</p>
+    <div class="line"><fieldset class="ui-segmented" id="basket" aria-label="篮子"><label>拼篮<input type="radio" name="basket" value="1280" checked></label><label>小篮<input type="radio" name="basket" value="1860"></label><label>包下<input type="radio" name="basket" value="2900"></label></fieldset>
+    <div class="ui-stepper" id="people" role="group" aria-label="人数"><button aria-label="少一位"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><output>2</output><button aria-label="多一位"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button></div></div>
+    <div class="ui-calendar" id="day"></div>
+    <label class="ui-switch line"><span>风太大停飞时，自动改到第二天</span><input type="checkbox" role="switch" checked></label>
+    <div class="line pay"><div><b id="total">2,560 元</b><small id="when">选一天日出</small></div><button class="ui-button main" id="order">订这一天</button></div>
+  </div>
+</section>
+
+<section id="button"><!-- @button -->
+<div class="row">
+  <button class="ui-button main">保存行程</button>
+  <button class="ui-button">换个日期</button>
+  <button class="ui-button text">看退改规则</button>
+  <button class="ui-button danger">删除行程</button>
+</div>
+<div class="row" style="margin-top: 16px"><button class="ui-button main pay-now"><svg viewBox="0 0 20 20" aria-hidden="true" style="margin-right: 10px"><path d="M3 5h14v10H3zM3 8.500h14M6 12h3"/></svg>去付款<small>2,560 元</small></button></div>
+<script>
+{ const save = () => new Promise((ok) => setTimeout(ok, 1200)); // 换成你的请求
+  document.querySelector("#button .main").onclick = (e) => busy(e.currentTarget, save, { doing: "正在保存", done: "存好了" }); }
+</script>
+<!-- /@ --></section>
+
+<section id="like"><!-- @like -->
+<button class="ui-like" aria-pressed="false" aria-label="收藏塞南克修道院"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700C20.500 15 12 20 12 20z"/><path class="full" d="M12 20S3.500 15 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700C20.500 15 12 20 12 20z"/></svg><output data-count="1283"></output></button>
+<script>
+like(document.querySelector("#like .ui-like"), async (on) => {}); // 在这里请求服务器，失败时抛出错误
+</script>
+<!-- /@ --></section>
+
+<section id="float"><!-- @float -->
+<div class="ui-float"><button aria-label="新建"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button><ul><li><button>新的行程</button></li><li><button>记一笔花费</button></li><li><button>传照片</button></li></ul></div>
+<script>
+float(document.querySelector("#float .ui-float"));
+</script>
+<!-- /@ --><script>document.querySelector("#float .ui-float > button").click(); // 样片里先展开给人看</script></section>
+
+<section id="tabs"><!-- @tabs -->
+<div class="ui-tabs">
+  <div role="tablist" aria-label="热气球"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">行程</button><button role="tab" id="t2" aria-controls="p2">评价</button><button role="tab" id="t3" aria-controls="p3">出发前要知道</button></div>
+  <div role="tabpanel" id="p1" aria-labelledby="t1">4:50 到酒店接，5:20 看充气，5:40 起飞。飞一小时左右，落地后喝一杯，8 点前送回酒店。</div>
+  <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>“风很小，飞到了石柱旁边。手套一定要带，五月的早上只有 6 度。”林悦，5 月 3 日</div>
+  <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>满 6 岁、身高 120 厘米以上可以坐。穿平底鞋，不能带三脚架。</div>
+</div>
+<script>
+tabs(document.querySelector("#tabs .ui-tabs"));
+</script>
+<!-- /@ --></section>
+
+<section id="tabbar"><!-- @tabbar -->
+<nav class="ui-tabbar" aria-label="主要页面"><a href="#home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>发现</a><a href="#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s6.500-5.500 6.500-10.500a6.500 6.500 0 0 0-13 0c0 5 6.500 10.500 6.500 10.500z"/><circle cx="12" cy="10" r="2.300"/></svg>地图</a><a href="#trip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h16v11.500H4zM9 7.500V5h6v2.500M4 12.500h16"/></svg>行程</a><a href="#me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.700"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>我的</a></nav>
+<script>
+tabbar(document.querySelector("#tabbar .ui-tabbar"), (link) => {}); // 在这里换页面
+</script>
+<!-- /@ --></section>
+
+<section id="steps"><!-- @steps -->
+<ol class="ui-steps" aria-label="订票进度"><li><i></i>选时间</li><li><i></i>填乘客</li><li><i></i>付款</li><li><i></i>出票</li></ol>
+<div class="row"><button class="ui-button">上一步</button><button class="ui-button main">下一步</button></div>
+<script>
+{ const list = document.querySelector("#steps .ui-steps"), [back, next] = document.querySelectorAll("#steps .ui-button"); let n = 1;
+  steps(list, n); next.onclick = () => steps(list, n = Math.min(3, n + 1)); back.onclick = () => steps(list, n = Math.max(0, n - 1)); }
+</script>
+<!-- /@ --></section>
+
+<section id="anchor"><!-- @anchor -->
+<nav class="ui-anchor" aria-label="目录"><a href="#tabs">标签页</a><a href="#steps">步骤条</a><a href="#anchor">页内目录</a><a href="#menu">菜单</a></nav>
+<script>
+addEventListener("load", () => anchor(document.querySelector("#anchor .ui-anchor"))); // href 对应页面里各段的 id
+</script>
+<!-- /@ --></section>
+
+<section id="menu"><!-- @menu -->
+<button class="ui-button">五月的土耳其 <svg viewBox="0 0 20 20" aria-hidden="true" style="margin-left: 8px"><path d="M5 7.500l5 5 5-5"/></svg></button>
+<div class="ui-pop ui-menu" popover role="menu" aria-label="行程操作"><button role="menuitem">分享给同行的人</button><button role="menuitem">改名字</button><button role="menuitem">复制一份</button><hr><button role="menuitem" class="danger">删除行程</button></div>
+<script>
+menu(document.querySelector("#menu .ui-button"), document.querySelector("#menu .ui-menu"), (item) => {}); // item 是选中的那一项
+</script>
+<!-- /@ --></section>
+
+<section id="input"><!-- @input -->
+<div class="ui-field"><label for="phone">手机号</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="司机到了会打这个"><svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.500l4 4 8-9"/></svg><div class="tip" role="alert"><span></span></div></div>
+<p style="margin-top: 16px"><button class="ui-button main">下一步</button></p>
+<script>
+{ const test = field(document.querySelector("#input .ui-field"), (v) => { const n = v.replace(/\D/g, ""); return n.length === 11 ? "" : `手机号是 11 位，现在是 ${n.length} 位`; });
+  document.querySelector("#input .ui-button").onclick = () => { if (test()) { /* 提交 */ } }; }
+</script>
+<!-- /@ --></section>
+
+<section id="otp"><!-- @otp -->
+<div class="ui-otp"><i></i><i></i><i></i><i></i><i></i><i></i><input id="code" inputmode="numeric" autocomplete="one-time-code" aria-label="6 位验证码"></div>
+<script>
+otp(document.querySelector("#otp .ui-otp"), (code) => {}); // 填满后自动提交
+</script>
+<!-- /@ --></section>
+
+<section id="search"><!-- @search -->
+<div class="ui-search"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12M13.500 13.500L17 17"/></svg><input id="find" type="search" aria-label="想去哪里" placeholder="想去哪里，或者想看什么"><div role="listbox" aria-label="建议"></div></div>
+<script>
+search(document.querySelector("#search .ui-search"), [
+  { name: "加拿大，梦莲湖", img: "img/moraine-sunrise.jpg", words: "雪山 湖 日出" }, { name: "日本，河口湖", img: "img/fuji-lake.jpg", words: "富士山 湖" },
+  { name: "冰岛，极光", img: "img/iceland-aurora.jpg", words: "冬天 夜晚" }, { name: "法国，塞南克修道院", img: "img/senanque.jpg", words: "薰衣草 七月" },
+  { name: "土耳其，卡帕多奇亚", img: "img/cappadocia-sunrise.jpg", words: "热气球 日出" }, { name: "中国，桂林", img: "img/guilin-mist.jpg", words: "雾 山水 竹筏" },
+], (place) => {});
+</script>
+<!-- /@ --></section>
+
+<section id="select"><!-- @select -->
+<button class="ui-select"><small>集合的地方</small><span>格雷梅镇中心</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></button>
+<div class="ui-pop ui-menu" popover role="listbox" aria-label="集合的地方"><div role="option" aria-selected="true">格雷梅镇中心</div><div role="option" aria-selected="false">于尔居普</div><div role="option" aria-selected="false">乌奇萨城堡下</div><div role="option" aria-selected="false">阿瓦诺斯老桥</div><div role="option" aria-selected="false">开塞利机场</div><div role="option" aria-selected="false">内夫谢希尔机场</div></div>
+<script>
+select(document.querySelector("#select .ui-select"), document.querySelector("#select .ui-menu"), (option) => {});
+</script>
+<!-- /@ --></section>
+
+<section id="segmented"><!-- @segmented -->
+<fieldset class="ui-segmented" aria-label="什么时候飞"><label>日出<input type="radio" name="fly" checked></label><label>上午<input type="radio" name="fly"></label><label>日落<input type="radio" name="fly"></label></fieldset>
+<!-- 默认三段；两段或四段时写 style="--count: 4" -->
+<!-- /@ --></section>
+
+<section id="radio"><!-- @radio -->
+<div class="ui-radios" role="radiogroup" aria-label="怎么退改"><label class="ui-radio"><input type="radio" name="refund" checked><span>前一天 18 点前可退<small>多数人选这个</small></span><b>不加钱</b></label><label class="ui-radio"><input type="radio" name="refund"><span>出发前随时可退<small>临时有事也不怕</small></span><b>加 90 元</b></label><label class="ui-radio"><input type="radio" name="refund"><span>不能退<small>停飞时照样全退</small></span><b>省 150 元</b></label></div>
+<!-- /@ --></section>
+
+<section id="checkbox"><!-- @checkbox -->
+<div class="stack"><label class="ui-check"><input type="checkbox" checked>酒店接送</label><label class="ui-check"><input type="checkbox">落地后的早餐</label><label class="ui-check"><input type="checkbox">全程录像</label></div>
+<!-- /@ --></section>
+
+<section id="switch"><!-- @switch -->
+<div class="stack"><label class="ui-switch"><input type="checkbox" role="switch" checked>停飞时马上发短信</label><label class="ui-switch"><input type="checkbox" role="switch">有便宜的日子提醒我</label></div>
+<!-- /@ --></section>
+
+<section id="slider"><!-- @slider -->
+<label class="ui-slider"><output></output><input type="range" min="500" max="5000" step="100" value="1800" aria-label="每人最多花多少"></label>
+<script>
+slider(document.querySelector("#slider .ui-slider"), (v) => `每人 ${v.toLocaleString("zh-CN")} 元以内`);
+</script>
+<!-- /@ --></section>
+
+<section id="stepper"><!-- @stepper -->
+<div class="ui-stepper" role="group" aria-label="人数"><button aria-label="少一位"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button><output>2</output><button aria-label="多一位"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button></div>
+<script>
+stepper(document.querySelector("#stepper .ui-stepper"), { min: 1, max: 8, change: (n) => {} });
+</script>
+<!-- /@ --></section>
+
+<section id="rate"><!-- @rate -->
+<fieldset class="ui-rate" aria-label="这次飞得怎么样"><label style="--n: 0"><input type="radio" name="star" aria-label="1 星，很差"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.300l2.700 5.500 6 .9-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6L3.300 9.700l6-.9z"/></svg></label><label style="--n: 1"><input type="radio" name="star" aria-label="2 星，不太好"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.300l2.700 5.500 6 .9-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6L3.300 9.700l6-.9z"/></svg></label><label style="--n: 2"><input type="radio" name="star" aria-label="3 星，还行"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.300l2.700 5.500 6 .9-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6L3.300 9.700l6-.9z"/></svg></label><label style="--n: 3"><input type="radio" name="star" aria-label="4 星，很好" checked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.300l2.700 5.500 6 .9-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6L3.300 9.700l6-.9z"/></svg></label><label style="--n: 4"><input type="radio" name="star" aria-label="5 星，特别好"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.300l2.700 5.500 6 .9-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6L3.300 9.700l6-.9z"/></svg></label></fieldset>
+<!-- /@ --></section>
+
+<section id="calendar"><!-- @calendar -->
+<div class="ui-calendar"></div>
+<script>
+calendar(document.querySelector("#calendar .ui-calendar"), { from: new Date(2027, 4, 1), off: (d) => [1, 2, 8].includes(d.getDate()) ? "订满了" : "", change: (from, to) => {} }); // 只选一天时加 single: true
+</script>
+<!-- /@ --></section>
+
+<section id="upload"><!-- @upload -->
+<div class="ui-upload"><label class="add"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.500h14v11H3zM3 13l4-4 3.500 3.500 2-2L17 14.500M12.500 8v.01"/></svg>添加照片<input type="file" accept="image/*" multiple></label></div>
+<script>
+{ // 换成真的上传：每传一段就报一次进度
+  const send = async (file, tell) => { for (let p = 0; p <= 1; p += .1) { tell(p); await new Promise((r) => setTimeout(r, 160)); } };
+  upload(document.querySelector("#upload .ui-upload"), send, (text) => {}); }
+</script>
+<!-- /@ --></section>
+
+<section id="card"><!-- @card -->
+<div class="cards"><article class="ui-card"><div class="pic"><img src="img/lofoten-reine.jpg" alt="雷讷渔村的红房子和雪山"></div><h3><a href="#card">挪威，雷讷渔村</a></h3><p>二月去，雪还在，白天已经有 8 小时</p></article><article class="ui-card"><div class="pic"><img src="img/uyuni-sky.jpg" alt="乌尤尼盐沼映着天空"></div><h3><a href="#card">玻利维亚，乌尤尼</a></h3><p>一月到三月有积水，才有倒影</p></article></div>
+<!-- /@ --></section>
+
+<section id="list"><!-- @list -->
+<ul class="ui-list"><li><img src="img/guilin-mist.jpg" alt=""><span>中国，桂林<small>四月，等一场雨后的雾</small></span><button aria-label="移除桂林">移除</button></li><li><img src="img/zermatt-snow.jpg" alt=""><span>瑞士，采尔马特<small>十二月，带孩子滑雪</small></span><button aria-label="移除采尔马特">移除</button></li><li><img src="img/yosemite-autumn.jpg" alt=""><span>美国，优胜美地<small>十月底，叶子正黄</small></span><button aria-label="移除优胜美地">移除</button></li></ul>
+<script>
+document.querySelector("#list .ui-list").onclick = async (e) => { const row = e.target.closest("li"); if (e.target.closest("button") && row) { const back = await leave(row); toast("移除了一个地方", { undo: back, id: "remove" }); } };
+</script>
+<!-- /@ --></section>
+
+<section id="avatar"><!-- @avatar -->
+<div class="ui-avatars" role="group" aria-label="同行 4 人：林悦、周航、沈一凡、陈默"><span aria-hidden="true">悦</span><span aria-hidden="true">航</span><span aria-hidden="true">凡</span><span aria-hidden="true">默</span></div>
+<!-- /@ --></section>
+
+<section id="badge"><!-- @badge -->
+<div class="row"><button class="ui-badge" aria-label="消息，2 条未读"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8.500a5 5 0 0 1 10 0c0 4 1.500 5 1.500 5h-13S5 12.500 5 8.500zM8.500 16.500a1.700 1.700 0 0 0 3 0"/></svg><b data-n="2" aria-hidden="true">2</b></button><button class="ui-button">来一条</button><button class="ui-button text">全部看过</button></div>
+<script>
+{ const [bell, more, none] = document.querySelectorAll("#badge button"); let n = 2; const set = (v) => { n = v; badge(bell.querySelector("b"), n); bell.setAttribute("aria-label", n ? `消息，${n} 条未读` : "消息，没有未读"); };
+  more.onclick = () => set(n + 1); none.onclick = () => set(0); }
+</script>
+<!-- /@ --></section>
+
+<section id="tag"><!-- @tag -->
+<div class="row" role="group" aria-label="想看什么"><button class="ui-tag" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.500l4 4 8-9"/></svg>雪山</button><button class="ui-tag" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.500l4 4 8-9"/></svg>湖</button><button class="ui-tag" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.500l4 4 8-9"/></svg>极光</button><button class="ui-tag" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.500l4 4 8-9"/></svg>适合带孩子</button></div>
+<script>
+document.querySelectorAll("#tag .ui-tag").forEach((t) => { t.onclick = () => t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") !== "true"); });
+</script>
+<!-- /@ --></section>
+
+<section id="collapse"><!-- @collapse -->
+<div class="ui-collapse"><details open><summary>下雨会取消吗？<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></summary><p>小雨照常出发。风速超过每秒 6 米时停飞，前一天晚上 8 点前发短信，可以改期或全额退款。</p></details><details><summary>几点来接？<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></summary><p>日出前约一小时。五月是 4:50，冬天是 6:10，准确时间写在票上。</p></details><details><summary>孩子能坐吗？<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></summary><p>满 6 岁、身高 120 厘米以上可以，需要一位大人陪同。</p></details></div>
+<!-- /@ --></section>
+
+<section id="carousel"><!-- @carousel -->
+<div class="ui-carousel" role="group" aria-roledescription="轮播" aria-label="冰岛的照片"><ul><li><img src="img/iceland-falls.jpg" alt="冰岛的瀑布"></li><li><img src="img/iceland-horses.jpg" alt="草地上的冰岛马"></li><li><img src="img/iceland-ice.jpg" alt="黑沙滩上的冰块"></li><li><img src="img/iceland-peak.jpg" alt="冰岛的教会山"></li></ul><button class="prev" aria-label="上一张"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4.500L7 10l5.500 5.500"/></svg></button><button class="next" aria-label="下一张"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.500 4.500L13 10l-5.500 5.500"/></svg></button><div class="dots" aria-hidden="true"></div></div>
+<script>
+carousel(document.querySelector("#carousel .ui-carousel"));
+</script>
+<!-- /@ --></section>
+
+<section id="image"><!-- @image -->
+<div class="ui-image" style="--avg: #7F8C93"><img src="img/moraine-canoes.jpg" alt="梦莲湖边停着的独木舟" width="1200" height="800"></div>
+<script>
+photo(document.querySelector("#image .ui-image"));
+</script>
+<!-- /@ --></section>
+
+<section id="timeline"><!-- @timeline -->
+<ol class="ui-timeline"><li>司机出发了<small>今天 4:38，白色面包车，车牌 50 KR 218</small></li><li>天气合适，确定起飞<small>昨天 19:20，风速每秒 2.4 米</small></li><li>出票成功<small>5 月 2 日</small></li></ol>
+<p style="margin-top: 16px"><button class="ui-button">来一条新的</button></p>
+<script>
+document.querySelector("#timeline .ui-button").onclick = (e) => { const li = make("li", { className: "new" }, "司机到酒店门口了", make("small", {}, "刚刚")); document.querySelector("#timeline .ui-timeline").prepend(li); play(li, [{ height: "0px", opacity: 0 }, { height: `${li.offsetHeight}px`, opacity: 1 }], ms("--mid")); e.currentTarget.remove(); };
+</script>
+<!-- /@ --></section>
+
+<section id="tooltip"><!-- @tooltip -->
+<div class="row"><button class="ui-button" data-tip="分享给同行的人" aria-label="分享给同行的人" style="overflow: visible"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.500V3M6.500 6L10 2.700 13.500 6M4 10.500v6h12v-6"/></svg></button><button class="ui-button" data-tip="存到手机，没有网也能看" aria-label="离线保存" style="overflow: visible"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.500M6.500 9.500L10 12.800l3.500-3.300M4 16.500h12"/></svg></button></div>
+<!-- /@ --></section>
+
+<section id="popover"><!-- @popover -->
+<button class="ui-button">退掉这张票</button>
+<div class="ui-pop card" popover role="dialog" aria-label="确认退票"><h3>退票后，这个位置会马上放出去</h3><p>钱 3 天内退回原来的卡。</p><div class="row"><button class="ui-button" data-close>先留着</button><button class="ui-button danger" data-close>退票，退 1,280 元</button></div></div>
+<script>
+popover(document.querySelector("#popover .ui-button"), document.querySelector("#popover .ui-pop"));
+</script>
+<!-- /@ --></section>
+
+<section id="dialog"><!-- @dialog -->
+<button class="ui-button">注销账号</button>
+<dialog class="ui-dialog" aria-labelledby="dialog-title"><h3 id="dialog-title">注销后，3 张没用的票也会作废</h3><p>行程、照片和 1,240 积分都会删除，不能恢复。可以先把票退掉，再来注销。</p><footer><button class="ui-button" data-close autofocus>先去退票</button><button class="ui-button danger" data-close>注销并放弃 3 张票</button></footer></dialog>
+<script>
+dialog(document.querySelector("#dialog .ui-button"), document.querySelector("#dialog .ui-dialog")); // 里面有输入框时加 { easy: false }，点遮罩不关
+</script>
+<!-- /@ --></section>
+
+<section id="sheet"><!-- @sheet -->
+<button class="ui-button">筛选</button>
+<dialog class="ui-sheet" aria-labelledby="sheet-title"><div class="grip" aria-hidden="true"></div><header><h3 id="sheet-title">想要什么样的地方</h3><button data-close aria-label="关闭"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></header><p>飞机 6 小时以内，五月不冷，适合第一次带孩子出门。</p><p style="margin-top: 24px"><button class="ui-button main" data-close style="width: 100%">看 12 个地方</button></p></dialog>
+<script>
+sheet(document.querySelector("#sheet .ui-button"), document.querySelector("#sheet .ui-sheet"));
+</script>
+<!-- /@ --></section>
+
+<section id="tour"><!-- @tour -->
+<button class="ui-button">看看怎么用</button>
+<script>
+document.querySelector("#tour .ui-button").onclick = () => tour([
+  [document.querySelector("#search .ui-search, #tour .ui-button"), "说想看什么就行", "不用知道地名，写“薰衣草”或“极光”也能找到。"],
+  [document.querySelector("#tag .row, #tour .ui-button"), "一边选一边看结果", "选几个都可以，再点一次就取消。"],
+]);
+</script>
+<!-- /@ --></section>
+
+<section id="toast"><!-- @toast -->
+<div class="row"><button class="ui-button">收进行程</button><button class="ui-button">移除一个地方</button></div>
+<script>
+{ const [add, remove] = document.querySelectorAll("#toast .ui-button"); let n = 0;
+  add.onclick = () => toast(`收进了行程，一共 ${++n} 个地方`, { id: "add" }); // id 相同就改这一条，不叠
+  remove.onclick = () => toast("桂林移除了", { undo: () => {} }); }
+</script>
+<!-- /@ --></section>
+
+<section id="notice"><!-- @notice -->
+<button class="ui-button">收到一条通知</button>
+<script>
+document.querySelector("#notice .ui-button").onclick = () => notice({ title: "明早的热气球确定起飞", text: "4:50 到酒店门口接，外面 6 度，带上手套。", img: "img/cappadocia-spire.jpg", act: "看电子票", go: () => {} });
+</script>
+<!-- /@ --></section>
+
+<section id="alert"><!-- @alert -->
+<div class="ui-alert" role="status"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7.500 13.500h-15zM10 8.500v3.500M10 14.300v.01"/></svg><div><b>5 月 13 日有大风，多半会停飞</b>改到 12 日或 15 日不用加钱。</div><button aria-label="知道了，关掉"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+<script>
+document.querySelector("#alert .ui-alert > button").onclick = (e) => leave(e.currentTarget.parentNode);
+</script>
+<!-- /@ --></section>
+
+<section id="progress"><!-- @progress -->
+<div class="row" style="gap: 24px 48px"><div class="ui-progress" style="width: 320px"><span>上传照片</span><output></output><div class="bar" role="progressbar" aria-label="上传照片" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+<div class="ui-ring" role="progressbar" aria-label="今年的目标" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="38"/><circle cx="44" cy="44" r="38" pathLength="1"/></svg><output></output></div><button class="ui-button">再传 3 张</button></div>
+<script>
+{ const bar = document.querySelector("#progress .ui-progress"), ring = document.querySelector("#progress .ui-ring"); let n = 6;
+  const show = () => { progress(bar, n / 12, n < 12 ? `还有 ${12 - n} 张` : "都传好了"); progress(ring, n / 12); }; show();
+  document.querySelector("#progress .ui-button").onclick = () => { n = n >= 12 ? 0 : n + 3; show(); }; }
+</script>
+<!-- /@ --></section>
+
+<section id="skeleton"><!-- @skeleton -->
+<div style="width: 280px; min-height: 270px"><div class="ui-skeleton" aria-hidden="true"><i class="pic"></i><i></i><i class="short"></i></div></div>
+<p style="margin-top: 12px"><button class="ui-button">内容好了</button></p>
+<script>
+document.querySelector("#skeleton .ui-button").onclick = (e) => { const card = make("article", { className: "ui-card" }, make("div", { className: "pic" }, make("img", { src: "img/tromso-aurora.jpg", alt: "特罗姆瑟的极光" })), make("h3", {}, "挪威，特罗姆瑟"), make("p", {}, "九月到三月，晚上 10 点以后")); ready(document.querySelector("#skeleton .ui-skeleton"), card); e.currentTarget.hidden = true; };
+</script>
+<!-- /@ --></section>
+
+<section id="spin"><!-- @spin -->
+<span class="ui-spin" role="status">正在问 3 家公司还有没有位置</span>
+<!-- /@ --></section>
+
+<section id="empty"><!-- @empty -->
+<div class="ui-empty"><img src="img/antelope.jpg" alt=""><b>还没有想去的地方</b><p>看到喜欢的就点收藏，这里会按最适合去的月份排好。</p><button class="ui-button main">看看五月能去哪</button></div>
+<!-- /@ --></section>
+
+<section id="result"><!-- @result -->
+<div class="ui-result" role="status"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" transform="rotate(-90 32 32)"/><path d="M20 33l9 9 16-19"/></svg><b>订好了，5 月 12 日日出见</b><p>4:50 司机到酒店门口。前一天晚上 8 点，会再告诉你飞不飞。</p><div class="row"><button class="ui-button main">加到日历</button><button class="ui-button">发给同行的人</button></div></div>
+<script>
+{ const svg = document.querySelector("#result svg"); new IntersectionObserver(([e], me) => { if (e.isIntersecting) { me.disconnect(); draw(svg, ms("--slow") * 1.4); } }).observe(svg); }
+</script>
+<!-- /@ --></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), root = document.documentElement;
+// 名称和说明来自 components-list.js，和 MCP 给出的规则是同一份
+let group = "";
+for (const p of PARTS) {
+  const box = $(p.id), demo = make("div", { className: "demo" }, ...box.childNodes);
+  if (p.group !== group) { box.before(make("h2", {}, p.group)); $("toc").append(make("b", {}, p.group)); group = p.group; }
+  box.append(make("div", {}, make("h3", {}, p.name), make("p", {}, p.use)), demo); $("toc").append(make("a", { href: `#${p.id}` }, p.name));
+}
+
+// 上面的订票页面，全部用现成的组件
+let people = 2, price = 1280, day = null; const total = () => { swap($("total"), `${(people * price).toLocaleString("zh-CN")} 元`); };
+carousel(document.querySelector("#book .ui-carousel")); stepper($("people"), { min: 1, max: 8, change: (n) => { people = n; total(); } }); $("basket").onchange = (e) => { price = +e.target.value; total(); };
+const full = [1, 2, 3, 8, 9], cheap = [11, 12, 18, 19, 25, 26];
+calendar($("day"), { from: new Date(2027, 4, 1), single: true, off: (d) => full.includes(d.getDate()) ? "订满了" : "", note: (d) => cheap.includes(d.getDate()) ? "省 90" : "", change: (d) => { day = d; $("when").textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日，4:50 到酒店接`; } });
+$("order").onclick = async (e) => { if (!day) { toast("先在日历上选一天"); $("day").querySelector(".days [tabindex='0']").focus(); return; } await busy(e.currentTarget, () => new Promise((ok) => setTimeout(ok, 1300)), { doing: "正在留位置", done: "订好了" }); notice({ title: `订好了，${day.getMonth() + 1} 月 ${day.getDate()} 日日出见`, text: `${people} 位，4:50 到酒店门口接。`, img: "img/cappadocia-sunrise.jpg", act: "看电子票" }); };
+
+// 气质、慢放和关掉动画，是给看样片的人用的
+const media = window.matchMedia.bind(window); window.matchMedia = (q) => $("still").checked && q.includes("reduce") ? { matches: true } : media(q);
+const pace = () => { const k = $("still").checked ? .001 : $("slow").checked ? 5 : 0; k ? root.style.setProperty("--k", k) : root.style.removeProperty("--k"); }; $("slow").onchange = $("still").onchange = pace;
+const tone = (t) => { root.dataset.tone = t; document.querySelector(`#tone [value=${t}]`).checked = true; }; $("tone").onchange = (e) => tone(e.target.value); const want = new URLSearchParams(location.search).get("tone"); if (["soft", "bold"].includes(want)) tone(want);
+anchor($("toc")); if (location.hash.length > 1) $(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>

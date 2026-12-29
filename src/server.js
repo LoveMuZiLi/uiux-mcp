@@ -11,6 +11,7 @@ import { SCENES } from "./scenes.js";
 import { EXPERTS, judgeReview } from "./experts.js";
 import { COMPOSE, PRESENCE, PRESENCE_QUESTIONS, checkPresence, judge } from "./presence.js";
 import { TOB_RULES, checkWorkbench, judgeWork } from "./workbench.js";
+import { COMPONENT_RULES, INSTEAD, PART, PARTS, TONE_NAME, TONE_OF, componentCode } from "./components.js";
 import { EFFECTS, MOTION_FIT, MOTION_RULES, motionCode } from "./motion.js";
 import { COMPONENTS, DIRECTIONS, GENERIC, MOMENTS, POLISH, RUBRIC, fitAccent, themeOf, tokensCss } from "./craft.js";
 
@@ -38,7 +39,7 @@ const platformText = (id, part = "all") => {
 };
 
 // 有的客户端不把 instructions 交给模型，所以 design_brief 里也返回一遍
-const WORKFLOW = (tob) => `1. expert_method 读体验师的方法，写出依据表；design_brief 明确任务、流程和状态，再用 ue_spec 写出 UE 功能规格，存进项目并用 check_ue_spec 查漏，业务规则不清楚就问用户（只改样式或文案的小改动可以跳过规格）；2. expert_method 读 UI 设计师的方法，design_direction 选定视觉方向并取得设计变量（项目已有设计系统时沿用它，跳过这步），按其中的步骤先比较 3 个构图再动手；3. interaction_design 数清现在要几步，定下要记住什么、省掉哪几步、哪一个操作让人记住，再用 interaction_spec 查用到的组件${tob ? "" : "，用 motion_effects 选动效并取代码，炫酷的一页最多一处"}；4. 写界面；5. audit_page 实测并亲自看截图，手机和电脑、浅色和深色都看；6. check_ai_look 去掉多余的模板感和空话，check_design_presence 找出缺少的主体、轻重和层次${tob ? "，check_workbench 检查能不能连续处理、最醒目的按钮和依据是否一致" : ""}；7. test_flow 按规格的验收标准逐条操作，至少包含主流程、一条出错流程和一次刷新（reload，看内容还在不在），对照返回的步数看能不能再少；8. expert_review 两位专家逐条评审，再用 quality_gate 逐项举证评分，没通过就改完再来，通常需要 2–3 轮。
+const WORKFLOW = (tob) => `1. expert_method 读体验师的方法，写出依据表；design_brief 明确任务、流程和状态，再用 ue_spec 写出 UE 功能规格，存进项目并用 check_ue_spec 查漏，业务规则不清楚就问用户（只改样式或文案的小改动可以跳过规格）；2. expert_method 读 UI 设计师的方法，design_direction 选定视觉方向并取得设计变量（项目已有设计系统时沿用它，跳过这步），按其中的步骤先比较 3 个构图再动手；3. interaction_design 数清现在要几步，定下要记住什么、省掉哪几步、哪一个操作让人记住，再用 interaction_spec 取用到的组件（样式、动效和代码，每次最多 6 个），按钮、开关、标签页、弹窗都不要用浏览器或组件库的默认样子${tob ? "" : "，用 motion_effects 选动效并取代码，炫酷的一页最多一处"}；4. 写界面；5. audit_page 实测并亲自看截图，手机和电脑、浅色和深色都看；6. check_ai_look 去掉多余的模板感和空话，check_design_presence 找出缺少的主体、轻重和层次${tob ? "，check_workbench 检查能不能连续处理、最醒目的按钮和依据是否一致" : ""}；7. test_flow 按规格的验收标准逐条操作，至少包含主流程、一条出错流程和一次刷新（reload，看内容还在不在），对照返回的步数看能不能再少；8. expert_review 两位专家逐条评审，再用 quality_gate 逐项举证评分，没通过就改完再来，通常需要 2–3 轮。
 做一整套界面（多个页面），或用户说“按这个 MCP 的风格设计”：这里没有唯一的固定风格。先问清产品事实、品牌色和平台，再选定一个方向，把方向、设计变量、组件规则和用词写进项目的 DESIGN.md；所有页面都从这份文件取值，不要每页重新选方向。先做最核心的一页给用户确认，再做其余页面。
 改进已有界面：从第 5 步开始，配合 review_checklist 走查，用 prioritize_issues 排序。`;
 
@@ -51,7 +52,7 @@ export function createServer(pack) {
   const readOnly = { readOnlyHint: true, openWorldHint: false };
 
   const server = new McpServer(
-    { name: `uiux-${pack.id}`, version: "0.7.0" },
+    { name: `uiux-${pack.id}`, version: "0.8.0" },
     {
       instructions: `${pack.title}产品的 UI 与 UX 设计和检查。${pack.summary}
 目标是像有经验的设计师为这个产品专门做的，而不是一眼看出是 AI 生成的。两头都不要：堆渐变、卡片和图标是模板，只剩白底、细线和小字是没有设计。也不要把展示稿的手法用在工具上：超大数字、悬浮大圆角面板、代码画的插图。
@@ -372,7 +373,7 @@ ${Object.entries(SCENES).map(([k, s]) => `- ${k}：${s.name}。${s.mood}。适�
 - **构图**：${d.layout}
 - **可以突出**：${d.signature}（有合适的内容才做）
 - **动效**：${d.motion}
-${MOTION_FIT[direction] ? `- **可以用的动效**：${MOTION_FIT[direction].map((k) => { const e = EFFECTS.find((x) => x.id === k); return `${k}=${e.name}（${e.tone}）`; }).join("，")}。用 motion_effects 取代码\n` : ""}${notes.length ? `\n## 品牌色\n${notes.join("\n")}\n` : ""}
+${MOTION_FIT[direction] ? `- **可以用的动效**：${MOTION_FIT[direction].map((k) => { const e = EFFECTS.find((x) => x.id === k); return `${k}=${e.name}（${e.tone}）`; }).join("，")}。用 motion_effects 取代码\n` : ""}- **组件的手感**：${TONE_NAME[TONE_OF[direction]]}。按钮、标签页、弹窗这些用 interaction_spec 取，带上 direction=${direction}\n${notes.length ? `\n## 品牌色\n${notes.join("\n")}\n` : ""}
 ${view ? `## 色彩来源：${view.name}\n- 气质：${view.mood}\n- 主色 ${view.main}，辅助色 ${view.colors.join("、")}\n- 后台和客户端：底色只带一点主色的色相，辅助色只用在图表、插图和空状态。官网和付费页：可以大面积使用，并直接放真实照片\n` : ""}
 ## 用这些事实来设计
 ${list(facts)}
@@ -415,22 +416,73 @@ ${list(POLISH)}
 ${list(GENERIC)}`);
   });
 
-  const componentIds = Object.keys(COMPONENTS);
+  // 前一半有样式、动效和代码，后一半只有交互规格
+  const own = PARTS[pack.id], byId = PART[pack.id], extra = Object.keys(COMPONENTS).filter((k) => !byId[k]), componentIds = [...own.map((p) => p.id), ...extra], groups = [...new Set(own.map((p) => p.group))];
   server.registerTool("interaction_spec", {
-    title: "查询组件交互规格",
-    description: `写组件前调用，返回状态、时长、键盘操作和异常处理的具体要求。可选：${componentIds.map((k) => `${k}=${COMPONENTS[k].name}`).join("，")}`,
-    inputSchema: { components: z.array(z.enum(componentIds)).min(1) },
+    title: "查组件的样式、动效和代码",
+    description: `写任何按钮、开关、标签页、弹窗、日期这类日常组件之前调用，用户说“组件太普通”“没有动效”时也用它。返回什么时候用、尺寸和样式、怎么动、键盘和异常处理，以及能直接用的 HTML + CSS + JS，不依赖任何库。有代码的：${groups.map((g) => `${g}（${own.filter((p) => p.group === g).map((p) => `${p.id}=${p.name}`).join("，")}）`).join("；")}。只有交互规格的：${extra.map((k) => `${k}=${COMPONENTS[k].name}`).join("，")}`,
+    inputSchema: {
+      components: z.array(z.enum(componentIds)).min(1).describe("一次最多给 6 个组件的代码，页面上用到的分几次取"),
+      direction: z.enum(directionIds).optional().describe("选定的视觉方向，用来定组件的手感"),
+      code: z.boolean().default(true).describe("false=只看规则，不要代码"),
+      colors: z.enum(["direction", "sample"]).default("direction").describe("direction=接 design_direction 给的颜色变量；sample=用样片自带的配色，单独试的时候用"),
+    },
     annotations: readOnly,
-  }, async ({ components }) => text(`# 组件交互规格
+  }, async ({ components, direction, code, colors }) => {
+    const ids = [...new Set(components)], parts = ids.filter((k) => byId[k]), tone = direction ? TONE_OF[direction] : pack.id === "tob" ? "work" : "soft", fence = "```";
+    const spec = (k) => { const p = byId[k], more = [...(p?.rules ?? []), ...(COMPONENTS[k]?.rules ?? [])]; return p ? `## ${p.name}\n- **什么时候用**：${p.use}\n- **样式**：${p.style}\n- **动效**：${p.motion}\n${list(more)}` : `## ${COMPONENTS[k].name}\n${list(more)}`; };
+    const give = code && parts.length > 0 && parts.length <= 6, c = give && componentCode(parts, { colors, tob: pack.id === "tob" });
+    return text(`# 组件
 
-${[...new Set(components)].map((k) => `## ${COMPONENTS[k].name}\n${list(COMPONENTS[k].rules)}`).join("\n\n")}
+${ids.map(spec).join("\n\n")}
+
+## 整套组件的共同要求
+${list(COMPONENT_RULES[pack.id])}
+${pack.id === "toc" ? `
+## 个人用户产品里换个做法更好的
+${list(INSTEAD)}
+` : parts.some((k) => byId[k].shared) ? `
+${parts.filter((k) => byId[k].shared).map((k) => byId[k].name).join("、")}：上面写的尺寸是个人用户产品的，企业工具用代码里的变量，控件 32px，圆角 4–10px，时长 70–220 毫秒，不回弹，不庆祝。
+` : ""}${code && parts.length > 6 ? `
+**代码没有给**：一次要了 ${parts.length} 个，请每次最多 6 个，分几次取。
+` : ""}${c ? `
+## 代码
+
+${pack.id === "tob" ? `手感：${TONE_NAME.work}。` : `手感：在 html 上写 \`data-tone="${tone}"\`。${["soft", "bold"].map((k) => `${k}=${TONE_NAME[k]}`).join("；")}。`}
+${colors === "direction" ? "颜色接的是 design_direction 给的变量，先放那一段，再放下面这段。\n" : ""}
+### CSS
+${fence}css
+${c.css}
+${fence}
+
+### HTML
+图片、文字换成产品自己的；row、stack、cards 这些类名只是排版，照自己的页面排。
+${fence}html
+${c.html}
+${fence}
+${c.js ? `
+### JS：组件
+已经有同名函数就不用再放一遍。
+${fence}js
+${c.js}
+${fence}
+` : ""}${c.use ? `
+### JS：用法
+${fence}js
+${c.use}
+${fence}
+` : ""}
+用 React、Vue 或已有的组件库时，不必照搬代码：保留它的行为，把上面的尺寸、状态和动效写进主题或样式里。Ant Design、Element 这类库的默认样子一眼就认得出，圆角、控件高度、主色和阴影至少要改掉。
+完整的样片：${pack.id === "tob" ? "examples/tob-components.html，打开是用这些组件搭的订货界面，左下角的“组件”里能逐个试" : "examples/toc-components.html，能切换温和与炫酷，也能慢放"}。
+` : ""}
 
 ## 通用时长
 - 按下、悬停、选中：立即到 120 毫秒
 - 菜单、提示：120–180 毫秒
 - 面板、弹窗：180–280 毫秒；关闭比打开快约三分之一
 - 进入用缓出曲线，动画可以被新的操作打断；只动 transform 和 opacity
-- 系统开启“减弱动态效果”时，去掉位移，只保留淡入淡出或直接切换`));
+- 系统开启“减弱动态效果”时，去掉位移，只保留淡入淡出或直接切换`);
+  });
 
   server.registerTool("platform_rules", {
     title: "查询平台规范",

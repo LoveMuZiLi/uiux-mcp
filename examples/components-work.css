@@ -1,0 +1,128 @@
+/* 企业工具的日常组件，不依赖任何库。先复制 @base、@color、@reset、@face，再按名字取需要的段落。
+   一天用八小时的东西，标准和给个人用的不一样：控件 32px，字 13px，点了马上变、不等动画，
+   每个状态一眼分得清，手不用离开键盘。这里没有的组件用 components.css 里的，变量名是通的。 */
+
+/* @base 尺寸、圆角、时长。只有浮层和“存好了”会动，移动、选中、悬停都是立刻的 */
+@property --fast { syntax: "<time>"; inherits: true; initial-value: 70ms; }
+@property --mid { syntax: "<time>"; inherits: true; initial-value: 130ms; }
+@property --slow { syntax: "<time>"; inherits: true; initial-value: 220ms; }
+:root { interpolate-size: allow-keywords; --h: 32px; --pad: 12px; --round: 16px; --r: 10px; --r-s: 6px; --r-in: 4px; --give: 0px; --squash: 1; --strong: 600; --shake: 0px;
+  --fast: calc(70ms * var(--k, 1)); --mid: calc(130ms * var(--k, 1)); --slow: calc(220ms * var(--k, 1)); --out: cubic-bezier(.2, .8, .2, 1); --spring: var(--out); }
+@media (pointer: coarse) { :root { --h: 44px; } }
+@media (prefers-reduced-motion: reduce) { :root { --k: .001 !important; } }
+
+/* @color 配色。底框带一点主色的色相，白色只给工作面；tint 只表示“选中”，不拿来装饰 */
+:root { color-scheme: light dark; --frame: #E9EDF5; --bg: #FFFFFF; --pop: #FFFFFF; --soft: #F1F4F9; --text: #17203A; --muted: #55607C; --line: #E4E8F1; --control: #7D88A3; --fill: #2A55D4; --on-fill: #FFFFFF; --mark: #2A55D4; --on-mark: #FFFFFF; --tint: #E3EBFE;
+  --good: #17694A; --good-bg: #DDF3E8; --warn: #8A4B00; --warn-bg: #FFEDCC; --bad: #B4232F; --bad-bg: #FDE7E8; --star: #D98200; --float: 0 0 0 1px #17203a1a, 0 10px 28px #17203a29; }
+@media (prefers-color-scheme: dark) { :root { --frame: #0E121C; --bg: #171C2A; --pop: #20273A; --soft: #20273A; --text: #E6EAF6; --muted: #A0AAC5; --line: #283048; --control: #7884A3; --fill: #9AB4FF; --on-fill: #0C1740; --mark: #9AB4FF; --on-mark: #0C1740; --tint: #283765;
+  --good: #7DD6AB; --good-bg: #18382B; --warn: #F2C071; --warn-bg: #3F3018; --bad: #FF9CA2; --bad-bg: #46222A; --star: #FFB938; --float: 0 0 0 1px #ffffff1c, 0 12px 32px #000a; } }
+
+/* @reset 去掉浏览器的默认样子。都写在 :where 里，优先级最低，不会盖住下面的样式 */
+:where([class^=ui-], [class^=ui-] *, [class^=ui-]::before, [class^=ui-]::after) { box-sizing: border-box; }
+:where([class^=ui-]) { font-size: 13px; line-height: 20px; }
+:where(ol[class^=ui-], ul[class^=ui-], [class^=ui-] :is(p, ol, ul, h3)) { margin: 0; padding: 0; list-style: none; }
+:where(button[class^=ui-], [class^=ui-] button, [class^=ui-] input, [class^=ui-] textarea) { font: inherit; color: inherit; }
+:where(button[class^=ui-], [class^=ui-] button) { border: 0; background: none; padding: 0; cursor: pointer; }
+:where([class^=ui-]) :where(svg) { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; width: 16px; height: 16px; flex: none; }
+:where([class^=ui-], [class^=ui-] *):focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+:where([class^=ui-]) kbd { font: inherit; font-size: 12px; font-weight: 400; opacity: .8; }
+
+/* @face 一道细边。能填的和能按的靠底色区分：能填的是白的，悬停时边变深；能按的悬停时整块变深 */
+:root { --edge: color-mix(in srgb, var(--text) 17%, var(--bg)); --edge-2: color-mix(in srgb, var(--text) 42%, var(--bg)); --well: light-dark(#fff, color-mix(in srgb, #000 22%, var(--bg))); }
+:is(.ui-select, .ui-search, .ui-field input, .ui-field textarea) { background: var(--well); box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow var(--fast), background-color var(--fast); }
+:is(.ui-select, .ui-search, .ui-field input, .ui-field textarea):hover { box-shadow: inset 0 0 0 1px var(--edge-2); }
+.ui-search:focus-within, .ui-select[aria-expanded=true], .ui-field :is(input, textarea):focus { box-shadow: inset 0 0 0 1.5px var(--mark), 0 0 0 3px var(--tint); }
+
+/* @button 按钮。快捷键写在按钮上；点击立刻变深，不缩放、不移动 */
+.ui-button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: var(--h); padding: 0 var(--pad); border-radius: var(--r-s); font-weight: 500; white-space: nowrap; background: color-mix(in srgb, var(--text) 7%, var(--bg)); transition: background-color var(--fast), color var(--fast); }
+.ui-button:hover { background: color-mix(in srgb, var(--text) 12%, var(--bg)); } .ui-button:active { background: color-mix(in srgb, var(--text) 20%, var(--bg)); transition-duration: 0s; } .ui-button > span { display: inline-flex; align-items: center; gap: 7px; }
+.ui-button.main { background: var(--fill); color: var(--on-fill); font-weight: 600; } .ui-button.main:hover { background: color-mix(in oklab, var(--fill), var(--text) 16%); } .ui-button.main:active { background: color-mix(in oklab, var(--fill), var(--text) 34%); }
+.ui-button.text { background: none; color: var(--mark); padding-inline: 8px; } .ui-button.text:hover { background: var(--tint); }
+.ui-button.danger { color: var(--bad); } .ui-button.danger:hover { background: var(--bad-bg); }
+.ui-button[aria-busy=true] { pointer-events: none; } .ui-button[aria-disabled=true] { color: var(--muted); background: var(--soft); cursor: default; }
+/* 一个常用的动作，加上几个少用的：连在一起，箭头打开菜单 */
+.ui-split { display: inline-flex; gap: 1px; } .ui-split .ui-button:first-child { border-radius: var(--r-s) 0 0 var(--r-s); } .ui-split .ui-button:last-of-type { width: calc(var(--h) - 4px); padding: 0; border-radius: 0 var(--r-s) var(--r-s) 0; }
+
+/* @segmented 分段选择。换视图用，点了立刻换 */
+.ui-segmented { display: inline-grid; grid-auto-flow: column; padding: 2px; border: 0; margin: 0; min-width: 0; border-radius: var(--r-s); background: color-mix(in srgb, var(--text) 8%, var(--bg)); }
+.ui-segmented label { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--h) - 4px); padding: 0 12px; border-radius: var(--r-in); color: var(--muted); cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; transition: color var(--fast), background-color var(--fast); } .ui-segmented label:hover { color: var(--text); }
+.ui-segmented label:has(:checked) { background: light-dark(#fff, color-mix(in srgb, var(--text) 20%, var(--bg))); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, #000 16%, transparent); } .ui-segmented label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 1px; } .ui-segmented small { font-size: 12px; font-weight: 400; }
+.ui-segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+
+/* @pop 浮层。130 毫秒内出现，收起立刻 */
+.ui-pop { position: fixed; inset: auto; margin: 0; padding: 4px; border: 0; border-radius: var(--r); background: var(--pop); color: var(--text); box-shadow: var(--float); max-width: min(360px, calc(100vw - 16px)); opacity: 0; transform: translateY(-3px); transition: opacity var(--fast), transform var(--fast), overlay var(--fast) allow-discrete, display var(--fast) allow-discrete; }
+.ui-pop:popover-open { opacity: 1; transform: none; transition-duration: var(--mid); } @starting-style { .ui-pop:popover-open { opacity: 0; transform: translateY(-3px); } }
+.ui-pop.card { padding: 14px 16px; } .ui-pop.card h3 { font-size: 14px; font-weight: 600; } .ui-pop.card p { color: var(--muted); } .ui-pop .row { display: flex; gap: 8px; margin-top: 12px; }
+
+/* @menu 菜单。右边写快捷键，或者写不能用的原因 */
+.ui-menu [role^=menuitem], .ui-menu [role=option] { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 168px; min-height: 30px; padding: 0 10px; border-radius: var(--r-s); text-align: left; white-space: nowrap; cursor: pointer; } .ui-menu [role]:is(:hover, :focus-visible, .at) { background: color-mix(in srgb, var(--text) 8%, var(--pop)); outline: 0; } .ui-menu [role] > :is(small, kbd) { margin-left: auto; padding-left: 20px; font-size: 12px; color: var(--muted); } .ui-menu .danger { color: var(--bad); } .ui-menu hr { border: 0; height: 1px; background: var(--line); margin: 4px 10px; }
+@media (pointer: coarse) { .ui-menu [role] { min-height: 44px; } }
+
+/* @select 下拉选择。名称和值排成一行，已选的一项带勾 */
+.ui-select { display: inline-flex; align-items: center; gap: 8px; min-width: 180px; height: var(--h); padding: 0 8px 0 10px; border-radius: var(--r-s); text-align: left; } .ui-select small { font-size: inherit; color: var(--muted); } .ui-select span { flex: 1; font-weight: 500; } .ui-select svg { color: var(--muted); }
+.ui-menu [role=option]::before { content: ""; width: 10px; height: 5px; margin: -4px 1px 0; border: solid transparent; border-width: 0 0 1.8px 1.8px; rotate: -45deg; flex: none; } .ui-menu [aria-selected=true]::before { border-color: var(--mark); } .ui-menu [aria-selected=true] { font-weight: 600; }
+
+/* @input 输入框。名称在左，一列对齐，扫一眼就能核对；错误写在下面，并给出改法 */
+.ui-field { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: start; max-width: 380px; } .ui-field label { line-height: var(--h); color: var(--muted); }
+.ui-field :is(input, textarea) { grid-area: 1 / 2; width: 100%; min-width: 0; height: var(--h); padding: 0 30px 0 10px; border: 0; outline: 0; border-radius: var(--r-s); font-weight: 500; font-variant-numeric: tabular-nums; caret-color: var(--mark); } .ui-field textarea { height: auto; min-height: 64px; padding: 6px 10px; field-sizing: content; resize: none; font-weight: 400; } .ui-field ::placeholder { color: var(--muted); opacity: 1; font-weight: 400; }
+.ui-field em { grid-area: 1 / 2; justify-self: end; align-self: center; margin-right: 10px; font-style: normal; color: var(--muted); pointer-events: none; } .ui-field:has(em) input { padding-right: 52px; }
+.ui-field > svg { grid-area: 1 / 2; justify-self: end; align-self: center; margin-right: 9px; stroke-width: 2.4; color: var(--good); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; pointer-events: none; transition: stroke-dashoffset var(--slow) var(--out), opacity var(--fast); } .ui-field.fine > svg { stroke-dashoffset: 0; opacity: 1; } .ui-field.fine em { opacity: 0; }
+.ui-field .tip { grid-column: 2; display: grid; grid-template-rows: 0fr; font-size: 12px; line-height: 18px; color: var(--bad); transition: grid-template-rows var(--mid) var(--out); } .ui-field .tip > span { overflow: hidden; } .ui-field .tip > span::before { content: ""; display: block; height: 5px; } .ui-field.wrong .tip { grid-template-rows: 1fr; } .ui-field.wrong .tip button { margin-left: 6px; font-weight: 600; color: var(--mark); }
+.ui-field.wrong :is(input, textarea) { background: var(--bad-bg); box-shadow: inset 0 0 0 1.5px var(--bad); } .ui-field.wrong :is(input, textarea):focus { box-shadow: inset 0 0 0 1.5px var(--bad), 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
+@media (max-width: 640px) { .ui-field :is(input, textarea) { font-size: 16px; } }
+
+/* @search 搜索。按 / 直接进来，方向键选，回车打开 */
+.ui-search { position: relative; max-width: 320px; border-radius: var(--r-s); } .ui-search > svg { position: absolute; left: 10px; top: calc(var(--h) / 2 - 8px); color: var(--muted); pointer-events: none; } .ui-search > kbd { position: absolute; right: 6px; top: calc(var(--h) / 2 - 10px); min-width: 20px; height: 20px; border-radius: var(--r-in); background: color-mix(in srgb, var(--text) 8%, var(--bg)); text-align: center; pointer-events: none; opacity: 1; color: var(--muted); } .ui-search:focus-within > kbd { visibility: hidden; }
+.ui-search input { width: 100%; height: var(--h); padding: 0 34px; border: 0; background: none; border-radius: var(--r-s); caret-color: var(--mark); } .ui-search ::placeholder { color: var(--muted); opacity: 1; } .ui-search input:focus { outline: 0; } .ui-search ::-webkit-search-cancel-button { display: none; }
+.ui-search [role=listbox] { position: absolute; z-index: 5; top: calc(100% + 5px); left: 0; min-width: 100%; width: max-content; padding: 4px; border-radius: var(--r); background: var(--pop); box-shadow: var(--float); opacity: 0; visibility: hidden; transition: opacity var(--fast), visibility 0s var(--fast); } .ui-search [aria-expanded=true] ~ [role=listbox] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.ui-search [role=option] { display: flex; align-items: center; gap: 24px; min-height: 30px; padding: 0 10px; border-radius: var(--r-s); cursor: pointer; } .ui-search [role=option].at { background: color-mix(in srgb, var(--text) 8%, var(--pop)); } .ui-search [role=option] small { margin-left: auto; font-size: 12px; color: var(--muted); } .ui-search mark { background: none; color: var(--mark); font-weight: 600; } .ui-search .none { padding: 6px 10px; color: var(--muted); }
+
+/* @checkbox 多选 */
+.ui-check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--h); cursor: pointer; } .ui-check input { appearance: none; position: relative; width: 16px; height: 16px; margin: 0; flex: none; border-radius: var(--r-in); cursor: pointer; background: var(--well); box-shadow: inset 0 0 0 1.5px var(--control); transition: box-shadow var(--fast), background-color var(--fast); } .ui-check:hover input { box-shadow: inset 0 0 0 1.5px var(--mark); } .ui-check:active input { background: var(--tint); }
+.ui-check input:checked, .ui-check input:indeterminate { background: var(--mark); box-shadow: none; } .ui-check input::after { content: ""; position: absolute; left: 3.500px; top: 4px; width: 9px; height: 5px; border: solid var(--on-mark); border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; } .ui-check input:checked::after { opacity: 1; } .ui-check input:indeterminate::after { opacity: 1; rotate: 0deg; top: 7px; height: 0; border-width: 0 0 2px; }
+
+/* @radio 单选。每项写清会怎样 */
+.ui-radio { display: inline-flex; align-items: center; gap: 8px; min-height: var(--h); cursor: pointer; } .ui-radio input { appearance: none; width: 16px; height: 16px; margin: 0; flex: none; border-radius: 50%; cursor: pointer; background: var(--well); box-shadow: inset 0 0 0 1.5px var(--control); transition: box-shadow var(--fast); } .ui-radio:hover input { box-shadow: inset 0 0 0 1.5px var(--mark); } .ui-radio input:checked { box-shadow: inset 0 0 0 5px var(--mark); }
+.ui-radios { display: grid; max-width: 420px; } .ui-radios .ui-radio { align-items: flex-start; padding: 6px 10px; margin: 0 -10px; border-radius: var(--r-s); transition: background-color var(--fast); } .ui-radios .ui-radio:hover { background: var(--soft); } .ui-radios .ui-radio:has(:checked) { background: var(--tint); } .ui-radios input { margin-top: 2px; } .ui-radios .ui-radio span { flex: 1; font-weight: 500; } .ui-radios small { display: block; font-size: 12px; line-height: 18px; font-weight: 400; color: color-mix(in srgb, var(--text) 76%, transparent); } .ui-radios b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* @switch 开关。马上生效，右边写出生效的结果 */
+.ui-switch { display: inline-flex; align-items: center; gap: 10px; min-height: var(--h); cursor: pointer; } .ui-switch input { appearance: none; position: relative; width: 32px; height: 18px; margin: 0; flex: none; border-radius: 9px; background: var(--control); cursor: pointer; transition: background-color var(--mid); } .ui-switch input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 7px; background: var(--bg); transition: transform var(--mid) var(--out); } .ui-switch input:checked { background: var(--mark); } .ui-switch input:checked::before { transform: translateX(14px); } .ui-switch:hover input { background: color-mix(in oklab, var(--control), var(--text) 25%); } .ui-switch:hover input:checked { background: color-mix(in oklab, var(--mark), var(--text) 18%); }
+
+/* @table 表格。像电子表格一样用：方向键走格子，直接打字就改，能粘贴、能拖选、能撤销 */
+.ui-table { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; min-width: 0; font-variant-numeric: tabular-nums; } .ui-table .body { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.ui-table table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; }
+.ui-table th { position: sticky; z-index: 2; top: 0; height: 32px; padding: 0 12px; background: var(--bg); box-shadow: inset 0 -1px var(--edge); text-align: left; font-weight: 400; font-size: 12px; color: var(--muted); }
+.ui-table th button { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; height: 24px; margin: 0 -6px; padding: 0 6px; border-radius: var(--r-in); white-space: nowrap; transition: background-color var(--fast), color var(--fast); } .ui-table th button:hover { background: var(--soft); color: var(--text); } .ui-table th svg { width: 12px; height: 12px; opacity: 0; } .ui-table th button:hover svg { opacity: .6; } .ui-table [aria-sort] button { color: var(--text); font-weight: 600; } .ui-table [aria-sort] svg { opacity: 1; } .ui-table [aria-sort=ascending] svg { rotate: 180deg; }
+.ui-table .num { text-align: right; } .ui-table th.num button { flex-direction: row-reverse; }
+/* 拖右边的线改列宽，双击按内容收紧 */
+.ui-table th i { position: absolute; z-index: 1; top: 0; right: -5px; width: 10px; height: 100%; cursor: col-resize; touch-action: none; } .ui-table th i::after { content: ""; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 2px; background: transparent; } .ui-table th i:is(:hover, .on)::after { background: var(--mark); }
+.ui-table td { position: relative; height: 36px; padding: 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; box-shadow: inset 0 -1px var(--line); cursor: default; user-select: none; scroll-margin: 40px 12px 8px 48px; } .ui-table td:focus { outline: 0; }
+.ui-table tbody tr:hover td { background: var(--soft); } .ui-table tr[aria-selected=true] td, .ui-table tr[aria-selected=true]:hover td { background: var(--tint); }
+/* 能改的格子，指上去出现一圈边 */
+.ui-table .can { cursor: cell; } .ui-table .can:hover { box-shadow: inset 0 0 0 1px var(--edge-2); border-radius: var(--r-in); }
+.ui-table td.in { background: color-mix(in srgb, var(--mark) 13%, var(--bg)) !important; } .ui-table td.at { box-shadow: inset 0 0 0 2px var(--mark); border-radius: var(--r-in); } .ui-table:not(:focus-within) td.at { box-shadow: inset 0 0 0 1px var(--control); }
+.ui-table td > input:not([type=checkbox]) { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 12px; border: 0; outline: 0; background: var(--well); box-shadow: inset 0 0 0 2px var(--mark); border-radius: var(--r-in); font-weight: 600; text-align: inherit; font-variant-numeric: inherit; }
+/* 没过的格子：留着填的内容，说明写在旁边，不清掉 */
+.ui-table td.wrong { background: var(--bad-bg) !important; color: var(--bad); font-weight: 600; } .ui-table td.wrong.at { box-shadow: inset 0 0 0 2px var(--bad); }
+.ui-table .why { position: absolute; z-index: 4; padding: 5px 10px; border-radius: var(--r-s); background: var(--bad); color: var(--bg); font-size: 12px; line-height: 18px; white-space: nowrap; pointer-events: none; }
+/* 改过、还在存：字变淡；存好了：左边闪一下勾 */
+.ui-table td.saving { color: var(--muted); } .ui-table td.saved::before { content: ""; position: absolute; left: 10px; top: 13px; width: 9px; height: 5px; border: solid var(--good); border-width: 0 0 2px 2px; rotate: -45deg; animation: ui-saved var(--mid) var(--out) both; } .ui-table td.saved:not(.num)::before { left: auto; right: 10px; } @keyframes ui-saved { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-2px); } }
+.ui-table .pick { width: 40px; padding: 0; cursor: pointer; } .ui-table .pick label { display: grid; place-items: center; width: 40px; height: 100%; min-height: 0; } .ui-table .pick .ui-check { gap: 0; }
+.ui-table .foot { display: flex; align-items: center; gap: 16px; min-height: 36px; padding: 0 12px; color: var(--muted); white-space: nowrap; } .ui-table .foot output { color: var(--text); } .ui-table .foot span { margin-left: auto; } .ui-table .none { padding: 32px 12px; color: var(--muted); }
+/* 状态：浅底配同色深字，前面一个点 */
+.ui-state { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--r-in); font-size: 12px; background: color-mix(in srgb, var(--text) 8%, var(--bg)); } .ui-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .ui-state.good { background: var(--good-bg); color: var(--good); } .ui-state.warn { background: var(--warn-bg); color: var(--warn); } .ui-state.bad { background: var(--bad-bg); color: var(--bad); }
+
+/* @filter 筛选。每个条件是一句能点的话，点哪个改哪个，结果和条数马上变 */
+.ui-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .ui-filter .one { display: inline-flex; height: 28px; border-radius: var(--r-s); background: var(--tint); } .ui-filter .one > button { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; border-radius: var(--r-s) 0 0 var(--r-s); transition: background-color var(--fast); } .ui-filter .one b { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .ui-filter .one > button + button { width: 26px; padding: 0; justify-content: center; border-radius: 0 var(--r-s) var(--r-s) 0; } .ui-filter .one > button + button svg { width: 12px; height: 12px; } .ui-filter .one > button:hover { background: color-mix(in srgb, var(--mark) 16%, transparent); }
+.ui-filter .add { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px 0 6px; border-radius: var(--r-s); color: var(--muted); transition: background-color var(--fast), color var(--fast); } .ui-filter .add:hover, .ui-filter .add[aria-expanded=true] { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); } .ui-filter .clear { padding-left: 10px; }
+.ui-options { width: 232px; } .ui-options input[type=text] { width: 100%; height: 30px; margin-bottom: 4px; padding: 0 10px; border: 0; outline: 0; background: none; box-shadow: inset 0 -1px var(--line); } .ui-options .all { max-height: 264px; overflow: auto; } .ui-options .ui-check { display: flex; min-height: 30px; padding: 0 10px; border-radius: var(--r-s); } .ui-options .ui-check:is(:hover, :has(:focus-visible)) { background: color-mix(in srgb, var(--text) 8%, var(--pop)); } .ui-options small { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* @bulk 批量操作。选中以后，在筛选条原来的位置换上来，不推动下面的表格 */
+.ui-bulk { display: grid; min-width: 0; } .ui-bulk > * { grid-area: 1 / 1; min-width: 0; transition: opacity var(--fast), visibility 0s; } .ui-bulk > .acts { display: flex; align-items: center; gap: 6px; padding: 0 4px 0 12px; border-radius: var(--r-s); background: var(--tint); visibility: hidden; opacity: 0; } .ui-bulk.on > .acts { visibility: visible; opacity: 1; } .ui-bulk.on > :not(.acts) { visibility: hidden; opacity: 0; }
+.ui-bulk .acts b { margin-right: auto; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } .ui-bulk .acts .ui-button { height: 28px; background: none; } .ui-bulk .acts .ui-button:hover { background: color-mix(in srgb, var(--mark) 16%, transparent); } .ui-bulk .acts .ui-button.main { background: var(--fill); } .ui-bulk .acts .ui-button.main:hover { background: color-mix(in oklab, var(--fill), var(--text) 16%); }
+/* 正在做的时候，底色从左往右走，就是做到第几条 */
+.ui-bulk .acts { position: relative; isolation: isolate; overflow: hidden; min-height: 36px; } .ui-bulk .acts::before { content: ""; position: absolute; z-index: -1; inset: 0; background: color-mix(in srgb, var(--mark) 20%, transparent); transform: scaleX(var(--p, 0)); transform-origin: 0 0; transition: transform var(--mid) linear; }
+
+/* @toast 轻提示 */
+.ui-toasts { position: fixed; z-index: 20; inset: auto 0 16px; margin: 0; padding: 0; border: 0; width: auto; background: none; display: grid; justify-items: center; gap: 6px; pointer-events: none; overflow: visible; } .ui-toasts > div { position: relative; display: flex; align-items: center; gap: 10px; min-height: 36px; max-width: calc(100vw - 32px); padding: 4px 6px 4px 14px; border-radius: 8px; background: var(--text); color: var(--bg); overflow: hidden; pointer-events: auto; box-shadow: 0 8px 20px #0003; } .ui-toasts span:has(+ i) { padding-right: 8px; } .ui-toasts button { height: 28px; padding: 0 10px; border-radius: var(--r-in); font-weight: 600; background: color-mix(in srgb, var(--bg) 18%, transparent); transition: background-color var(--fast); } .ui-toasts button:hover { background: color-mix(in srgb, var(--bg) 30%, transparent); } .ui-toasts button:focus-visible { outline-color: var(--bg); outline-offset: -3px; }
+.ui-toasts i { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: currentColor; opacity: .5; transform-origin: 0 0; animation: ui-left var(--stay, 5s) linear forwards; } .ui-toasts > div:is(:hover, :focus-within) i { animation-play-state: paused; } @keyframes ui-left { to { transform: scaleX(0); } }

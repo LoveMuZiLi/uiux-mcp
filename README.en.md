@@ -15,7 +15,7 @@ The order of work:
 
 1. List the key decisions and the evidence behind them (`expert_method`), then write a functional spec: flow, fields, states, errors, permissions and acceptance criteria (`ue_spec`, `check_ue_spec`)
 2. Decide what the screen is about, compare 3 layouts, then choose colors and type (`design_direction`)
-3. Count the steps, remove what is not needed, and decide what to remember for people and which action they will remember (`interaction_design`, `interaction_spec`). For consumer products, pick motion effects and get the code (`motion_effects`). Then build the screen
+3. Count the steps, remove what is not needed, and decide what to remember for people and which action they will remember (`interaction_design`). Get everyday components such as buttons, switches, tabs and dialogs with their styles, motion and code (`interaction_spec`). For consumer products, also pick one special motion effect (`motion_effects`). Then build the screen
 4. Open it and measure what is hard to read, hard to tap or off the screen, then look for signs of AI templates and for screens that feel bare (`audit_page`, `check_ai_look`, `check_design_presence`). For business screens, also check that people can work through a list without stopping and that the most prominent button does not contradict the evidence (`check_workbench`)
 5. Click, drag and type like a user. Check that every step responds, how many actions it took, and what is still there after a reload (`test_flow`)
 6. Have both experts review it, then score it against the acceptance criteria, and go back if it fails (`expert_review`, `quality_gate`)
@@ -119,7 +119,31 @@ The links open source code. Download the repository and open the files in a brow
 
 [Page](examples/toc-motion.html) · [Code](examples/motion.js). Each function can be copied on its own, and `motion_effects` returns this same code.
 
+#### Component samples, desktop web
+
+> Use uiux-toc to build every everyday component with complete styles and motion, switchable in character, and put a real booking page at the top made from them
+
+![Component samples: pick a date and add a person and the total changes, the button turns into progress and then a check mark, a pressed button turns square while its neighbours give way, a menu grows from its button, code digits drop in, a date range fills](docs/components-use.webp)
+
+**UX**: A component is more than its looks. All 43 say when to use them, how they work from the keyboard and what happens when something goes wrong.
+
+**UI**: Shape does the talking. Buttons are round, turn square when pressed, and their neighbours give way; a selected item changes shape and then fills with solid color. No inner shadows, gloss or gray outlines. One set of durations and corners drives them all, in a gentle or a bold character.
+
+[Page](examples/toc-components.html) · [Styles](examples/components.css) · [Code](examples/components.js) · [Rules](examples/components-list.js) (in Chinese). No libraries needed, and `interaction_spec` returns this same code.
+
 ### Business products
+
+#### Ordering stock, desktop web
+
+> Use uiux-tob to build a stock ordering screen for a shop, desktop web. Every evening the manager checks more than twenty items, wants to edit them directly as in Excel, and submit them all at once
+
+![Stock ordering: type to change a quantity, fill a whole column, filter by a condition, tick some rows and submit them together, and the one that fails stays behind](docs/order-use.webp)
+
+**UX**: The system checks everything first, puts items that are over- or under-ordered at the top and suggests a number. Arrow keys move, typing edits, Enter saves. You can paste from Excel and undo, so nothing asks "Are you sure?".
+
+**UI**: Controls are 32px high and about 20 rows fit on a screen. Days of stock is drawn as a bar, with the part that will be thrown away in red. Changes are immediate; only popups and "saved" move.
+
+[Page](examples/tob-components.html) · [Styles](examples/components-work.css) · [Code](examples/components-work.js) (in Chinese). "组件" at the bottom left lets you try each component, and `interaction_spec` returns this same code.
 
 #### Refund approvals, desktop web
 

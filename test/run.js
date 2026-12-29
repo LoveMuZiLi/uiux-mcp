@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
@@ -10,6 +10,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { PLATFORM_IDS } from "../src/platforms.js";
 import { COMPONENTS, DIRECTIONS, MOMENTS, RUBRIC, themeOf } from "../src/craft.js";
+import { PARTS } from "../src/components.js";
 import { contrast, parseHex } from "../src/color.js";
 import { EXPERTS } from "../src/experts.js";
 import { SCENES } from "../src/scenes.js";
@@ -77,7 +78,8 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
     for (const scene of Object.keys(SCENES)) assert((await call("design_direction", { direction: Object.keys(DIRECTIONS[pack.id])[0], facts, scene })).content[0].text.includes(`色彩来源：${SCENES[scene].name}`));
     assert(!(await call("design_direction", { direction: Object.keys(DIRECTIONS[pack.id])[0], facts, scene: "aurora", brand_color: "#7C3AED" })).content[0].text.includes("色彩来源"));
     await call("design_direction", {});
-    await call("interaction_spec", { components: Object.keys(COMPONENTS) });
+    const everything = (await call("interaction_spec", { components: [...new Set([...PARTS[pack.id].map((p) => p.id), ...Object.keys(COMPONENTS)])] })).content[0].text;
+    assert(everything.includes("代码没有给") && !everything.includes("```css") && everything.split("**动效**").length === PARTS[pack.id].length + 1, "组件规则不全");
     ok("视觉方向：全部配色达到对比度要求，任意品牌色可用");
 
     const plan = { task: "把临时加的单排到车上", steps_now: ["点击一单", "输入车号", "等待保存"], frequency: "constant" };
@@ -158,8 +160,8 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
     assert(dark.includes("没有发现问题"));
 
     const shown = pack.id === "toc"
-      ? [["toc-scenery", "pc-site"], ["toc-scenery", "mobile-web"], ["windows-rename", "pc-web"], ["mac-notes", "pc-web"], ["toc-coffee", "mobile-web"], ["toc-paywall", "mobile-web"], ["toc-motion", "pc-site"], ["toc-motion", "mobile-web"]]
-      : [["tob-refunds", "pc-web"], ["tob-stores", "pc-web"], ["tob-dispatch", "pc-web"]];
+      ? [["toc-scenery", "pc-site"], ["toc-scenery", "mobile-web"], ["windows-rename", "pc-web"], ["mac-notes", "pc-web"], ["toc-coffee", "mobile-web"], ["toc-paywall", "mobile-web"], ["toc-motion", "pc-site"], ["toc-motion", "mobile-web"], ["toc-components", "pc-site"], ["toc-components", "mobile-web"]]
+      : [["tob-components", "pc-web"], ["tob-refunds", "pc-web"], ["tob-stores", "pc-web"], ["tob-dispatch", "pc-web"]];
     const examples = shown.map(([f, p]) => [`../examples/${f}.html`, p]);
     for (const [f, platform] of examples) for (const dark of [false, true]) {
       const t = (await call("audit_page", { platform, url: page(f), dark })).content[0].text;
@@ -190,11 +192,38 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
       const d = (await raw("test_flow", { platform: "pc-web", url: page("../examples/tob-dispatch.html"), steps: [{ action: "drag", target: ".job >> nth=0", to: "[data-no='5']", expect: "text=排给了 5 号车" }, { action: "press", value: "Control+z", expect: "text=已撤销" }, { action: "press", value: "1", expect: "text=排给了 1 号车" }, { action: "click", target: "#auto", expect: "text=4 单都排好了" }] })).content[0].text;
       assert(d.includes("走通了") && !d.includes("需要注意") && d.includes("4 次操作（点击 1，拖动 1，按键 2，输入 0 个字）") && /过渡：\d+ 毫秒/.test(d), d);
       await run("tob-dispatch.html", "pc-web", [{ action: "click", target: ".job >> nth=0", expect: ".slot.best" }, { action: "click", target: ".slot.best", expect: "text=排给了 5 号车" }, { action: "click", target: "#undo", expect: "text=已撤销" }]);
+      const qty = (r) => `#goods tbody tr:nth-child(${r}) td:nth-child(6)`;
+      await run("tob-components.html", "pc-web", [{ action: "click", target: qty(1) }, { action: "press", value: "4" }, { action: "press", value: "0" }, { action: "press", value: "Enter", expect: "h1:has-text('4 样订得不对')" }, { action: "press", value: "Control+z", expect: "h1:has-text('5 样订得不对')" }, { action: "click", target: "#ok", expect: "#name:has-text('西兰花')" }, { action: "press", value: "Control+Enter", expect: "text=剩下 4 样要看一眼" }]);
       await run("tob-dispatch.html", "pc-web", [{ action: "click", target: "#alarm", expect: ".fix" }, { action: "click", target: ".fix .main", expect: "text=已发短信给 2 家客户" }]);
     }
     ok("新示例能走通主要操作");
 
+    // 每个组件取出来的 HTML、CSS、JS 单独放进空页面，要能跑，不缺样式也不报错
+    {
+      const dir = await mkdtemp(path.join(tmpdir(), "uiux-")), browser = await chromium.launch({ channel: "msedge" }).catch(() => chromium.launch({ channel: "chrome" }));
+      try {
+        for (const p of PARTS[pack.id]) {
+          const t = (await call("interaction_spec", { components: [p.id], colors: "sample" })).content[0].text, part = (k) => [...t.matchAll(new RegExp("```" + k + "\\n([\\s\\S]*?)\\n```", "g"))].map((m) => m[1]).join("\n");
+          assert(pack.id === "tob" ? t.includes("控件 32px") && t.includes("--h: 32px") : t.includes('data-tone="soft"') && t.includes("--h: 52px"), p.id);
+          const file = path.join(dir, "part.html"), tab = await browser.newPage(), errors = [];
+          await writeFile(file, `<!DOCTYPE html><meta charset="utf-8"><style>${part("css")}</style>${part("html")}<script>${part("js")}</script>`);
+          tab.on("pageerror", (e) => errors.push(e.message)); await tab.goto(pathToFileURL(file).href);
+          for (const b of (await tab.$$("button:visible")).slice(0, 2)) await b.click({ timeout: 1000 }).catch(() => {});
+          await tab.waitForTimeout(80); assert.deepEqual(errors, [], p.id);
+          assert(await tab.evaluate(() => [...document.querySelectorAll("button")].every((b) => getComputedStyle(b).borderTopStyle !== "outset")), `${p.id} 还有默认样子的按钮`);
+          await tab.close();
+        }
+        // 倒计时的细线不算过渡，真的慢过渡照样要报
+        const slow = async (h) => { const file = path.join(dir, "slow.html"); await writeFile(file, `<!DOCTYPE html><meta charset="utf-8"><style>@keyframes a{to{transform:scaleX(0)}} .on{height:${h}px;background:#333;animation:a 4s linear forwards}</style><button onclick="this.nextElementSibling.className=\x27on\x27">开始</button><div></div>`); return (await raw("test_flow", { platform: "pc-web", url: pathToFileURL(file).href, steps: [{ action: "click", target: "button" }] })).content[0].text; };
+        assert(!(await slow(3)).includes("过渡偏长")); assert((await slow(60)).includes("过渡偏长"));
+      } finally { await browser.close(); await rm(dir, { recursive: true, force: true }); }
+      const mapped = (await call("interaction_spec", { components: ["button"], direction: Object.keys(DIRECTIONS[pack.id])[1] })).content[0].text;
+      assert(mapped.includes("--fill: var(--accent)") && mapped.includes(pack.id === "tob" ? "tob-components.html" : 'data-tone="bold"'), mapped);
+      ok(`${PARTS[pack.id].length} 个组件的代码单独取出来都能运行`);
+    }
+
     if (pack.id === "toc") {
+      await run("toc-components.html", "pc-site", [{ action: "click", target: "#day .days button >> nth=11", expect: "text=5 月 12 日，4:50 到酒店接" }, { action: "click", target: "#people button >> nth=1", expect: "text=3,840 元" }, { action: "click", target: "#t2", expect: "#p2" }, { action: "click", target: "#select .ui-select" }, { action: "press", value: "ArrowDown" }, { action: "press", value: "Enter", expect: "#select .ui-select:has-text('于尔居普')" }, { action: "click", target: "#list button >> nth=0", expect: ".ui-toasts:has-text('移除了一个地方')" }, { action: "click", target: ".ui-toasts button", expect: "#list li:has-text('桂林')" }]);
       const all = (await call("motion_effects", {})).content[0].text, soft = (await call("motion_effects", { tone: "gentle" })).content[0].text;
       assert(all.includes("## 炫酷") && all.includes("## 温和") && !soft.includes("## 炫酷"), all);
       // 给出去的代码单独拿出来要能运行
@@ -234,6 +263,8 @@ for (const pack of [toc, tob].filter((p) => !process.argv[2] || p.id === process
       if (f.includes("mac-notes")) assert(t.includes("几乎没有颜色") && !t.includes("没有主体"), t);
       else assert(t.includes("没有发现单薄"), `${f}\n${t}`);
     }
+    const stock = await presence("plain-controls.html", "pc-web", false);
+    assert(stock.includes("还是浏览器默认的样子") && stock.includes("没有任何过渡"), stock);
     assert((await raw("check_design_presence", { platform: "windows" })).isError);
     ok("设计感检查：单薄的界面检出，示例没有误报");
 

@@ -186,7 +186,9 @@ async function focusCheck(page) {
       if (!e || e === document.body) return null;
       const seen = e.__uiuxSeen;
       e.__uiuxSeen = true;
-      return { seen, same: window.__uiux.look(e) === window.__uiux.base.get(e), name: `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}「${(e.innerText || e.getAttribute("aria-label") || e.getAttribute("placeholder") || "").trim().slice(0, 20)}」` };
+      // 输入框的焦点常画在外壳上：再看两层外壳，和旁边不能聚焦的装饰格子
+      const near = e.matches("input,textarea,select") ? [e.parentElement, e.parentElement?.parentElement, ...[...e.parentElement.children].filter((n) => !n.matches("a,button,input,textarea,select,label") && !n.querySelector("a,button,input,textarea,select"))].filter((n) => n && n !== document.body) : [];
+      return { seen, same: [e, ...near].every((n) => window.__uiux.look(n) === window.__uiux.base.get(n)), name: `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}「${(e.innerText || e.getAttribute("aria-label") || e.getAttribute("placeholder") || "").trim().slice(0, 20)}」` };
     });
     if (!r || r.seen) break;
     reached++;

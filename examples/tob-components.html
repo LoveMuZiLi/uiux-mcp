@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>明早的货</title>
+<link rel="stylesheet" href="components-work.css">
+<style>
+/* 这里只有页面自己的排版。组件的样式全部在 components-work.css */
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 13px/20px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--frame); min-width: 1200px; padding: 8px 8px 8px 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 8px; font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; } h1 { font-size: 20px; line-height: 28px; font-weight: 600; } h2 { font-size: 16px; line-height: 24px; font-weight: 600; } h3 { font-size: 13px; line-height: 20px; font-weight: 600; } .dim { color: var(--muted); }
+.nav { position: sticky; top: 8px; height: calc(100vh - 16px); color: var(--muted); padding: 8px 0 8px 8px; display: flex; flex-direction: column; gap: 4px; text-align: center; font-size: 12px; line-height: 16px; } .nav a { padding: 9px 0 8px; border-radius: 8px; color: inherit; text-decoration: none; transition: background-color .07s; } .nav a:hover { background: color-mix(in srgb, var(--text) 6%, transparent); } .nav [aria-current], .nav [aria-current]:hover { background: var(--bg); color: var(--mark); font-weight: 600; } .nav svg { display: block; width: 22px; height: 22px; margin: 0 auto 4px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; } .nav a:last-child { margin-top: auto; } .nav a:focus-visible { outline: 2px solid var(--mark); }
+/* 左下角的“组件”打开逐个试的那一页 */
+.parts { display: none; } .parts:target { display: block; } body:has(.parts:target) .work { display: none; }
+.work { height: calc(100vh - 16px); min-height: 620px; display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 8px; } .face { background: var(--bg); border-radius: 10px; min-height: 0; }
+.list { display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 16px 8px 0; } .top { display: flex; align-items: center; gap: 8px; padding: 0 12px 14px; } .top > div:first-child { margin-right: auto; } .top .ui-search { width: 220px; }
+.bar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 4px 8px 12px; }
+.side { padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; overflow: auto; } .side .say { margin-top: 2px; text-wrap: pretty; } .side form { display: grid; gap: 8px; } .side .ui-select { width: 100%; } .side .pair { display: grid; grid-template-columns: 88px 1fr; align-items: center; } .side footer { margin-top: auto; display: flex; gap: 8px; } .side footer .main { flex: 1; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr) 10px 1fr; align-items: end; gap: 5px; height: 108px; text-align: center; font-size: 12px; line-height: 16px; } .days div { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; } .days i { position: absolute; bottom: 19px; left: 0; right: 0; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--mark) 34%, var(--bg)); } .days .plan i { background: var(--mark); transition: height var(--mid) var(--out); } .days .plan { grid-column: 9; font-weight: 600; } .days small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.past { width: 100%; border-collapse: collapse; margin-top: 4px; } .past th { font-weight: 400; font-size: 12px; color: var(--muted); } .past :is(th, td) { height: 26px; padding: 0; text-align: right; } .past :is(th, td):first-child { text-align: left; }
+/* 够卖几天：一整条是 4 天。浅色是卖得完的，红的是放不到那时候的，空着的一截是明天不够的 */
+.cover { display: flex; align-items: center; gap: 10px; } .cover > span { position: relative; flex: 0 1 170px; min-width: 72px; height: 20px; } .cover i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 4px; background: color-mix(in srgb, var(--mark) 26%, var(--bg)); } .cover .all { right: 0; background: var(--soft); } .cover .over { border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--bad) 62%, var(--bg)); } .cover .less { border-radius: 0 4px 4px 0; background: var(--bad-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 45%, var(--bg)); } .cover small { font-size: 12px; color: var(--muted); } tr:hover .cover .all, [aria-selected=true] .cover .all { background: color-mix(in srgb, var(--text) 9%, transparent); }
+@media (max-width: 1380px) { .cover small { display: none; } }
+/* 下面是逐个组件 */
+.parts { padding: 24px 28px 40px; } .parts > p { margin: 2px 0 8px; } .parts .all { columns: 2; column-gap: 48px; } .parts section { break-inside: avoid; padding: 18px 0 14px; } .parts section > div:first-child { margin-bottom: 12px; } .parts section > div:first-child p { color: var(--muted); } .parts .wide { column-span: all; } .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .stack { display: grid; justify-items: start; }
+.sheet { height: 252px; display: grid; }
+@media (max-width: 1320px) { .work { grid-template-columns: minmax(0, 1fr) 304px; } .top .ui-search { width: 180px; } }
+</style>
+<script src="motion.js"></script>
+<script src="components.js"></script>
+<script src="components-work.js"></script>
+<script src="components-list.js"></script>
+</head>
+<body>
+<nav class="nav" aria-label="主导航"><a href="#order" aria-current="page"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2.800l7.500 4v8.400l-7.500 4-7.500-4V6.800zM3.500 6.800l7.500 4 7.500-4M11 10.800v8.400"/></svg>订货</a><a href="#receive"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2.500 5.500h10v9.500h-10zM12.500 8.500h4l3 3.500v3h-7M6 17.500a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600M16 17.500a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600"/></svg>收货</a><a href="#count"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 4h12v14.500H5zM8.500 2.800h5v2.500h-5zM8 10.500l1.500 1.500L13 8.800M8 15h6"/></svg>盘点</a><a href="#parts"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3.500 3.500h6v6h-6zM12.500 3.500h6v6h-6zM3.500 12.500h6v6h-6zM15.500 12.500v6M12.500 15.500h6"/></svg>组件</a></nav>
+<div class="work">
+  <main class="face list">
+    <div class="top"><div><h1 id="sum"></h1><p class="dim">滨江店，12 月 29 日。六点前没提交的，供应商当天送不到</p></div>
+      <div class="ui-search" id="find-box"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12M13.500 13.500L17 17"/></svg><input id="find" type="search" aria-label="找商品" aria-keyshortcuts="/" placeholder="找商品，拼音也行"><kbd aria-hidden="true">/</kbd><div role="listbox" aria-label="商品"></div></div>
+      <div class="ui-split"><button class="ui-button main" id="send" aria-keyshortcuts="Control+Enter"></button><button class="ui-button main" id="more" aria-label="其他提交方式"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></button></div>
+      <div class="ui-pop ui-menu" id="more-menu" popover role="menu" aria-label="其他提交方式"><button role="menuitem">先存着，不提交</button><button role="menuitem">导出成 Excel</button><hr><button role="menuitem">照昨天的单子再来一份</button></div></div>
+    <div class="bar"><fieldset class="ui-segmented" id="view" aria-label="看哪些"><label>全部<small id="n-all"></small><input type="radio" name="view" value="all" checked></label><label>要看一眼<small id="n-look"></small><input type="radio" name="view" value="look"></label><label>已提交<small id="n-sent"></small><input type="radio" name="view" value="sent"></label></fieldset>
+      <div class="ui-bulk" id="acts"><div class="ui-filter" id="only"></div><div class="acts"><b></b><button class="ui-button" id="b-more">多订一成</button><button class="ui-button" id="b-who">换供应商</button><button class="ui-button main" id="b-send">提交这些</button><button class="ui-button" data-clear>取消<kbd>Esc</kbd></button></div></div></div>
+    <div class="ui-table" id="goods"><div class="body"><table aria-label="明早的货"></table></div><div class="foot"><output></output><span>直接打字就改，回车下一行，Ctrl+D 往下填，能从 Excel 粘贴</span></div></div>
+  </main>
+  <aside class="face side" aria-label="选中的商品">
+    <div><h2 id="name"></h2><p class="say" id="say" aria-live="polite"></p></div>
+    <div><h3 id="days-title"></h3><div class="days" id="days"></div></div>
+    <div><h3>前几次订了多少</h3><table class="past"><thead><tr><th>哪天</th><th>订了</th><th>卖掉</th><th>扔掉</th></tr></thead><tbody id="past"></tbody></table></div>
+    <form id="form" novalidate>
+      <div class="ui-field" id="f-qty"><label for="qty">订多少</label><input id="qty" inputmode="numeric" autocomplete="off"><em></em><svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.500l4 4 8-9"/></svg><div class="tip" role="alert"><span></span></div></div>
+      <div class="pair"><span class="dim" id="who-name">供应商</span><button type="button" class="ui-select" id="who" aria-labelledby="who-name who"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></button></div>
+      <div class="pair"><span class="dim">几点到</span><fieldset class="ui-segmented" id="when" aria-label="几点到"><label>5 点<input type="radio" name="when" value="5 点"></label><label>7 点<input type="radio" name="when" value="7 点"></label><label>10 点<input type="radio" name="when" value="10 点"></label></fieldset></div>
+      <label class="ui-switch"><input type="checkbox" role="switch" id="auto"><span id="auto-text"></span></label>
+    </form>
+    <footer><button class="ui-button main" id="ok" aria-keyshortcuts="Control+Enter"></button><button class="ui-button" id="skip">明天不订</button></footer>
+  </aside>
+</div>
+
+<div class="face parts" id="parts"><h2>用到的组件</h2><p class="dim">“订货”那一页就是用它们搭的。每个都能单独试，鼠标和键盘都可以</p><div class="all">
+
+<section id="button"><!-- @button -->
+<div class="row"><button class="ui-button main">提交 8 条<kbd>Ctrl ↵</kbd></button><button class="ui-button">导出</button><button class="ui-button danger">退回供应商</button><button class="ui-button text">看上次的单子</button>
+<div class="ui-split"><button class="ui-button">定下来</button><button class="ui-button" aria-label="其他做法"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></button></div><div class="ui-pop ui-menu" popover role="menu" aria-label="其他做法"><button role="menuitem">定下来，明天也照这个<kbd>⇧ ↵</kbd></button><button role="menuitem">只存草稿<kbd>Ctrl S</kbd></button></div></div>
+<script>
+{ const send = () => new Promise((ok) => setTimeout(ok, 1200)), box = document.querySelector("#button"); // 换成你的请求
+  box.querySelector(".main").onclick = (e) => busy(e.currentTarget, send, { doing: "正在提交", done: "提交了 8 条" });
+  menu(box.querySelector(".ui-split button:nth-child(2)"), box.querySelector(".ui-menu"), (item) => {}); }
+</script>
+<!-- /@ --></section>
+
+<section id="input"><!-- @input -->
+<div class="stack" style="gap: 8px"><div class="ui-field" style="width: 100%"><label for="price">进价</label><input id="price" inputmode="decimal" autocomplete="off" value="32.0"><em>元/斤</em><svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.500l4 4 8-9"/></svg><div class="tip" role="alert"><span></span></div></div>
+<div class="ui-field" style="width: 100%"><label for="memo">给供应商</label><textarea id="memo" placeholder="例如：叶子别打湿，装车前再称"></textarea></div></div>
+<script>
+{ const row = document.querySelector("#input .ui-field"), box = row.querySelector("input"), last = 3.2; // last 是上次的进价
+  const test = field(row, (v) => { const n = +v; return Number.isNaN(n) || !v ? "这里要填数字，例如 3.2" : n > last * 1.5 ? `上次是 ${last} 元，这次高了 ${(n / last).toFixed(0)} 倍，是不是少点了小数点？` : ""; });
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter") test(); }); }
+</script>
+<!-- /@ --></section>
+
+<section id="select"><!-- @select -->
+<button class="ui-select"><small>供应商</small><span>绿源</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></button>
+<div class="ui-pop ui-menu" popover role="listbox" aria-label="供应商"><div role="option" aria-selected="true" data-label="绿源">绿源<small>5 点到，3.2 元</small></div><div role="option" aria-selected="false" data-label="城郊合作社">城郊合作社<small>7 点到，2.9 元</small></div><div role="option" aria-selected="false" data-label="田野">田野<small>7 点到，3.4 元</small></div></div>
+<script>
+select(document.querySelector("#select .ui-select"), document.querySelector("#select .ui-menu"), (option) => {});
+</script>
+<!-- /@ --></section>
+
+<section id="search"><!-- @search -->
+<div class="ui-search"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12M13.500 13.500L17 17"/></svg><input id="look" type="search" aria-label="找供应商" placeholder="供应商、联系人、电话"><div role="listbox" aria-label="建议"></div></div>
+<script>
+search(document.querySelector("#search .ui-search"), [
+  { name: "绿源", words: "lvyuan 陈海 叶菜", note: "叶菜，陈海" }, { name: "城郊合作社", words: "chengjiao 吴桂芳 根茎", note: "根茎，吴桂芳" },
+  { name: "田野", words: "tianye 周立 菌菇", note: "菌菇，周立" }, { name: "三江水产", words: "sanjiang 郑洋 鱼 虾", note: "鱼虾，郑洋" }, { name: "佳禾粮油", words: "jiahe 林敏 米 油", note: "米面油，林敏" },
+], (item) => {});
+</script>
+<!-- /@ --></section>
+
+<section id="segmented"><!-- @segmented -->
+<fieldset class="ui-segmented" aria-label="看哪些"><label>全部<small>24</small><input type="radio" name="which" checked></label><label>要看一眼<small>5</small><input type="radio" name="which"></label><label>已提交<small>0</small><input type="radio" name="which"></label></fieldset>
+<!-- /@ --></section>
+
+<section id="checkbox"><!-- @checkbox -->
+<div class="stack"><label class="ui-check"><input type="checkbox">送到就通知店长</label><label class="ui-check" style="margin-left: 24px"><input type="checkbox" checked>到得比说好的晚</label><label class="ui-check" style="margin-left: 24px"><input type="checkbox">少送了</label></div>
+<script>
+{ const [all, ...some] = document.querySelectorAll("#checkbox input"), show = () => { const n = some.filter((i) => i.checked).length; all.checked = n === some.length; all.indeterminate = n > 0 && n < some.length; };
+  all.onchange = () => { some.forEach((i) => { i.checked = all.checked; }); }; some.forEach((i) => { i.onchange = show; }); show(); }
+</script>
+<!-- /@ --></section>
+
+<section id="radio"><!-- @radio -->
+<div class="ui-radios" role="radiogroup" aria-label="少送了怎么算"><label class="ui-radio"><input type="radio" name="short" checked><span>按实际收到的结<small>差的部分从这张单子里扣掉</small></span><b>这个月用了 14 次</b></label><label class="ui-radio"><input type="radio" name="short"><span>下一趟补上<small>价格按今天的算</small></span><b>3 次</b></label><label class="ui-radio"><input type="radio" name="short"><span>整单退回<small>要写原因，供应商能看到</small></span><b>没用过</b></label></div>
+<!-- /@ --></section>
+
+<section id="switch"><!-- @switch -->
+<div class="stack"><label class="ui-switch"><input type="checkbox" role="switch" checked><span>卖断前 2 小时自动追加，最多加 20 斤</span></label><label class="ui-switch"><input type="checkbox" role="switch"><span>下雨天叶菜少订一成</span></label></div>
+<!-- /@ --></section>
+
+<section id="filter" class="wide"><!-- @filter -->
+<div class="ui-filter"></div><p style="margin-top: 8px" role="status"></p>
+<script>
+{ const box = document.querySelector("#filter .ui-filter"), text = document.querySelector("#filter [role=status]"), list = [["菠菜", "绿源", "5 点"], ["上海青", "绿源", "5 点"], ["土豆", "城郊合作社", "7 点"], ["胡萝卜", "城郊合作社", "7 点"], ["香菇", "田野", "7 点"], ["基围虾", "三江水产", "10 点"]];
+  filter(box, { rows: list, fields: [{ name: "供应商", of: (r) => r[1] }, { name: "几点到", of: (r) => r[2] }], start: [["供应商", ["绿源", "田野"]]], change: (test) => { const left = list.filter(test); text.textContent = `${left.length} 样：${left.map((r) => r[0]).join("、")}`; } }); }
+</script>
+<!-- /@ --></section>
+
+<section id="table" class="wide"><!-- @table -->
+<div class="ui-table"><div class="body"><table aria-label="叶菜"></table></div><div class="foot"><output></output></div></div>
+<script>
+table(document.querySelector("#table .ui-table"), {
+  rows: [{ name: "菠菜", stock: 6, qty: 30, price: 3.2, state: "要看一眼" }, { name: "上海青", stock: 11, qty: 24, price: 2.6, state: "可以订" }, { name: "生菜", stock: 4, qty: 18, price: 4.1, state: "可以订" }, { name: "空心菜", stock: 0, qty: 20, price: 3.8, state: "可以订" }, { name: "芹菜", stock: 9, qty: 12, price: 2.9, state: "可以订" }],
+  columns: [{ key: "name", name: "商品" }, { key: "stock", name: "库存（斤）", num: true }, { key: "qty", name: "订多少（斤）", num: true, edit: true, check: (v) => v < 0 || v > 200 ? "一次最多订 200 斤" : "" }, { key: "price", name: "进价（元）", num: true, edit: true, show: (v) => (+v).toFixed(1) },
+    { key: "state", name: "状态", edit: true, options: () => ["可以订", "要看一眼"], show: (v) => make("span", { className: `ui-state ${v === "要看一眼" ? "warn" : ""}` }, v) }],
+  save: () => new Promise((ok) => setTimeout(ok, 200)), // 换成你的请求，失败时抛出错误，格子里会留着填的内容
+});
+</script>
+<!-- /@ --></section>
+
+<section id="bulk" class="wide"><!-- @bulk -->
+<div class="ui-bulk"><p style="line-height: 36px">勾几行，这里会换成能做的事</p><div class="acts"><b></b><button class="ui-button main">提交这些</button><button class="ui-button" data-clear>取消<kbd>Esc</kbd></button></div></div>
+<div class="ui-table"><div class="body"><table aria-label="等着提交的单子"></table></div></div>
+<script>
+{ const bar = bulk(document.querySelector("#bulk .ui-bulk"), { say: (rows) => `选了 ${rows.length} 张，一共 ${rows.reduce((n, r) => n + r.sum, 0).toLocaleString("zh-CN")} 元`, clear: () => list.clear() });
+  const list = table(document.querySelector("#bulk .ui-table"), { rows: [{ who: "绿源", n: 8, sum: 1286, state: "没提交" }, { who: "城郊合作社", n: 6, sum: 742, state: "没提交" }, { who: "三江水产", n: 3, sum: 2310, state: "没提交" }], columns: [{ key: "who", name: "供应商" }, { key: "n", name: "几样", num: true }, { key: "sum", name: "金额（元）", num: true, show: (v) => v.toLocaleString("zh-CN") }, { key: "state", name: "状态", show: (v) => make("span", { className: `ui-state ${{ 提交了: "good", 没过: "bad" }[v] ?? ""}` }, v) }], pick: (rows) => bar.show(rows) });
+  document.querySelector("#bulk .main").onclick = async () => {
+    // 一条条提交，超过额度的那张留下来说明原因，不影响其他的
+    const { ok, bad } = await bar.run(async (row) => { await new Promise((next) => setTimeout(next, 420)); if (row.sum > 2000) throw Error("超过 2,000 元，要店长批"); row.state = "提交了"; list.refresh(row); }, "正在提交");
+    bad.forEach(({ row }) => { row.state = "没过"; list.refresh(row); }); list.choose(bad.map((x) => x.row)); toast(bad.length ? `${ok.length} 张提交了，${bad[0].row.who}没过：${bad[0].why}` : `${ok.length} 张都提交了`);
+  }; }
+</script>
+<!-- /@ --></section>
+</div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+/* 示例数据，门店、供应商和数字都是虚构的。
+   商品、类别、拼音、供应商、单位、库存、保质期（天）、进价、最近 7 天每天卖多少、几点到、已经填的数量 */
+const G = [
+  ["菠菜", "叶菜", "bocai", "绿源", "斤", 6, 2, 3.2, [22, 25, 21, 28, 34, 38, 27], "5 点", 90], ["上海青", "叶菜", "shanghaiqing", "绿源", "斤", 11, 3, 2.6, [18, 20, 17, 19, 24, 26, 21], "5 点", 24], ["生菜", "叶菜", "shengcai", "绿源", "斤", 4, 2, 4.1, [14, 13, 15, 16, 19, 22, 16], "5 点", 18],
+  ["空心菜", "叶菜", "kongxincai", "绿源", "斤", 0, 2, 3.8, [16, 18, 15, 17, 21, 20, 18], "5 点", 20], ["西兰花", "叶菜", "xilanhua", "绿源", "斤", 9, 4, 5.6, [12, 11, 13, 12, 17, 19, 14], "5 点", 2], ["大白菜", "叶菜", "dabaicai", "城郊合作社", "斤", 42, 10, 1.1, [30, 28, 33, 29, 41, 46, 34], "7 点", 60],
+  ["土豆", "根茎", "tudou", "城郊合作社", "斤", 86, 20, 1.8, [26, 24, 25, 27, 35, 38, 28], "7 点", 0], ["胡萝卜", "根茎", "huluobo", "城郊合作社", "斤", 31, 14, 2.1, [15, 14, 16, 15, 20, 22, 17], "7 点", 20], ["白萝卜", "根茎", "bailuobo", "城郊合作社", "斤", 18, 10, 1.3, [13, 15, 12, 14, 18, 19, 16], "7 点", 25],
+  ["山药", "根茎", "shanyao", "城郊合作社", "斤", 14, 15, 6.4, [6, 5, 7, 6, 9, 10, 7], "7 点", 10], ["生姜", "根茎", "shengjiang", "城郊合作社", "斤", 8, 20, 7.8, [3, 4, 3, 3, 5, 5, 4], "7 点", 10], ["番茄", "茄果", "fanqie", "绿源", "斤", 17, 5, 4.4, [31, 29, 34, 33, 45, 48, 36], "5 点", 50],
+  ["黄瓜", "茄果", "huanggua", "绿源", "斤", 12, 4, 3.6, [24, 22, 25, 26, 33, 35, 27], "5 点", 36], ["茄子", "茄果", "qiezi", "绿源", "斤", 7, 5, 3.9, [11, 10, 12, 11, 15, 16, 12], "5 点", 15], ["青椒", "茄果", "qingjiao", "绿源", "斤", 10, 7, 4.2, [12, 13, 11, 12, 16, 18, 13], "5 点", 15],
+  ["香菇", "菌菇", "xianggu", "田野", "斤", 5, 4, 9.8, [8, 7, 9, 8, 12, 13, 9], "7 点", 10], ["金针菇", "菌菇", "jinzhengu", "田野", "包", 24, 7, 1.9, [19, 21, 18, 20, 28, 31, 22], "7 点", 30], ["杏鲍菇", "菌菇", "xingbaogu", "田野", "斤", 6, 6, 6.2, [7, 6, 8, 7, 10, 11, 8], "7 点", 10],
+  ["基围虾", "水产", "jiweixia", "三江水产", "斤", 0, 1, 36, [9, 8, 10, 11, 18, 21, 12], "7 点", 24], ["鲈鱼", "水产", "luyu", "三江水产", "条", 3, 1, 21, [6, 5, 6, 7, 11, 13, 8], "7 点", 9], ["花蛤", "水产", "huage", "三江水产", "斤", 2, 1, 7.5, [10, 9, 12, 11, 17, 19, 13], "7 点", 26],
+  ["嫩豆腐", "豆制品", "nendoufu", "佳禾粮油", "盒", 16, 3, 2.3, [21, 20, 23, 22, 29, 30, 24], "5 点", 3], ["豆芽", "豆制品", "douya", "佳禾粮油", "斤", 0, 1, 1.6, [17, 16, 18, 19, 23, 25, 19], "5 点", 20], ["鲜面条", "豆制品", "xianmiantiao", "佳禾粮油", "斤", 5, 2, 3, [13, 12, 14, 13, 18, 19, 15], "5 点", 15],
+];
+const ROWS = G.map(([name, kind, py, who, unit, stock, keep, price, sold, when, qty]) => ({ name, kind, py, who, unit, stock, keep, price, was: price, sold, when, qty, auto: keep > 1, sent: false, get avg() { return Math.round(sold.reduce((a, b) => a + b) / 7); }, get sum() { return Math.round(this.qty * this.price); }, get last() { return (this.stock + this.qty) / this.avg; }, get state() { return !this.qty && !this.why ? "不订" : this.sent ? "已提交" : this.why ? "要看一眼" : "可以订"; },
+  // 先替人核对一遍，要看的排在前面：订多了会坏，订少了不够卖
+  get why() { return !this.qty && this.stock >= this.avg ? "" : this.last > this.keep + .6 ? `够卖 ${this.last.toFixed(1)} 天，只能放 ${this.keep} 天` : this.last < .8 ? `只够卖 ${this.last.toFixed(1)} 天，下午会断货` : ""; }, get best() { return Math.max(0, Math.ceil((this.avg * Math.min(this.keep, 1.4) - this.stock) / 5) * 5) || 0; } })); ROWS.sort((a, b) => !!b.why - !!a.why);
+const SELLERS = { 绿源: "5 点到", 城郊合作社: "7 点到", 田野: "7 点到", 三江水产: "7 点到", 佳禾粮油: "5 点到" }, yuan = (n) => n.toLocaleString("zh-CN"), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const cover = (v, r) => { const w = (d) => `${Math.min(4, Math.max(0, d)) * 25}%`, i = (cls, from, to) => make("i", { className: cls, style: `left: ${w(from)}; width: calc(${w(to)} - ${w(from)})` }), day = `${v.toFixed(1)} 天`;
+  return make("div", { className: "cover" }, make("span", {}, make("i", { className: "all" }), i("ok", 0, Math.min(v, r.keep)), ...(v > r.keep + .6 && r.why ? [i("over", r.keep, v)] : []), ...(v < .8 && r.why ? [i("less", v, 1)] : [])), day, ...(r.sent && r.qty ? [make("small", {}, `${r.when}到`)] : r.why ? [make("small", {}, v < 1 ? "下午会断货" : `只能放 ${r.keep} 天`)] : [])); };
+const tooMany = (v) => v < 0 ? "数量不能是负的" : v > 500 ? "一次最多 500，再多要分两趟送" : v % 1 ? "填整数" : "";
+let now = ROWS[0], test = () => true, view = "all"; const inView = (r) => view === "all" || (view === "look" ? !r.sent && !!r.why : r.sent);
+
+const bar = bulk($("acts"), { say: (rows) => `选了 ${rows.length} 样，${yuan(rows.reduce((n, r) => n + r.sum, 0))} 元`, clear: () => { grid.clear(); grid.focus(); } });
+const grid = table($("goods"), {
+  rows: ROWS, idle: "", pick: (rows) => bar.show(rows), open: (row) => { now = row; detail(); }, save: async (row) => { await wait(160); totals(); if (row === now) detail(); grid.refresh(row); },
+  columns: [
+    { key: "name", name: "商品", width: 96 }, { key: "who", name: "供应商", width: 112, edit: true, options: () => Object.entries(SELLERS).map(([name]) => ({ value: name, name })) }, { key: "stock", name: "还剩", width: 64, num: true }, { key: "avg", name: "每天卖", width: 74, num: true },
+    { key: "qty", name: "订多少", width: 84, num: true, edit: true, check: tooMany, show: (v, r) => `${v} ${r.unit}` }, { key: "price", name: "进价", width: 72, num: true, edit: true, show: (v) => (+v).toFixed(1), check: (v, r) => v <= 0 ? "进价要大于 0" : v > r.was * 1.5 ? `上次是 ${r.was} 元，高了太多，看看小数点` : "" },
+    { key: "sum", name: "金额", width: 72, num: true, show: yuan }, { key: "state", name: "核对", width: 108, sort: (r) => r.sent ? 2 : r.why ? 0 : 1, show: (v, r) => make("span", { className: `ui-state ${{ 已提交: "good", 要看一眼: "warn" }[v] ?? ""}`, title: r.why }, v) },
+    { key: "last", name: "够卖几天", show: cover },
+  ],
+});
+filter($("only"), { rows: ROWS, fields: [{ name: "供应商", of: (r) => r.who }, { name: "类别", of: (r) => r.kind }, { name: "几点到", of: (r) => r.when }], change: (t) => { test = t; draw(); } });
+function draw() { grid.show((r) => test(r) && inView(r)); totals(); }
+$("view").onchange = (e) => { view = e.target.value; draw(); };
+
+function totals() {
+  const left = ROWS.filter((r) => !r.sent), look = left.filter((r) => r.why), good = left.length - look.length; $("n-all").textContent = ROWS.length; $("n-look").textContent = look.length; $("n-sent").textContent = ROWS.length - left.length;
+  $("sum").textContent = look.length ? `${look.length} 样订得不对，其余 ${good} 样可以交了` : left.length ? `${left.length} 样都核对过了，可以交了` : `明早的货都订好了，${yuan(ROWS.reduce((n, r) => n + r.sum, 0))} 元`; if ($("send").getAttribute("aria-busy") !== "true") $("send").replaceChildren(good ? `提交 ${good} 样` : "没有要提交的", ...(good ? [make("kbd", {}, "Ctrl ↵")] : [])); $("send").setAttribute("aria-disabled", !good);
+  // 最醒目的只有一个：还有要看的，就是右边那个；都看过了，才是“提交”
+  [$("send"), $("more")].forEach((b) => b.classList.toggle("main", !look.length && !!good)); $("ok").classList.toggle("main", !!look.length);
+}
+// 右边：为什么这么订，和能改的几样
+const askQty = field($("f-qty"), (v) => v === "" || Number.isNaN(+v) ? "这里要填数字" : tooMany(+v));
+function detail() {
+  const r = now, max = Math.max(...r.sold, r.qty + r.stock); $("name").textContent = r.name; $("say").textContent = r.sent ? `已经提交给${r.who}，${r.when}到。` : r.why ? `${r.why}。建议订 ${r.best} ${r.unit}。` : r.qty ? `加上剩的 ${r.stock} ${r.unit}，够卖 ${r.last.toFixed(1)} 天。` : `还剩 ${r.stock} ${r.unit}，够卖 ${(r.stock / r.avg).toFixed(1)} 天，不用订。`;
+  $("days-title").textContent = `前 7 天每天卖多少，和明天有多少（${r.unit}）`; const old = $("days").querySelector(".plan i")?.offsetHeight, bar_ = (n, t, cls = "") => make("div", { className: cls }, `${n}`, make("i", { style: `height: ${Math.max(2, Math.round(n / max * 66))}px` }), make("small", {}, t)); $("days").replaceChildren(...r.sold.map((n, i) => bar_(n, "一二三四五六日"[i])), bar_(r.qty + r.stock, "明天", "plan")); const p = $("days").querySelector(".plan i"); if (old && old !== p.offsetHeight) play(p, [{ height: `${old}px` }, { height: p.style.height }], ms("--mid"));
+  $("past").replaceChildren(...[["昨天", 6], ["前天", 5], ["26 日", 4]].map(([t, i]) => { const n = Math.ceil(r.sold[i] / 5) * 5 + 5, off = r.keep < 3 ? n - r.sold[i] : 0; return make("tr", {}, ...[t, `${n} ${r.unit}`, `${r.sold[i]} ${r.unit}`, off ? `${off} ${r.unit}` : "没有"].map((x) => make("td", {}, x))); }));
+  if (document.activeElement !== $("qty")) $("qty").value = r.qty; $("f-qty").classList.remove("wrong", "fine"); $("f-qty").querySelector("em").textContent = r.unit; $("who").querySelector("span").textContent = r.who; $("when").querySelector(`[value="${r.when}"]`).checked = true; $("auto").checked = r.auto; $("auto-text").textContent = r.auto ? `快卖断时自动追加，最多 ${Math.round(r.avg * .4)} ${r.unit}` : "卖断了不自动追加";
+  $("ok").replaceChildren(r.sent ? "撤回这一样" : r.why ? `改成 ${r.best} ${r.unit}并提交` : r.qty ? "提交这一样" : "不订，看下一样"); $("skip").hidden = r.sent || !r.qty;
+}
+$("form").onsubmit = (e) => e.preventDefault(); $("qty").onchange = () => { if (askQty()) grid.put([{ row: now, key: "qty", value: $("qty").value }]); };
+$("who").onclick = () => pickOne($("who"), Object.entries(SELLERS).map(([value, t]) => ({ value, name: `${value}，${t}` })), now.who, (v) => grid.put([{ row: now, key: "who", value: v }]).then(detail), () => $("who").focus());
+$("when").onchange = (e) => { now.when = e.target.value; toast(`${now.name}改成${now.when}到`, { id: "when" }); }; $("auto").onchange = (e) => { now.auto = e.target.checked; detail(); };
+
+// 提交：不问“确定吗”，做完给撤销，并走到下一样要看的
+async function submit(list) { list.forEach((r) => { r.sent = true; grid.refresh(r); }); totals(); detail(); }
+const undo = (list, was = []) => () => { list.forEach((r, i) => { r.sent = false; if (was[i] !== undefined) r.qty = was[i]; grid.refresh(r); }); draw(); detail(); };
+const next = () => { const v = grid.view, i = v.indexOf(now), to = [...v.slice(i + 1), ...v.slice(0, i)].find((r) => !r.sent && r.why) ?? v[i + 1]; if (to) { now = to; const tr = $("goods").querySelector("tbody").rows[v.indexOf(to)]; tr?.cells[5].dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); } };
+$("ok").onclick = () => { const r = now, was = r.qty; if (r.sent) return undo([r])(); if (r.why) r.qty = r.best; if (r.qty) { submit([r]); toast(`${r.name}提交了，${r.qty} ${r.unit}`, { undo: undo([r], [was]), id: "one" }); } next(); };
+$("skip").onclick = () => { const r = now, was = r.qty; grid.put([{ row: r, key: "qty", value: 0 }]); toast(`${r.name}明天不订`, { undo: () => grid.put([{ row: r, key: "qty", value: was }]), id: "one" }); next(); };
+$("send").onclick = async (e) => { const list = ROWS.filter((r) => !r.sent && !r.why); if (!list.length) return; await busy(e.currentTarget, async () => { await wait(700); }, { doing: "正在提交", done: `交了 ${list.length} 样`, back: 0 }); submit(list); $("send").removeAttribute("aria-busy"); totals(); toast(`提交了 ${list.length} 样，剩下 ${ROWS.filter((r) => !r.sent).length} 样要看一眼`, { undo: undo(list), id: "all" }); };
+menu($("more"), $("more-menu"), (item) => toast(`${item.textContent}：示例里没有做`));
+$("b-more").onclick = () => { const list = bar.rows; grid.put(list.map((r) => ({ row: r, key: "qty", value: Math.ceil(r.qty * 1.1) }))); toast(`${list.length} 样多订了一成`, { undo: () => grid.back(), id: "bulk" }); };
+$("b-who").onclick = () => pickOne($("b-who"), Object.keys(SELLERS), null, (v) => { const n = bar.rows.length; grid.put(bar.rows.map((r) => ({ row: r, key: "who", value: v }))); toast(`${n} 样换成了${v}`, { undo: () => grid.back(), id: "bulk" }); });
+$("b-send").onclick = async () => { const { ok, bad } = await bar.run(async (r) => { await wait(110); if (r.why) throw Error(r.why); r.sent = true; grid.refresh(r); }, "正在提交"); totals(); detail(); grid.choose(bad.map((x) => x.row)); toast(bad.length ? `${ok.length} 样提交了，${bad.length} 样留下来看一眼` : `${ok.length} 样都提交了`, { undo: undo(ok), id: "bulk" }); };
+search($("find-box"), ROWS.map((r) => ({ name: r.name, words: r.py + r.who, note: `${r.who}，${r.state}`, row: r })), ({ row }) => { view = "all"; $("view").querySelector("input").checked = true; draw(); $("goods").querySelector("tbody").rows[grid.view.indexOf(row)]?.cells[5].dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); $("find").value = ""; });
+addEventListener("keydown", (e) => { if (e.isComposing) return; if (e.key === "/" && !e.target.closest("input, textarea")) { e.preventDefault(); $("find").focus(); } if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("send").click(); } });
+
+// 下面逐个组件的名称和说明，和 MCP 给出的规则是同一份
+for (const p of WORK) { const box = $(p.id); if (box) box.prepend(make("div", {}, make("h3", {}, p.name), make("p", {}, p.use))); }
+const place_ = () => document.querySelectorAll(".nav a").forEach((a, i) => { const on = location.hash === "#parts" ? a.hash === "#parts" : !i; on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); }); addEventListener("hashchange", place_); place_();
+totals(); detail();
+</script>
+</body>
+</html>

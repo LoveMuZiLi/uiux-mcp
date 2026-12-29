@@ -14,7 +14,7 @@
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 * { box-sizing: border-box; margin: 0; }
 body { font: 400 14px/20px "Segoe UI Variable", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif; color: var(--text); background: var(--frame); height: 100dvh; min-width: 1180px; padding: 8px 8px 8px 0; display: grid; grid-template-columns: 76px 300px minmax(0, 1fr) 348px; column-gap: 8px; overflow: hidden; font-variant-numeric: tabular-nums; }
-button, input, textarea { font: inherit; color: inherit; } button { cursor: pointer; }
+button, input, textarea { font: inherit; color: inherit; } button { cursor: pointer; transition: background-color .1s, color .1s; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 h1 { font-size: 18px; line-height: 28px; font-weight: 600; } h2 { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; } h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
@@ -26,7 +26,7 @@ h1 { font-size: 18px; line-height: 28px; font-weight: 600; } h2 { font-size: 22p
 .tabs { display: flex; justify-content: space-between; margin: 0 -8px; } .tabs button { height: 28px; padding: 0 8px; margin: 4px 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; white-space: nowrap; } .tabs button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); } .tabs [aria-pressed=true], .tabs [aria-pressed=true]:hover { color: var(--accent); font-weight: 600; background: none; }
 .scroll { overflow: auto; padding: 2px 4px 6px 0; }
 /* 选中的那条是一张白纸，和右边的工作面是同一种材料 */
-.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; } .item:hover { background: color-mix(in srgb, var(--text) 5%, transparent); } .item[aria-selected=true] { background: var(--bg); box-shadow: var(--lift); } .item:focus-visible { outline-offset: -2px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; transition: background-color .1s; } .item:hover { background: color-mix(in srgb, var(--text) 5%, transparent); } .item[aria-selected=true] { background: var(--bg); box-shadow: var(--lift); } .item:focus-visible { outline-offset: -2px; }
 .item b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .item[aria-selected=true] b { font-weight: 600; } .item span { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; } .item > :nth-child(even) { text-align: right; justify-content: flex-end; }
 .item .late, .item .soon { font-size: 12px; line-height: 20px; padding: 0 7px; margin-right: -7px; border-radius: 5px; } .item .late { color: var(--danger); background: var(--danger-bg); } .item .soon { color: var(--warning); background: var(--warning-bg); }
 .item .marks { gap: 1px; } .marks svg { width: 13px; height: 13px; }
